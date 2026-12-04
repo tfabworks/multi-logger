@@ -1503,7 +1503,7 @@
     .setup-room { display: grid; gap: 8px; min-width: 0; font-weight: 800; }
     .setup-seg, .setup-room-line, .setup-room-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; }
     .setup-seg .tool-btn[hidden] { display: none; }
-    .setup-seg[hidden], .setup-room-form[hidden], .setup-room-in[hidden], .setup-room-err[hidden] { display: none; }
+    .setup-room-line[hidden], .setup-seg[hidden], .setup-room-form[hidden], .setup-room-in[hidden], .setup-room-err[hidden] { display: none; }
     .setup-seg .tool-btn[aria-pressed="true"] { color: white; background: var(--blue); border-color: var(--blue); }
     .setup-room-form { display: grid; gap: 4px; }
     .setup-room-line input { flex: 1 1 140px; }
@@ -1514,6 +1514,14 @@
     .start-row input.need { border-color: #c0392b; background: #fff4f2; }
     .dialog-cancel.keep-delete { color: #c0392b; }
     #keepBack[hidden] { display: none; }
+    .home-room-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .home-room-form[hidden] { display: none; }
+    .home-room-form input { flex: 1 1 160px; min-height: 40px; min-width: 0; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; color: var(--ink); background: white; font: inherit; font-weight: 800; }
+    .home-rooms .home-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .remote-btn .ind-dot { display: none; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #2fbf71; }
+    .remote-btn.on .ind-dot { display: inline-block; }
+    .remote-btn[hidden], #remoteOff[hidden], #remoteOn[hidden], #remoteDialog .dialog-actions button[hidden] { display: none; }
+    #remoteOn .lesson-url { margin-top: 10px; }
     .setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     p.start-warn { margin: 0; padding: 10px 14px; border-radius: 12px; color: #9a5b00; background: #fff5dc; font-size: .88rem; font-weight: 800; }
     .start-photo { display: grid; gap: 10px; }
@@ -1604,13 +1612,18 @@
     .tile[aria-pressed="true"] { border-color: var(--sensor-color); background: color-mix(in srgb, var(--sensor-color) 9%, white); }
     .tile[aria-pressed="true"] .tile-check { display: grid; }
     .tile.locked { cursor: default; opacity: .78; }
-    details.choose-card > summary { cursor: pointer; font-size: 1.15rem; font-weight: 900; }
-    details.choose-card[open] > summary { margin-bottom: 10px; }
+    /* トップページの上の枠: 見出し・タイル・「自分ではかっていないデータ」・ボタンを 1 つの枠にまとめる */
+    .choose-back { justify-self: start; }
+    .choose-main { display: grid; gap: 14px; }
+    .choose-main > h2 { margin: 0; font-size: 1.15rem; }
+    details.choose-ext { padding-top: 12px; border-top: 1px solid var(--line); }
+    details.choose-ext > summary { cursor: pointer; font-size: 1rem; font-weight: 900; }
+    details.choose-ext[open] > summary { margin-bottom: 10px; }
     .choose-place { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 800; }
-    /* 下のボタンは、タイルが多くても、いつも画面の下に見えるようにする */
+    /* 枠の下のはしのボタン。タイルが多くても、いつも画面の下に見えるようにする（枠の内がわの余白 18px ぶん、左右と下にひろげる） */
     .choose-actions {
-      position: sticky; bottom: 8px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px;
-      border: 1px solid rgba(207,226,239,.95); border-radius: 20px; background: rgba(255,255,255,.96); box-shadow: var(--shadow);
+      position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 -18px -18px; padding: 12px 18px;
+      border-top: 1px solid var(--line); border-radius: 0 0 24px 24px; background: rgba(255,255,255,.96);
     }
     .choose-hint { color: var(--muted); font-weight: 800; }
     .rec-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
@@ -1798,26 +1811,25 @@
     <!-- ===== はかるものをえらぶ: トップページのいちばん上に出す（その下に、これまでの記録と測定室）。
          はかっている途中の「センサーを足す」では、これだけを 1 画面で出す ===== -->
     <section id="chooseView" class="choose-view" inert>
-      <div class="choose-head">
-        <button id="chooseBack" class="tool-btn" type="button">← もどる</button>
+      <button id="chooseBack" class="tool-btn choose-back" type="button">← もどる</button>
+      <!-- 見出し・タイル・ボタンを 1 つの枠に入れる（下の「これまでの記録」「測定室」と同じ作り） -->
+      <article class="choose-card choose-main">
         <h2 id="chooseTitle">はかるものをえらぶ</h2>
-      </div>
-      <article class="choose-card">
         <div id="chooseOwn" class="tiles"></div>
+        <details id="chooseExtBox" class="choose-ext" hidden>
+          <summary>自分ではかっていないデータ（天気・太陽の高さ・前の記録）</summary>
+          <div class="choose-place">場所：<b id="choosePlace">まだえらんでいません</b><button id="choosePlaceBtn" class="tool-btn" type="button">場所をえらぶ</button></div>
+          <div id="chooseExt" class="tiles"></div>
+        </details>
+        <div class="choose-actions">
+          <button id="chooseGo" class="home-new" type="button" disabled>せっていへ →</button>
+          <span id="chooseHint" class="choose-hint"></span>
+          <button id="homeSame" class="home-sub" type="button" hidden>前と同じ組ではじめる<small id="homeSameText"></small></button>
+        </div>
       </article>
-      <details id="chooseExtBox" class="choose-card" hidden>
-        <summary>自分ではかっていないデータ（天気・太陽の高さ・前の記録）</summary>
-        <div class="choose-place">場所：<b id="choosePlace">まだえらんでいません</b><button id="choosePlaceBtn" class="tool-btn" type="button">場所をえらぶ</button></div>
-        <div id="chooseExt" class="tiles"></div>
-      </details>
-      <div class="choose-actions">
-        <button id="chooseGo" class="home-new" type="button" disabled>次へ</button>
-        <span id="chooseHint" class="choose-hint"></span>
-        <button id="homeSame" class="home-sub" type="button" hidden>前と同じ組ではじめる<small id="homeSameText"></small></button>
-      </div>
     </section>
 
-    <!-- ===== 「せってい」のページ: トップページの「次へ」のあと（と、先生が配った URL をひらいたとき）。記録の周期と、写真の記録を決める ===== -->
+    <!-- ===== 「せってい」のページ: トップページの「せっていへ」のあと（と、先生が配った URL をひらいたとき）。記録の周期と、写真の記録を決める ===== -->
     <section id="setupView" class="setup-view" hidden>
       <div class="choose-head"><h2>せってい</h2></div>
       <article class="choose-card setup-card">
@@ -1830,25 +1842,15 @@
             <p class="start-warn">顔や名前など、個人情報がうつらないように、カメラの位置やむきを調整してください</p>
             <label class="start-row"><span>写真の周期</span><select id="startPhotoMode"></select></label>
           </div>
-          <!-- 測定室: このページの中で、作る・参加する（公開・退出・終了などは「測定室の設定」のダイアログ）。入っている測定室は、「せっていコピー」の URL にも入る -->
+          <!-- 測定室: この記録を、どの測定室に送るか（いつも「つかわない」から）。えらんだ測定室は、「せっていコピー」の URL にも入る -->
           <div class="start-row start-row--top"><span>測定室</span>
             <div class="setup-room">
-              <div id="startRoomOff" class="setup-room-in"><span>つかわない</span><button id="startRoomUse" class="tool-btn" type="button">つかう…</button></div>
-              <div id="startRoomSeg" class="setup-seg" role="group" aria-label="測定室" hidden>
-                <button id="startRoomPrev" class="tool-btn" type="button" data-room="prev" hidden></button>
-                <button class="tool-btn" type="button" data-room="open" aria-pressed="false">つくる</button>
-                <button class="tool-btn" type="button" data-room="join" aria-pressed="false">参加する</button>
-                <button class="tool-btn" type="button" data-room="none">つかわない</button>
-              </div>
-              <div id="startRoomOpenForm" class="setup-room-form" hidden>
-                <div class="setup-room-line"><input id="startRoomName" type="text" maxlength="40" placeholder="測定室の名前" aria-label="測定室の名前"><button id="startRoomOpenGo" class="tool-btn" type="button">作成</button></div>
-                <label class="start-check"><input id="startRoomShare" type="checkbox" checked>自身のデータ共有</label>
-              </div>
+              <select id="startRoomSel" aria-label="測定室"></select>
+              <div id="startRoomOpenForm" class="setup-room-line" hidden><input id="startRoomName" type="text" maxlength="40" placeholder="測定室の名前（6年1組 など）" aria-label="測定室の名前"><button id="startRoomOpenGo" class="tool-btn" type="button">作成</button></div>
               <div id="startRoomJoinForm" class="setup-room-form" hidden>
-                <div class="setup-room-line"><input id="startRoomCode" type="text" inputmode="numeric" maxlength="7" placeholder="測定室 ID（6 桁）" autocomplete="off" aria-label="測定室 ID（6 桁の数字）"><button id="startRoomJoinGo" class="tool-btn" type="button" disabled>参加</button></div>
+                <div class="setup-room-line"><input id="startRoomCode" type="text" inputmode="numeric" maxlength="7" placeholder="測定室 ID（6 桁）" autocomplete="off" aria-label="測定室 ID（6 桁の数字）"><button id="startRoomJoinGo" class="tool-btn" type="button" disabled>決定</button></div>
                 <span id="startRoomFound" class="setup-room-found"></span>
               </div>
-              <div id="startRoomIn" class="setup-room-in" hidden><span id="startRoomText"></span><button id="startRoomEdit" class="tool-btn" type="button">測定室の設定</button><button id="startRoomStop" class="tool-btn" type="button">つかわない</button></div>
               <p id="startRoomErr" class="setup-room-err" hidden></p>
             </div>
           </div>
@@ -1881,13 +1883,19 @@
             <button id="homeDelete" class="tool-btn delete" type="button" disabled title="チェックを付けた記録を消す">消す</button>
           </div>
           <ul id="homeList" class="home-list"></ul>
-          <p id="homeEmpty" class="home-empty">まだ記録がありません。上でえらんで、「次へ」をおしましょう。</p>
+          <p id="homeEmpty" class="home-empty">まだ記録がありません。上でえらんで、「せっていへ」をおしましょう。</p>
         </article>
         <article class="home-card home-rooms">
           <h2>測定室</h2>
           <ul id="homeRooms" class="home-list"></ul>
-          <p id="homeRoomsEmpty" class="home-empty">みんなの記録を 1 つの画面にあつめます。先生に ID を聞いて参加します。</p>
-          <button id="homeRoomBtn" class="tool-btn" type="button">測定室をつくる・参加する</button>
+          <p id="homeRoomsEmpty" class="home-empty">みんなの記録を 1 つの画面にあつめます。先生が作って、はじめる前の「せってい」のページでえらびます。</p>
+          <button id="homeRoomBtn" class="tool-btn" type="button">＋ 測定室をつくる</button>
+          <div id="homeRoomForm" class="home-room-form" hidden>
+            <input id="homeRoomName" type="text" maxlength="40" placeholder="測定室の名前（6年1組 など）" aria-label="測定室の名前">
+            <button id="homeRoomGo" class="tool-btn" type="button">作成</button>
+            <button id="homeRoomCancel" class="tool-btn" type="button">やめる</button>
+          </div>
+          <p id="homeRoomErr" class="setup-room-err" hidden></p>
         </article>
       </div>
       <!-- 先生用: 児童がまちがえて押さないように、たたんでおく -->
@@ -1934,7 +1942,7 @@
             <span id="camCount" class="cam-count" hidden></span>
             <div id="camNote" class="cam-note" hidden><span id="camNoteText"></span><button id="camRetry" type="button">もう一度ためす</button></div>
           </div>
-          <!-- 写真の記録は、トップページの「次へ」のあとの「せってい」のページで決める（ここには出さない。値は、この select に入れて使う） -->
+          <!-- 写真の記録は、トップページの「せっていへ」のあとの「せってい」のページで決める（ここには出さない。値は、この select に入れて使う） -->
           <label class="interval-row" hidden>写真の記録
             <select id="photoMode" title="記録しているあいだ、カメラの写真を記録のメモとして残します。「自動」は、値が大きく変わったときに撮ります">
               <option value="off" selected>OFF</option>
@@ -1970,10 +1978,10 @@
             <p id="oxygenStatus" class="oxygen-status">未校正です</p>
             <button id="calibrateBtn" class="calibrate-btn" type="button">大気で再校正（20.9%）</button>
           </div>
-          <!-- 記録のとちゅうでも、センサーを足せる。授業用リンク: 同じ組・間隔・場所ではかる画面を、児童の端末でひらく -->
+          <!-- 記録のとちゅうでも、センサーを足せる -->
           <div class="rec-tools">
             <button id="addSensorBtn" class="tool-btn" type="button">＋ センサーを足す</button>
-            <button id="lessonBtn" class="tool-btn" type="button" title="同じセンサーの組・記録間隔・場所ではかる画面をひらくリンクを作る">授業用リンク</button>
+            <button id="remoteBtn" class="tool-btn remote-btn" type="button" title="この記録を、べつの端末（スマートフォンなど）で見られるようにする"><span class="ind-dot"></span>リモートで見る</button>
           </div>
         </div>
       </aside>
@@ -2144,17 +2152,25 @@
     </div>
   </dialog>
 
-  <!-- 授業用リンク: 同じセンサーの組・記録間隔・場所ではかる画面を、児童の端末でひらく -->
-  <dialog id="lessonDialog" aria-labelledby="lessonDialogTitle">
+  <!-- リモートで見る: いまの記録を、べつの端末で見られるようにする（測定室とは別のもの。中では、この記録だけの測定室を作って送る） -->
+  <dialog id="remoteDialog" aria-labelledby="remoteTitle">
     <div class="dialog-body ext-body">
-      <h3 id="lessonDialogTitle">授業用リンク</h3>
-      <p id="lessonLead" class="ext-lead"></p>
-      <input id="lessonUrl" class="lesson-url" type="text" readonly aria-label="授業用リンク">
-      <div id="lessonQr" class="lesson-qr" hidden></div>
+      <h3 id="remoteTitle">リモートで見る</h3>
+      <div id="remoteOff">
+        <p class="ext-lead">この記録を、べつの端末（スマートフォンなど）で見られるようにします。</p>
+        <p class="start-warn">URL を知っている人は、だれでも見られます。記録のほかに、メモと写真も見られます。</p>
+      </div>
+      <div id="remoteOn" hidden>
+        <p class="ext-lead">この QR コードを読みとるか、URL をひらくと、べつの端末でこの記録を見られます。</p>
+        <div id="remoteQr" class="lesson-qr"></div>
+        <input id="remoteUrl" class="lesson-url" type="text" readonly aria-label="リモートで見る URL">
+      </div>
+      <p id="remoteErr" class="setup-room-err" hidden></p>
       <div class="dialog-actions">
-        <button id="lessonQrBtn" class="dialog-cancel" type="button">QR コード</button>
-        <button id="lessonCopy" class="dialog-cancel" type="button">コピー</button>
-        <button id="lessonClose" class="dialog-close" type="button">とじる</button>
+        <button id="remoteStop" class="dialog-cancel keep-delete" type="button" hidden>見られるのをやめる</button>
+        <button id="remoteCopy" class="dialog-cancel" type="button" hidden>URL をコピー</button>
+        <button id="remoteStart" class="dialog-cancel" type="button">見られるようにする</button>
+        <button id="remoteClose" class="dialog-close" type="button">とじる</button>
       </div>
     </div>
   </dialog>
@@ -6870,7 +6886,14 @@
       // 作成者が「自身のデータ共有」を外したとき（share: false）は、測定室を管理するだけでデータは送らない
       // 「せってい」のページで測定室を「つかわない」まま始めた記録（noRoom）は、測定室に入っていても送らない
       function recNoRoom() { return Boolean(curRec && curRec.noRoom); }
-      function isSending() { return Boolean(st && st.room && st.room.share !== false && !recNoRoom()); }
+      // 「リモートで見る」のために作った、この記録だけの測定室（st.room.remote）。ほかの記録は、ここには送らない
+      function remoteRoom() { return st && st.room && st.room.remote ? st.room : null; }
+      function remoteOn() { const r = remoteRoom(); return Boolean(r && curRec && r.recId === curRec.id); }
+      function isSending() {
+        if (!(st && st.room && st.room.share !== false)) return false;
+        if (st.room.remote) return remoteOn();
+        return !recNoRoom();
+      }
       // この記録も送ることにする（測定室のダイアログで作った・参加した・「この記録も送る」を押した）
       function recUseRoom() {
         if (!recNoRoom()) return;
@@ -6949,8 +6972,7 @@
             st.room = null;
             showToast(res.roomEnd === "kicked" ? "退出させられました" : "測定室が終了しました");
           } else if (res.room && st.room && res.room.name) {
-            st.room.name = res.room.name;
-            st.room.public = Boolean(res.room.public);
+            roomPatchLocal(st.room.roomId, { name: res.room.name, public: Boolean(res.room.public) });
           }
           shareErr = "";
           stSave();
@@ -7066,45 +7088,52 @@
       }
       function renderRoom() {
         roomsRemember();
-        const r = st && st.room;
-        const sending = isSending();
+        const r = st && st.room && !st.room.remote ? st.room : null;
+        const sending = isSending() && Boolean(r);
         const state = sending ? (shareErr ? "warn" : "on") : "off";   // 印はデータを送っているかどうか
         const pub = Boolean(r && r.public);
+        // 「リモートで見る」: 測定室に送っている記録では、出さない（1 台が送れる先は 1 つ）
+        remoteUi.btn.hidden = sending;
+        remoteUi.btn.classList.toggle("on", remoteOn());
         setIndicator(els.shareBtn, state);
         els.shareLabel.textContent = `測定室${pub ? "（公開中）" : ""}`;
-        setIndicator(roomUi.state, state);
-        if (!r) {
-          roomUi.stateText.textContent = "なし";
-          roomUi.sub.textContent = "";
+        // ダイアログは、1 つの測定室を見せる（トップページの「設定」で開いたときは、その測定室。はかる画面からは、いま送っている測定室）
+        const t = dlgTarget();
+        const member = Boolean(t && r && t.roomId === r.roomId);
+        const tSending = member && sending;
+        const owner = Boolean(t && t.ownerToken);
+        setIndicator(roomUi.state, tSending ? state : "off");
+        if (!t) {
+          roomUi.stateText.textContent = "つかっていません";
+          roomUi.sub.textContent = "測定室は、「せってい」のページでえらびます（作るのは、トップページか「せってい」のページ）";
         } else {
-          roomUi.stateText.textContent = sending
-            ? `「${r.name}」に参加中${r.isOwner ? "（作成者）" : ""}　端末名 ${st.name || ""}`
-            : r.share !== false ? `「${r.name}」${r.isOwner ? "の作成者" : "に参加中"}（この記録は、送っていません）`
-            : `「${r.name}」の作成者（データ共有なし）`;
-          roomUi.sub.textContent = sending ? (shareErr || sentText()) : "";
+          roomUi.stateText.textContent = tSending ? `「${t.name}」に送っています${owner ? "（作成者）" : ""}　端末名 ${st.name || ""}`
+            : member && recNoRoom() ? `「${t.name}」（この記録は、送っていません）`
+            : owner ? `「${t.name}」（この端末で作った測定室）` : `「${t.name}」に参加中`;
+          roomUi.sub.textContent = tSending ? (shareErr || sentText()) : "";
         }
-        roomUi.sub.classList.toggle("warn", Boolean(shareErr));
-        document.getElementById("roomMemoNote").hidden = !sending;
-        roomUi.none.hidden = Boolean(r) || !roomUi.openForm.hidden || !roomUi.joinForm.hidden;
-        roomUi.inRoom.hidden = !r;
-        roomUi.sendOn.hidden = !(r && r.share !== false && recNoRoom());
-        if (r) {
-          roomUi.codeBox.hidden = !r.isOwner || !r.code;
-          roomUi.codeText.textContent = fmtCode(r.code);
-          roomUi.leave.hidden = r.isOwner;
-          roomUi.close.hidden = !r.isOwner;
-          roomUi.openForm.hidden = true;
-          roomUi.joinForm.hidden = true;
+        roomUi.sub.classList.toggle("warn", tSending && Boolean(shareErr));
+        document.getElementById("roomMemoNote").hidden = !tSending;
+        roomUi.none.hidden = roomUi.openForm.hidden = roomUi.joinForm.hidden = true;
+        roomUi.inRoom.hidden = !t;
+        roomUi.sendOn.hidden = !(member && recNoRoom());
+        if (t) {
+          const tPub = Boolean(t.public);
+          roomUi.codeBox.hidden = !owner || !t.code;
+          roomUi.codeText.textContent = fmtCode(t.code);
+          roomUi.leave.hidden = !member || owner;
+          roomUi.close.hidden = !owner;
           // 公開の切り替えと URL は作成者だけ。参加した端末には状態だけを見せる
-          setIndicator(roomUi.pubState, pub ? "on" : "off");
-          roomUi.pubText.textContent = pub ? "公開中" : "非公開";
-          roomUi.pubActions.hidden = !r.isOwner;
-          roomUi.pubStart.hidden = pub;
-          roomUi.pubStop.hidden = !pub;
-          roomUi.pubOn.hidden = !(pub && r.isOwner);
-          roomUi.url.value = roomPageBase(r.roomId);
-          if (!pub) roomUi.qr.hidden = true;
+          setIndicator(roomUi.pubState, tPub ? "on" : "off");
+          roomUi.pubText.textContent = tPub ? "公開中" : "非公開";
+          roomUi.pubActions.hidden = !owner;
+          roomUi.pubStart.hidden = tPub;
+          roomUi.pubStop.hidden = !tPub;
+          roomUi.pubOn.hidden = !(tPub && owner);
+          roomUi.url.value = roomPageBase(t.roomId);
+          if (!tPub) roomUi.qr.hidden = true;
         }
+        if (viewName === "home") renderHomeRooms();
         renderSetupRoom();
       }
       function roomError(message) {
@@ -7119,20 +7148,29 @@
         url.hash = "";
         return url.href;
       }
-      function roomPageUrl() {
-        const r = st.room;
-        return roomPageBase(r.roomId) + (r.isOwner && r.ownerToken ? `#owner=${encodeURIComponent(r.ownerToken)}` : `#member=${encodeURIComponent(`${st.streamId}.${st.token}`)}`);
+      function roomPageUrlOf(room) {
+        return roomPageBase(room.roomId) + (room.ownerToken ? `#owner=${encodeURIComponent(room.ownerToken)}` : `#member=${encodeURIComponent(`${st.streamId}.${st.token}`)}`);
+      }
+      function roomPageUrl() { return roomPageUrlOf(st.room); }
+      // ダイアログが見せている測定室。dlgRoomId があれば、この端末で作った測定室のうちの 1 つ。無ければ、いま送っている測定室
+      let dlgRoomId = null;
+      function dlgTarget() {
+        const mine = dlgRoomId ? myRoomOf(dlgRoomId) : null;
+        if (mine) return mine;
+        const r = st && st.room;
+        if (!r || r.remote) return null;   // 「リモートで見る」の分は、測定室としては見せない
+        return myRoomOf(r.roomId) || r;
       }
       async function setRoomPublic(on, button) {
         button.disabled = true;
         roomError("");
         try {
-          const res = await shareApi("PATCH", `/rooms/${st.room.roomId}`, { public: on }, st.room.ownerToken);
-          st.room.public = Boolean(res.room && res.room.public);
-          if (res.room && res.room.url) st.room.url = res.room.url;
-          stSave();
+          const t = dlgTarget();
+          const res = await shareApi("PATCH", `/rooms/${t.roomId}`, { public: on }, t.ownerToken);
+          const now = Boolean(res.room && res.room.public);
+          roomPatchLocal(t.roomId, { public: now });
           renderRoom();
-          if (st.room.public === on) showToast(on ? "公開しました" : "公開を停止しました");
+          if (now === on) showToast(on ? "公開しました" : "公開を停止しました");
           else roomError("切り替えられませんでした");
         } catch (error) { roomError(error.message); }
         finally { button.disabled = false; }
@@ -7148,7 +7186,8 @@
           document.head.appendChild(script);
         });
       }
-      function openRoomDialog() {
+      function openRoomDialog(roomId) {
+        dlgRoomId = typeof roomId === "string" ? roomId : null;
         roomError("");
         roomUi.openForm.hidden = true;
         roomUi.joinForm.hidden = true;
@@ -7164,7 +7203,7 @@
       function initRoom() {
         let closeArm = null;
         let lookupTimer = null, lookedUp = "";
-        els.shareBtn.addEventListener("click", openRoomDialog);
+        els.shareBtn.addEventListener("click", () => openRoomDialog());
         roomUi.dialogClose.addEventListener("click", closeRoomDialog);
         roomUi.dialog.addEventListener("click", event => { if (event.target === roomUi.dialog) closeRoomDialog(); });
         roomUi.shareMine.addEventListener("change", () => { roomUi.dev1Box.hidden = !roomUi.shareMine.checked; });
@@ -7249,7 +7288,7 @@
             }
           } catch (error) { roomError(error.message); roomUi.joinGo.disabled = false; }
         });
-        roomUi.view.addEventListener("click", () => { if (st && st.room) window.open(roomPageUrl(), "_blank", "noopener"); });
+        roomUi.view.addEventListener("click", () => { const t = dlgTarget(); if (t) window.open(roomPageUrlOf(t), "_blank", "noopener"); });
         roomUi.sendOn.addEventListener("click", () => { recUseRoom(); renderRoom(); shareLoop(); showToast("この記録も、測定室に送ります"); });
         roomUi.pubStart.addEventListener("click", () => setRoomPublic(true, roomUi.pubStart));
         roomUi.pubStop.addEventListener("click", () => setRoomPublic(false, roomUi.pubStop));
@@ -7294,19 +7333,32 @@
           roomUi.close.disabled = true;
           roomError("");
           try {
-            await shareApi("DELETE", `/rooms/${st.room.roomId}`, null, st.room.ownerToken);
-            st.room = null;
-            stSave();
-            renderRoom();
-            shareLoop();
-            showToast("測定室を終了しました");
-          } catch (error) {
-            if (error.status === 404) { st.room = null; stSave(); renderRoom(); shareLoop(); }
-            else roomError(error.message);
+            const t = dlgTarget();
+            const forget = () => {
+              myRoomDrop(t.roomId);
+              if (st && st.room && st.room.roomId === t.roomId) { st.room = null; stSave(); }
+              dlgRoomId = null;
+              renderRoom();
+              shareLoop();
+              if (viewName === "home") { closeRoomDialog(); renderHomeRooms(); }
+            };
+            try {
+              await shareApi("DELETE", `/rooms/${t.roomId}`, null, t.ownerToken);
+              forget();
+              showToast("測定室を終了しました");
+            } catch (error) {
+              if (error.status === 404) forget();   // もう無い
+              else roomError(error.message);
+            }
           } finally { roomUi.close.disabled = false; }
         });
         // 前回の状態を引き継ぐ（ページを開き直しても送り続ける）
         st = stLoad();
+        // 前の作り（1 台に測定室 1 つ）で作った測定室を、作った測定室の一覧に引きつぐ。「データ共有なし」で作っていた分は、参加していないことにする
+        if (st && st.room && st.room.isOwner && st.room.ownerToken) {
+          if (!myRoomOf(st.room.roomId)) myRoomPut(st.room);
+          if (st.room.share === false) { st.room = null; stSave(); }
+        }
         if (st) {
           st.lastAck = st.lastAck || 0;
           clockOffset = st.clockOffset || 0;
@@ -7325,7 +7377,7 @@
       }
 
       // ===== v2: 画面の切りかえ（一覧／えらぶ／はかる） ================================
-      // ページをひらいたら、いつもトップページ（上に、はかるものをえらぶ枠。下に、これまでの記録と測定室）。えらんで「次へ」→ 記録の周期と写真の記録を決める「せってい」のページ → はかる画面、と進む。
+      // ページをひらいたら、いつもトップページ（上に、はかるものをえらぶ枠。下に、これまでの記録と測定室）。えらんで「せっていへ」→ 記録の周期と写真の記録を決める「せってい」のページ → はかる画面、と進む。
       // 1 ページの中で切りかえる（ページを移ると、センサーとの接続が切れるため）
       const byId = id => document.getElementById(id);
       const v2 = {
@@ -7335,10 +7387,10 @@
         homeUndo: byId("homeUndo"), homeUndoText: byId("homeUndoText"), homeUndoBtn: byId("homeUndoBtn"),
         homeCompare: byId("homeCompare"), homeExport: byId("homeExport"), homeImport: byId("homeImport"), homeImportInput: byId("homeImportInput"),
         homeDelPhotos: byId("homeDelPhotos"), homeDelete: byId("homeDelete"), homeList: byId("homeList"), homeEmpty: byId("homeEmpty"), homeClear: byId("homeClear"),
-        homeRooms: byId("homeRooms"), homeRoomsEmpty: byId("homeRoomsEmpty"), homeRoomBtn: byId("homeRoomBtn"),
+        homeRooms: byId("homeRooms"), homeRoomsEmpty: byId("homeRoomsEmpty"), homeRoomBtn: byId("homeRoomBtn"), homeRoomForm: byId("homeRoomForm"), homeRoomName: byId("homeRoomName"), homeRoomGo: byId("homeRoomGo"), homeRoomCancel: byId("homeRoomCancel"), homeRoomErr: byId("homeRoomErr"),
         chooseBack: byId("chooseBack"), chooseTitle: byId("chooseTitle"), chooseOwn: byId("chooseOwn"),
         chooseExtBox: byId("chooseExtBox"), chooseExt: byId("chooseExt"), choosePlace: byId("choosePlace"), choosePlaceBtn: byId("choosePlaceBtn"),
-        chooseGo: byId("chooseGo"), chooseHint: byId("chooseHint"), addSensorBtn: byId("addSensorBtn"), lessonBtn: byId("lessonBtn")
+        chooseGo: byId("chooseGo"), chooseHint: byId("chooseHint"), addSensorBtn: byId("addSensorBtn")
       };
       const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
       let viewName = "home";
@@ -7534,17 +7586,149 @@
           return Array.isArray(list) ? list.filter(one => one && one.roomId && Date.now() - one.at < ROOM_KEEP_MS) : [];
         } catch (error) { return []; }
       }
+      // この端末で作った測定室（いくつでも持てる。6年1組・6年2組…）。作成者の資格（ownerToken）といっしょに覚える。
+      // st.room は「いま、この端末が送っている（参加している）測定室」で、1 つだけ
+      const MYROOMS_KEY = "akadako-multi-v2:myrooms";
+      function myRoomsLoad() {
+        try {
+          const list = JSON.parse(localStorage.getItem(MYROOMS_KEY) || "[]");
+          return Array.isArray(list) ? list.filter(one => one && one.roomId && one.ownerToken && Date.now() - one.at < ROOM_KEEP_MS) : [];
+        } catch (error) { return []; }
+      }
+      function myRoomsSave(list) {
+        try { localStorage.setItem(MYROOMS_KEY, JSON.stringify(list.slice(0, 30))); } catch (error) { /* 覚えられなくても動く */ }
+      }
+      function myRoomOf(roomId) { return myRoomsLoad().find(one => one.roomId === roomId) || null; }
+      // 足す・直す（ならびは変えない。新しいものは、うしろ）
+      function myRoomPut(room) {
+        const list = myRoomsLoad(), at = list.findIndex(one => one.roomId === room.roomId);
+        const next = { roomId: room.roomId, name: room.name || "測定室", code: room.code || "", ownerToken: room.ownerToken, public: Boolean(room.public), at: Date.now() };
+        if (at >= 0) list[at] = next; else list.push(next);
+        myRoomsSave(list);
+      }
+      function myRoomDrop(roomId) { myRoomsSave(myRoomsLoad().filter(one => one.roomId !== roomId)); }
+      // 作る。作った端末は、まだ送らない（送るのは、「せってい」のページでえらんで「はじめる」を押したとき）
+      async function createMyRoom(name) {
+        await closeRemote();
+        const res = await withStream((st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/rooms`, { name: name || "測定室", share: false }, st.token));
+        // 古い API は作成した端末をかならず参加させるので、こちらから外す
+        if (res.share !== false) await shareApi("POST", `/streams/${st.streamId}/leave`, {}, st.token).catch(() => {});
+        if (st.room) { st.room = null; stSave(); shareLoop(); }   // サーバーは、作ったときに、前の測定室から外す
+        const room = { roomId: res.roomId, name: res.name, code: res.code, ownerToken: res.ownerToken, public: Boolean(res.public) };
+        myRoomPut(room);
+        renderRoom();
+        renderHomeRooms();
+        return room;
+      }
+      // この端末を、測定室に参加させる（ここから、記録を送る）。自分で作った測定室にも、ID で参加する
+      async function joinRoomForSend(code, name) {
+        await closeRemote();
+        const res = await withStream(name || (st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/join`, { code }, st.token));
+        const mine = myRoomOf(res.roomId);
+        st.room = { roomId: res.roomId, name: res.name, isOwner: Boolean(mine), code, ownerToken: mine ? mine.ownerToken : "", roomPage: res.roomPage, url: res.url, public: Boolean(res.public) };
+        if (mine) myRoomPut({ ...mine, name: res.name, public: Boolean(res.public) });
+        stSave();
+        renderRoom();
+        shareLoop();
+      }
+      // 名前・公開が変わったら、覚えている分（作った測定室の一覧・いまの測定室）を直す
+      function roomPatchLocal(roomId, patch) {
+        const mine = myRoomOf(roomId);
+        if (mine) myRoomPut({ ...mine, ...patch });
+        if (st && st.room && st.room.roomId === roomId) { Object.assign(st.room, patch); stSave(); }
+      }
+      // ---- リモートで見る ----
+      const remoteUi = { btn: byId("remoteBtn"), dialog: byId("remoteDialog"), off: byId("remoteOff"), on: byId("remoteOn"), qr: byId("remoteQr"), url: byId("remoteUrl"),
+        err: byId("remoteErr"), stop: byId("remoteStop"), copy: byId("remoteCopy"), start: byId("remoteStart"), close: byId("remoteClose") };
+      function remoteError(message) { remoteUi.err.textContent = message || ""; remoteUi.err.hidden = !message; }
+      // いまの記録のための分を、終わらせる（サーバーからも消える）。ほかの記録の分が残っていたときも、ここで片づける
+      async function closeRemote() {
+        const r = remoteRoom();
+        if (!r) return;
+        try { await shareApi("DELETE", `/rooms/${r.roomId}`, null, r.ownerToken); }
+        catch (error) { if (error.status !== 404) console.warn("[リモート] 終わらせられませんでした", error); }
+        if (st && st.room && st.room.roomId === r.roomId) { st.room = null; stSave(); }
+        renderRoom();
+        shareLoop();
+      }
+      async function renderRemote() {
+        const on = remoteOn();
+        remoteUi.off.hidden = on;
+        remoteUi.on.hidden = !on;
+        remoteUi.start.hidden = on;
+        remoteUi.stop.hidden = remoteUi.copy.hidden = !on;
+        if (!on) return;
+        remoteUi.url.value = roomPageBase(st.room.roomId);
+        try {
+          await loadQrLib();
+          const qr = window.qrcode(0, "M");
+          qr.addData(remoteUi.url.value);
+          qr.make();
+          remoteUi.qr.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+        } catch (error) { console.error(error); remoteUi.qr.textContent = ""; remoteError("QR コードを作れませんでした（URL は使えます）"); }
+      }
+      function openRemoteDialog() {
+        if (!curRec) return;
+        remoteError("");
+        renderRemote();
+        remoteUi.dialog.showModal();
+      }
+      // 見られるようにする: この記録だけの測定室を作り、URL を知っている人が見られるように（公開に）して、送りはじめる
+      async function startRemote() {
+        if (!curRec) return;
+        remoteUi.start.disabled = true;
+        remoteError("");
+        try {
+          await closeRemote();   // 前の記録の分が残っていたら、終わらせる
+          const res = await withStream((st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/rooms`, { name: recTitle(curRec), share: true }, st.token));
+          st.room = { roomId: res.roomId, name: res.name, isOwner: true, code: res.code, ownerToken: res.ownerToken, roomPage: res.roomPage, url: res.url, public: false, remote: true, recId: curRec.id };
+          stSave();
+          const pub = await shareApi("PATCH", `/rooms/${res.roomId}`, { public: true }, res.ownerToken);
+          st.room.public = Boolean(pub.room && pub.room.public);
+          if (!st.room.public) throw new Error("見られるようにできませんでした");
+          stSave();
+          renderRoom();
+          shareLoop();
+          renderRemote();
+        } catch (error) {
+          console.warn(error);
+          await closeRemote();
+          remoteError(error.message || "見られるようにできませんでした");
+        } finally { remoteUi.start.disabled = false; }
+      }
+      async function stopRemote() {
+        remoteUi.stop.disabled = true;
+        try { await closeRemote(); renderRemote(); showToast("リモートで見られるのを、やめました"); }
+        finally { remoteUi.stop.disabled = false; }
+      }
       function roomsRemember() {
-        if (!st || !st.room || !st.room.roomId || !st.room.roomPage) return;
+        if (!st || !st.room || !st.room.roomId || !st.room.roomPage || st.room.remote) return;
         const r = st.room, list = roomsLoad().filter(one => one.roomId !== r.roomId);
         list.unshift({ roomId: r.roomId, name: r.name || "", code: r.code || "", isOwner: Boolean(r.isOwner), url: roomPageUrl(), at: Date.now() });
         try { localStorage.setItem(ROOMS_KEY, JSON.stringify(list.slice(0, 20))); } catch (error) { /* 覚えられなくても動く */ }
       }
       function renderHomeRooms() {
-        const list = roomsLoad(), current = st && st.room ? st.room.roomId : null;
+        // 上に、この端末で作った測定室（設定つき）。下に、参加したことのある測定室（見るだけ）
+        const mine = myRoomsLoad(), mineIds = new Set(mine.map(one => one.roomId));
+        const list = [
+          ...mine.map(one => ({ ...one, mine: true, url: st ? roomPageUrlOf(one) : roomPageBase(one.roomId) + `#owner=${encodeURIComponent(one.ownerToken)}` })),
+          ...roomsLoad().filter(one => !mineIds.has(one.roomId))
+        ];
+        const current = st && st.room ? st.room.roomId : null;
         v2.homeRoomsEmpty.hidden = list.length > 0;
         v2.homeRooms.replaceChildren(...list.map(one => {
           const row = document.createElement("li");
+          let setBtn = null;
+          if (one.mine) {
+            row.className = "home-row";
+            const set = document.createElement("button");
+            set.type = "button";
+            set.className = "tool-btn";
+            set.textContent = "設定";
+            set.title = "公開・QR コード・終了";
+            set.addEventListener("click", () => openRoomDialog(one.roomId));
+            setBtn = set;
+          }
           const link = document.createElement("a");
           link.className = "home-open";
           link.href = one.url;
@@ -7560,6 +7744,7 @@
           sub.textContent = `${one.code ? `ID ${fmtCode(one.code)}　` : ""}${until.getMonth() + 1}/${until.getDate()} ごろまで見られます`;
           link.append(title, sub);
           row.append(link);
+          if (setBtn) row.append(setBtn);   // 「設定」は、リンクの右
           return row;
         }));
       }
@@ -7631,7 +7816,7 @@
         v2.chooseTitle.textContent = choose.mode === "add" ? "センサーを足す" : "はかるものをえらぶ";
         v2.choosePlace.textContent = placeText();
         const fresh = choose.picked.filter(key => !choose.locked.has(key));
-        v2.chooseGo.textContent = choose.mode === "add" ? "足す" : "次へ";
+        v2.chooseGo.textContent = choose.mode === "add" ? "足す" : "せっていへ →";
         v2.chooseGo.disabled = choose.mode === "add" ? !fresh.length : !own.length;
         v2.chooseHint.textContent = choose.mode === "add" ? "はかっているセンサーは、外せません" : !own.length ? "はかるものを 1 つ以上えらんでください" : "";
       }
@@ -7685,13 +7870,12 @@
         if (!ownPicked().length) return;
         openSetup(keys);
       }
-      // 「次へ」のあと: 記録の周期と、写真の記録（する・しない、周期）を決めてから、はかる画面へ
+      // 「せっていへ」のあと: 記録の周期と、写真の記録（する・しない、周期）を決めてから、はかる画面へ
       const startUi = {
         lead: byId("startLead"), interval: byId("startInterval"), photoOn: byId("startPhotoOn"),
         photoBox: byId("startPhotoBox"), photoMode: byId("startPhotoMode"), video: byId("startVideo"), camNote: byId("startCamNote"), cancel: byId("startCancel"), copy: byId("startCopy"), ok: byId("startOk"),
-        roomText: byId("startRoomText"), roomEdit: byId("startRoomEdit"),
-        roomSeg: byId("startRoomSeg"), roomOff: byId("startRoomOff"), roomUse: byId("startRoomUse"), roomPrev: byId("startRoomPrev"), roomStop: byId("startRoomStop"), roomOpenForm: byId("startRoomOpenForm"), roomName: byId("startRoomName"), roomShare: byId("startRoomShare"), roomOpenGo: byId("startRoomOpenGo"),
-        roomJoinForm: byId("startRoomJoinForm"), roomCode: byId("startRoomCode"), roomJoinGo: byId("startRoomJoinGo"), roomFound: byId("startRoomFound"), roomIn: byId("startRoomIn"), roomErr: byId("startRoomErr"), devRow: byId("startDevRow"), dev: byId("startDev")
+        roomSel: byId("startRoomSel"), roomOpenForm: byId("startRoomOpenForm"), roomName: byId("startRoomName"), roomOpenGo: byId("startRoomOpenGo"),
+        roomJoinForm: byId("startRoomJoinForm"), roomCode: byId("startRoomCode"), roomJoinGo: byId("startRoomJoinGo"), roomFound: byId("startRoomFound"), roomErr: byId("startRoomErr"), devRow: byId("startDevRow"), dev: byId("startDev")
       };
       let startKeys = [];
       function fillSelect(select, list, value) {
@@ -7738,10 +7922,9 @@
         startUi.photoMode.replaceChildren();   // 前にえらんだ周期は、持ちこさない
         syncStartPhoto();
         if (photo !== "off" && [...startUi.photoMode.options].some(option => option.value === photo)) startUi.photoMode.value = photo;
-        setupRoomMode = "none";
-        setupRoomUse = false;   // 毎回、「つかわない」から
+        setupRoom = null;   // 毎回、「つかわない」から
+        setupRoomMode = "";
         startUi.roomName.value = startUi.roomCode.value = startUi.roomFound.textContent = "";
-        startUi.roomShare.checked = true;
         startUi.roomJoinGo.disabled = true;
         setupRoomError("");
         renderSetupRoom();
@@ -7757,43 +7940,55 @@
         renderChooser();
       }
       // ---- 「せってい」のページの測定室 ----
-      let setupRoomMode = "none";   // none: たたんでいる / pick: えらんでいる / open: つくる / join: 参加する
-      let setupRoomUse = false;     // この記録で、測定室をつかう
-      function setupRoomOn() { return Boolean(setupRoomUse && st && st.room); }
-      let setupLookupTimer = null, setupLookedUp = "";
+      // この記録を、どの測定室に送るかをえらぶ（いつも「つかわない」から）。ならぶのは、この端末で作った測定室と、いま参加している測定室。
+      // 参加（サーバーへの登録）は、「はじめる」を押したとき
+      let setupRoom = null;      // えらんだ測定室 {code, name}。null は「つかわない」
+      let setupRoomMode = "";    // "new": 名前を入れて作る / "join": ID を入れる
+      let setupLookupTimer = null, setupLookedUp = "", setupLookedName = "";
       function setupRoomError(message) {
         startUi.roomErr.textContent = message || "";
         startUi.roomErr.hidden = !message;
       }
-      function setSetupRoomMode(mode) {
-        if (mode === "prev") { setupRoomUse = true; mode = "none"; }
-        else if (mode === "none") setupRoomUse = false;
-        setupRoomMode = mode;
-        setupRoomError("");
-        renderSetupRoom();
-        if (mode === "open") startUi.roomName.focus();
-        if (mode === "join") startUi.roomCode.focus();
+      function roomLabel(room) { return `${room.name || "測定室"}（ID ${fmtCode(room.code)}）`; }
+      function setupRoomChoices() {
+        const list = [], seen = new Set();
+        const add = room => { if (room && room.code && !seen.has(room.code)) { seen.add(room.code); list.push({ code: room.code, name: room.name || "測定室" }); } };
+        myRoomsLoad().forEach(add);
+        if (!remoteRoom()) add(st && st.room);
+        add(setupRoom);
+        return list;
       }
-      // 作る（端末の名前は、まだ空でよい。「はじめる」までに書いてもらう）
+      function renderSetupRoom() {
+        const options = [["", "つかわない"], ...setupRoomChoices().map(room => [room.code, roomLabel(room)]), ["join", "ID を入れて参加する…"], ["new", "あたらしくつくる…"]];
+        fillSelect(startUi.roomSel, options, setupRoomMode || (setupRoom ? setupRoom.code : ""));
+        startUi.roomOpenForm.hidden = setupRoomMode !== "new";
+        startUi.roomJoinForm.hidden = setupRoomMode !== "join";
+        startUi.devRow.hidden = !setupRoom;   // 送る端末は、名前が要る
+        if (document.activeElement !== startUi.dev) startUi.dev.value = (st && st.name) || "";
+      }
+      function pickSetupRoom() {
+        const value = startUi.roomSel.value;
+        setupRoomError("");
+        if (value === "new" || value === "join") { setupRoomMode = value; setupRoom = null; }
+        else { setupRoomMode = ""; setupRoom = setupRoomChoices().find(room => room.code === value) || null; }
+        renderSetupRoom();
+        if (setupRoomMode === "new") startUi.roomName.focus();
+        if (setupRoomMode === "join") startUi.roomCode.focus();
+      }
       async function createSetupRoom() {
-        const name = startUi.roomName.value.trim() || "測定室";
-        const share = startUi.roomShare.checked;
         startUi.roomOpenGo.disabled = true;
         setupRoomError("");
         try {
-          const res = await withStream((st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/rooms`, { name, share }, st.token));
-          // 古い API は作成した端末をかならず参加させるので、共有しないときはこちらから外す
-          if (!share && res.share !== false) await shareApi("POST", `/streams/${st.streamId}/leave`, {}, st.token);
-          st.room = { roomId: res.roomId, name: res.name, isOwner: true, code: res.code, ownerToken: res.ownerToken, roomPage: res.roomPage, url: res.url, public: Boolean(res.public), share };
-          stSave();
-          setupRoomUse = true; setupRoomMode = "none";
-          renderRoom();
-          shareLoop();
-          showToast("測定室を作成しました");
+          const room = await createMyRoom(startUi.roomName.value.trim());
+          setupRoom = { code: room.code, name: room.name };
+          setupRoomMode = "";
+          startUi.roomName.value = "";
+          renderSetupRoom();
+          showToast(`測定室「${room.name}」を作りました`);
         } catch (error) { setupRoomError(error.message); }
         finally { startUi.roomOpenGo.disabled = false; }
       }
-      // ID を 6 桁入れたら、測定室の名前を出す（あっていれば「参加」を押せる）
+      // ID を 6 桁入れたら、測定室の名前を出す（あっていれば「決定」を押せる）
       function lookupSetupRoom() {
         startUi.roomCode.value = fmtCode(startUi.roomCode.value);
         const code = startUi.roomCode.value.replace(/\D/g, "");
@@ -7808,41 +8003,35 @@
             const res = await shareApi("GET", `/rooms/code/${code}`);
             if (startUi.roomCode.value.replace(/\D/g, "") !== code) return;
             setupLookedUp = code;
+            setupLookedName = res.name;
             startUi.roomFound.textContent = `測定室「${res.name}」${res.public ? "（公開中）" : ""}`;
             startUi.roomJoinGo.disabled = false;
           } catch (error) { startUi.roomFound.textContent = error.message; }
         }, 300);
       }
-      async function joinSetupTyped() {
+      function pickTypedRoom() {
         const code = startUi.roomCode.value.replace(/\D/g, "");
         if (code.length !== 6 || code !== setupLookedUp) return;
+        setupRoom = { code, name: setupLookedName };
+        setupRoomMode = "";
+        startUi.roomCode.value = startUi.roomFound.textContent = "";
         startUi.roomJoinGo.disabled = true;
-        const error = await joinSetupRoom(code);
-        if (error) { setupRoomError(error); startUi.roomJoinGo.disabled = false; }
+        renderSetupRoom();
+        startUi.dev.focus();
       }
-      function renderSetupRoom() {
-        const r = st && st.room;
-        const id = r && r.code ? `（ID ${fmtCode(r.code)}）` : "";
-        startUi.roomText.textContent = !r ? "" : r.isOwner
-          ? `「${r.name}」${id}を作りました${r.share === false ? "（この端末のデータは送りません）" : ""}`
-          : `「${r.name}」${id}に参加しています`;
-        // 測定室は、たまにしか使わない。いつも「つかわない」から始まり、「つかう…」を押したときだけ広がる。
-        // 前に入った測定室が残っていれば、「前の測定室をつかう」をえらべる（えらばなければ、この記録は送らない）
-        if (r) setupRoomError("");
-        const on = setupRoomOn();
-        startUi.roomOff.hidden = on || setupRoomMode !== "none";
-        startUi.roomSeg.hidden = on || setupRoomMode === "none";
-        startUi.roomIn.hidden = !on;
-        startUi.roomPrev.hidden = !r;
-        if (r) startUi.roomPrev.textContent = `前の測定室「${r.name}」をつかう`;
-        startUi.roomSeg.querySelectorAll('[data-room="open"], [data-room="join"]').forEach(button => {
-          button.hidden = Boolean(r);
-          button.setAttribute("aria-pressed", String(button.dataset.room === setupRoomMode));
-        });
-        startUi.roomOpenForm.hidden = on || Boolean(r) || setupRoomMode !== "open";
-        startUi.roomJoinForm.hidden = on || Boolean(r) || setupRoomMode !== "join";
-        startUi.devRow.hidden = !(on && isSending());
-        if (document.activeElement !== startUi.dev) startUi.dev.value = (st && st.name) || "";
+      // 先生が配った URL に測定室が入っていたら、はじめから、その測定室がえらばれている（ID は打たない）
+      async function pickLinkRoom(code) {
+        try {
+          const res = await shareApi("GET", `/rooms/code/${code}`);
+          if (viewName !== "setup") return;
+          setupRoom = { code, name: res.name };
+          setupRoomMode = "";
+          renderSetupRoom();
+          if (!(st && st.name)) showToast(`測定室「${res.name}」に送ります。この端末の名前を書いてください`);
+        } catch (error) {
+          console.warn(error);
+          showToast(`URL の測定室が見つかりませんでした（${error.message}）`);
+        }
       }
       // 測定室に出る、この端末の名前を変える
       async function saveSetupDev() {
@@ -7851,30 +8040,15 @@
         try { await ensureStream(name); }
         catch (error) { showToast(`名前を変えられませんでした（${error.message}）`); }
       }
-      // 先生が配った URL に測定室が入っていたら、ID を打たずに参加する
-      async function joinSetupRoom(code) {
-        const r = st && st.room;
-        if (r && r.code === code) { setupRoomUse = true; setupRoomMode = "none"; renderSetupRoom(); return ""; }   // もう入っている（先生が、自分の URL をひらいたときも）
-        if (r && r.isOwner) { showToast("この端末で作った測定室があるので、URL の測定室には参加しませんでした"); return "この端末で作った測定室があります"; }
-        try {
-          if (r) await shareApi("POST", `/streams/${st.streamId}/leave`, {}, st.token);   // 前の測定室からは、出る
-          const res = await withStream((st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/join`, { code }, st.token));   // 名前は、まだ空（「せってい」のページで書いてもらう）
-          st.room = { roomId: res.roomId, name: res.name, isOwner: false, code, ownerToken: "", roomPage: res.roomPage, url: res.url, public: Boolean(res.public) };
-          stSave();
-          setupRoomUse = true; setupRoomMode = "none";
-          renderRoom();
-          shareLoop();
-          showToast(st.name ? `測定室「${res.name}」に参加しました` : `測定室「${res.name}」に参加しました。この端末の名前を書いてください`);
-          return "";
-        } catch (error) {
-          console.warn(error);
-          showToast(`測定室に参加できませんでした（${error.message}）`);
-          return error.message || "参加できませんでした";
-        }
-      }
       async function startGo() {
+        setupRoomError("");
+        if (setupRoomMode) {   // 作る・ID を入れる、のとちゅう
+          setupRoomError(setupRoomMode === "new" ? "測定室を作るか、「つかわない」をえらんでください" : "測定室 ID を決めるか、「つかわない」をえらんでください");
+          return;
+        }
         // 測定室にデータを送る端末は、名前が要る（測定室の画面で、どの端末か分かるように）
-        if (!startUi.devRow.hidden && !startUi.dev.value.trim()) {
+        const name = startUi.dev.value.trim();
+        if (setupRoom && !name) {
           startUi.dev.classList.add("need");
           startUi.dev.focus();
           showToast("この端末の名前を書いてください");
@@ -7882,8 +8056,11 @@
         }
         startUi.ok.disabled = true;
         try {
-          await saveSetupDev();
-          if (await createRecord(startKeys, { interval: startUi.interval.value, photoMode: startUi.photoOn.checked ? startUi.photoMode.value : "off", noRoom: !setupRoomOn() })) {
+          if (setupRoom) {
+            try { await joinRoomForSend(setupRoom.code, name); }
+            catch (error) { console.warn(error); setupRoomError(`測定室に参加できませんでした（${error.message}）`); return; }
+          }
+          if (await createRecord(startKeys, { interval: startUi.interval.value, photoMode: startUi.photoOn.checked ? startUi.photoMode.value : "off", noRoom: !setupRoom })) {
             autoStartPending = true;   // 「はじめる」で来たときは、そのまま記録をはじめる
             if (!tryAutoStart() && autoStartPending) showToast("センサーをつなぐと、記録がはじまります");
           }
@@ -7902,11 +8079,11 @@
       // ---- せっていコピー ----
       // 先生が、この「せってい」のページをひらく URL を配る。児童がひらくと、同じ設定（えらんだもの・記録の周期・写真の記録）の「せってい」のページがひらく。
       // 例: ?sensors=temp,humidity&interval=1000&photo=off （photo は off・ミリ秒・auto）
-      // 測定室に入っていれば &room=123456（6 桁の ID）も付く。ひらいた端末は、その測定室に参加する
+      // 測定室をえらんでいれば &room=123456（6 桁の ID）も付く。ひらいた端末では、はじめから、その測定室がえらばれている
       const SETUP_PARAMS = ["sensors", "interval", "photo", "room"];
       function setupLink() {
         const photo = startUi.photoOn.checked ? startUi.photoMode.value : "off";
-        return `${location.origin}${location.pathname}?sensors=${startKeys.join(",")}&interval=${startUi.interval.value}&photo=${photo}${setupRoomOn() && st.room.code ? `&room=${st.room.code}` : ""}`;
+        return `${location.origin}${location.pathname}?sensors=${startKeys.join(",")}&interval=${startUi.interval.value}&photo=${photo}${setupRoom ? `&room=${setupRoom.code}` : ""}`;
       }
       async function copySetup() {
         showToast((await writeClipboard(setupLink())) ? "URLをコピーしました" : "コピーできませんでした");
@@ -7930,7 +8107,7 @@
           photo: PAGE_PARAMS.get("photo") || "off"
         });
         const room = String(PAGE_PARAMS.get("room") || "");
-        if (/^\d{6}$/.test(room)) joinSetupRoom(room);
+        if (/^\d{6}$/.test(room)) pickLinkRoom(room);
         return true;
       }
       // タイルに、いまの値を出す（えらぶ画面が、そのまま「ためす場所」になる）
@@ -7995,6 +8172,7 @@
       async function deleteThisRecord() {
         if (!curRec) return;
         const id = curRec.id;
+        if (remoteOn()) await closeRemote();   // 消す記録を、外から見られるままにしない
         leaveRecord();
         homeSel.clear();
         homeSel.add(id);
@@ -8053,19 +8231,21 @@
         startUi.photoOn.addEventListener("change", () => { syncStartPhoto(); syncStartCam(); });
         startUi.cancel.addEventListener("click", closeSetup);
         startUi.copy.addEventListener("click", copySetup);
-        startUi.roomSeg.addEventListener("click", event => { const button = event.target.closest("button[data-room]"); if (button) setSetupRoomMode(button.dataset.room); });
-        startUi.roomUse.addEventListener("click", () => setSetupRoomMode("pick"));
-        startUi.roomStop.addEventListener("click", () => setSetupRoomMode("none"));
+        startUi.roomSel.addEventListener("change", pickSetupRoom);
         startUi.roomOpenGo.addEventListener("click", createSetupRoom);
         startUi.roomName.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing) createSetupRoom(); });
         startUi.roomCode.addEventListener("input", lookupSetupRoom);
-        startUi.roomJoinGo.addEventListener("click", joinSetupTyped);
-        startUi.roomEdit.addEventListener("click", openRoomDialog);
+        startUi.roomJoinGo.addEventListener("click", pickTypedRoom);
         startUi.dev.addEventListener("change", saveSetupDev);
         startUi.dev.addEventListener("input", () => startUi.dev.classList.remove("need"));
         startUi.ok.addEventListener("click", startGo);
         v2.chooseBack.addEventListener("click", () => { if (choose.mode === "add" && curRec) showView("measure"); else showView("home"); });
         v2.homeBtn.addEventListener("click", goHome);
+        remoteUi.btn.addEventListener("click", openRemoteDialog);
+        remoteUi.start.addEventListener("click", startRemote);
+        remoteUi.stop.addEventListener("click", stopRemote);
+        remoteUi.close.addEventListener("click", () => remoteUi.dialog.close());
+        remoteUi.copy.addEventListener("click", async () => { showToast((await writeClipboard(remoteUi.url.value)) ? "URLをコピーしました" : "コピーできませんでした"); });
         keepUi.ok.addEventListener("click", () => keepDone && keepDone("keep"));
         keepUi.del.addEventListener("click", () => keepDone && keepDone("delete"));
         keepUi.back.addEventListener("click", () => keepDone && keepDone("back"));
@@ -8096,27 +8276,24 @@
         v2.homeUndoBtn.addEventListener("click", homeUndo);
         v2.homeDelPhotos.addEventListener("click", homeDeletePhotos);
         v2.homeClear.addEventListener("click", homeClearAll);
-        v2.homeRoomBtn.addEventListener("click", openRoomDialog);
-        v2.addSensorBtn.addEventListener("click", () => openChooser("add"));
-        v2.lessonBtn.addEventListener("click", openLessonDialog);
-        window.addEventListener("hashchange", () => { startLesson(); });   // アプリをひらいたままのタブで、授業用リンクをひらいたとき
-        lessonUi.close.addEventListener("click", () => lessonUi.dialog.close());
-        lessonUi.copy.addEventListener("click", async () => {
-          lessonUi.url.select();
-          try { await navigator.clipboard.writeText(lessonUi.url.value); showToast("リンクをコピーしました"); }
-          catch (error) { showToast("コピーできませんでした。リンクをえらんで、コピーしてください"); }
-        });
-        lessonUi.qrBtn.addEventListener("click", async () => {
-          if (!lessonUi.qr.hidden) { lessonUi.qr.hidden = true; return; }
+        const homeRoomError = message => { v2.homeRoomErr.textContent = message || ""; v2.homeRoomErr.hidden = !message; };
+        const homeRoomForm = on => { v2.homeRoomForm.hidden = !on; v2.homeRoomBtn.hidden = on; homeRoomError(""); if (on) { v2.homeRoomName.value = ""; v2.homeRoomName.focus(); } };
+        const homeRoomCreate = async () => {
+          v2.homeRoomGo.disabled = true;
+          homeRoomError("");
           try {
-            await loadQrLib();
-            const qr = window.qrcode(0, "M");
-            qr.addData(lessonUi.url.value);
-            qr.make();
-            lessonUi.qr.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-            lessonUi.qr.hidden = false;
-          } catch (error) { console.error(error); showToast("QR コードを作れませんでした"); }
-        });
+            const room = await createMyRoom(v2.homeRoomName.value.trim());
+            homeRoomForm(false);
+            showToast(`測定室「${room.name}」（ID ${fmtCode(room.code)}）を作りました`);
+          } catch (error) { homeRoomError(error.message); }
+          finally { v2.homeRoomGo.disabled = false; }
+        };
+        v2.homeRoomBtn.addEventListener("click", () => homeRoomForm(true));
+        v2.homeRoomCancel.addEventListener("click", () => homeRoomForm(false));
+        v2.homeRoomGo.addEventListener("click", homeRoomCreate);
+        v2.homeRoomName.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing) homeRoomCreate(); });
+        v2.addSensorBtn.addEventListener("click", () => openChooser("add"));
+        window.addEventListener("hashchange", () => { startLesson(); });   // アプリをひらいたままのタブで、前に配った授業用リンクをひらいたとき
         v2.homeExport.addEventListener("click", async () => {
           v2.homeExport.disabled = true;
           try { await exportRecords([...homeSel]); }
@@ -8143,11 +8320,10 @@
           refreshView();
         });
       }
-      // ---- 授業用リンク ----
+      // ---- 授業用リンク（作るボタンは、2026-12 に無くした。「せっていコピー」に一本化。前に配ったリンクは、まだひらける） ----
       // 先生が、センサーの組・記録間隔・場所を決めたリンクを作る。児童がひらくと、えらぶ画面を通らずに、はかる画面がひらく。
       // 行き先を指定した URL なので、「ひらいたら、いつもトップページ」の決まりの例外にはしない（リンクを使わずにひらけば、トップページ）。
       // 「前の記録」は、リンクには入れない（データが大きいので）
-      const lessonUi = { dialog: byId("lessonDialog"), lead: byId("lessonLead"), url: byId("lessonUrl"), qr: byId("lessonQr"), qrBtn: byId("lessonQrBtn"), copy: byId("lessonCopy"), close: byId("lessonClose") };
       function b64urlEncode(text) {
         return btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       }
@@ -8166,21 +8342,12 @@
         }
         return b64urlEncode(JSON.stringify(data));
       }
-      function lessonLink() { return `${location.origin}${location.pathname}#lesson=${lessonCode()}`; }
       // リンクの中身から、センサーの名前（「温度・湿度」）を出す。読めなければ空
       function lessonNames(code) {
         try {
           const data = JSON.parse(b64urlDecode(code));
           return (Array.isArray(data.k) ? data.k : []).filter(key => sensors[key]).map(key => sensors[key].name.replace(/（.*）$/, "")).join("・");
         } catch (error) { return ""; }
-      }
-      function openLessonDialog() {
-        const keys = activeKeys();
-        lessonUi.url.value = lessonLink();
-        lessonUi.lead.textContent = `このリンクをひらくと、同じ組（${keys.filter(key => key !== "xPrev").map(key => sensors[key].name).join("・")}）と、記録間隔（${els.intervalSelect.selectedOptions[0].textContent}）で、はかる画面がそのままひらきます。${keys.includes("xPrev") ? "「前の記録」は、リンクには入りません。" : ""}`;
-        lessonUi.qr.hidden = true;
-        if (typeof lessonUi.dialog.showModal === "function") lessonUi.dialog.showModal();
-        else lessonUi.dialog.setAttribute("open", "");
       }
       // リンクでひらいたとき: その組の記録を作って、はかる画面へ（同じ日に、同じ組の空の記録があれば、それを使う）
       async function startLesson() {
