@@ -207,7 +207,7 @@
     .sensor-btn {
       --sensor-color: var(--blue);
       position: relative;
-      flex: 1 0 clamp(58px, 5.2vw, 92px);   /* タブは 16 個。ふつうのパソコンの幅（1366px など）で 1 段におさまる太さにする */
+      flex: 1 0 clamp(58px, 5.2vw, 92px);   /* タブは 16 個。普通のパソコンの幅（1366px など）で 1 段におさまる太さにする */
       min-height: clamp(74px, 7.4vw, 94px);
       padding: clamp(6px, .7vw, 10px) clamp(3px, .5vw, 8px) clamp(6px, .65vw, 9px);
       border: 3px solid transparent;
@@ -247,7 +247,7 @@
       --sensor-color: #3a4550;
     }
 
-    /* くらべているセンサーのタブには、右上にチェック印 */
+    /* 比べているセンサーのタブには、右上にチェック印 */
     .sensor-btn.is-compared::before {
       content: "✓";
       position: absolute;
@@ -463,7 +463,7 @@
       white-space: nowrap;
     }
 
-    /* ===== くらべる（3つまでのセンサー） ===== */
+    /* ===== 比べる（3つまでのセンサー） ===== */
     .compare-toggle {
       display: inline-flex;
       align-items: center;
@@ -493,7 +493,7 @@
     .compare-toggle[aria-pressed="true"] { border-color: #ffd54a; background: #ffd54a; color: #3a2f00; }
     .compare-toggle[aria-pressed="true"] .state { background: #3a2f00; color: #ffd54a; }
     .compare-toggle:disabled { opacity: .7; cursor: progress; }
-    /* S-LiNK の接続のようす（スイッチではなく表示。つながると緑）。つながっているあいだは押しても何も起きない */
+    /* S-LiNK の接続のようす（スイッチではなく表示。つながると緑）。つながっている間は押しても何も起きない */
     .connect-toggle .status-dot { margin-right: -2px; }
     .connect-toggle.connecting .status-dot { background: #ffb347; box-shadow: 0 0 0 4px rgba(255,179,71,.25); animation: connect-blink 1s ease-in-out infinite; }
     /* つながっている間・つなごうとしている間は、押すものではないので、枠も地も付けない（ボタンに見えないように） */
@@ -503,7 +503,7 @@
     .ask-btn { gap: 6px; padding-left: 12px; padding-right: 14px; }
     .ask-btn svg { width: 16px; height: 16px; }
 
-    /* ===== しらべる（AI にきく）のダイアログ ===== */
+    /* ===== 調べる（AI にきく）のダイアログ ===== */
     dialog.ask-dialog { width: min(760px, calc(100% - 24px)); max-height: calc(100vh - 24px); overflow: hidden; }
     dialog.ask-dialog[open] { display: flex; flex-direction: column; }
     .ask-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px; }
@@ -529,7 +529,7 @@
     .ask-send { flex: 0 0 auto; min-height: 44px; padding: 6px 18px; border: 0; border-radius: 12px; color: white; background: var(--blue); font: inherit; font-weight: 900; cursor: pointer; }
     .ask-send:disabled { opacity: .5; cursor: default; }
     .ask-note { margin: 0; padding: 0 16px 12px; color: var(--muted); font-size: .74rem; font-weight: 700; }
-    /* 印刷: しらべるを開いている間は、やりとりだけを紙に出す（入力欄やボタンは出さない） */
+    /* 印刷: 調べるを開いている間は、やりとりだけを紙に出す（入力欄やボタンは出さない） */
     @media print {
       body.ask-open > *:not(#askDialog) { display: none !important; }
       body.ask-open { background: white !important; }
@@ -574,7 +574,7 @@
     .compare-row .stats { grid-column: 1 / -1; margin-top: 2px; font-size: .66rem; font-weight: 700; color: var(--muted); word-break: keep-all; }
     .compare-row .stats.warn { color: #b95a10; word-break: normal; }
     .compare-list .reading-meta { margin-top: 6px; }
-    /* くらべているときはパネルが縦に並ぶので、グラフの箱を高くする（低い画面ではページがスクロールする） */
+    /* 比べているときはパネルが縦に並ぶので、グラフの箱を高くする（低い画面ではページがスクロールする） */
     .canvas-wrap[data-panels="2"] { min-height: 380px; }
     .canvas-wrap[data-panels="3"] { min-height: 540px; }
 
@@ -583,7 +583,7 @@
       gap: 9px;
       margin-top: auto;
     }
-    /* グラフの箱が高くて（3つくらべたときなど）カードの下が画面の外に出ても、記録ボタンは画面の下に残す */
+    /* グラフの箱が高くて（3つ比べたときなど）カードの下が画面の外に出ても、記録ボタンは画面の下に残す */
     @media (min-width: 841px) {
       .control-stack {
         position: sticky;
@@ -806,7 +806,7 @@
     .data-table th:first-child, .data-table td:first-child { width: 5em; color: var(--muted); }
     .data-table tbody tr:nth-child(even) { background: #f8fcfd; }
     .data-table td.value-cell { color: var(--active-color, var(--blue)); font-weight: 900; }
-    /* メモの列: いちばん右。クリックして書く */
+    /* メモの列: 一番右。クリックして書く */
     .data-table th.memo-head { text-align: left; }
     .data-table td.memo-cell { min-width: 180px; padding: 2px 8px; text-align: left; }
     .memo-input {
@@ -1072,7 +1072,7 @@
     .memo-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .memo-actions .sel-btn { min-height: 30px; padding: 3px 10px; font-size: .78rem; }
 
-    /* ===== 「外部」のデータをえらぶ ===== */
+    /* ===== 「外部」のデータを選ぶ ===== */
     .ext-body { text-align: left; }
     .ext-body h3 { text-align: center; }
     .ext-body .ext-lead { margin: 0 0 10px; font-size: .85rem; text-align: center; }
@@ -1166,7 +1166,7 @@
       font-weight: 800;
     }
     .cam-count[hidden] { display: none; }
-    /* せまいカードでも見出しが折り返さないように、えらぶ欄のほうをちぢめる */
+    /* せまいカードでも見出しが折り返さないように、選ぶ欄のほうをちぢめる */
     .cam-panel .interval-row { white-space: nowrap; }
     .cam-panel .interval-row select { flex: 1 1 0; min-width: 0; max-width: 168px; text-overflow: ellipsis; }
     /* 写真をとった合図（白く光る） */
@@ -1406,7 +1406,7 @@
     }
 
     /* 高さの低い画面（GIGA端末の 1366×768 や iPad の横向き）では、スクロールしなくても
-       「記録をはじめる」やダウンロードのボタンまで見えるように余白と高さを詰める。
+       「記録を始める」やダウンロードのボタンまで見えるように余白と高さを詰める。
        グラフ・表の高さは画面の高さから決め、残りの部品が収まるようにする */
     @media (max-height: 820px) {
       .page { padding: 8px 0 12px; }
@@ -1474,7 +1474,7 @@
       .sensor-name { font-size: .74rem; }
     }
 
-    /* ===== v2: 画面の切りかえ（一覧／えらぶ／はかる） ===== */
+    /* ===== v2: 画面の切りかえ（一覧／選ぶ／測る） ===== */
     .v2-off { display: none !important; }
     body[data-view="home"] .measure-only, body[data-view="choose"] .measure-only, body[data-view="setup"] .measure-only { display: none !important; }
     .title-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -1482,12 +1482,13 @@
     .rec-name { color: white; font-size: .95rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .95; }
     .home-view, .choose-view { display: grid; gap: 16px; }
     .home-view[hidden], .choose-view[hidden] { display: none; }
-    /* トップページでは「もどる」は要らない。センサーを足す画面では、「前と同じ組」は要らない */
+    /* トップページでは「戻る」は要らない。センサーを足す画面では、「前と同じ組」は要らない */
     body[data-view="home"] #chooseBack, body[data-view="choose"] #homeSame { display: none; }
     .home-sub[hidden] { display: none; }
     .choose-view[inert] { opacity: .6; }
     #chooseExtBox[hidden] { display: none; }
-    .choose-view + .home-view { margin-top: 16px; }
+    /* トップページ: 帯・選ぶ枠・これまでの記録（と測定室）の間を、枠どうしの横のすきま（16px）にそろえる */
+    .home-view { margin-top: 16px; }
     .start-rows { display: grid; gap: 10px; margin: 4px 0 6px; text-align: left; }
     .start-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: center; gap: 12px; font-weight: 900; }
     .start-row[hidden] { display: none; }
@@ -1549,7 +1550,7 @@
     .home-resume b { color: var(--blue-dark); font-size: 1.2rem; font-weight: 900; }
     .home-resume span { font-weight: 800; }
     .home-resume .go { margin-left: auto; color: var(--blue-dark); font-weight: 900; }
-    /* つづきがあるときは、つづきを目立たせる（緑） */
+    /* 続きがあるときは、続きを目立たせる（緑） */
     .home-resume { border-color: #0e8058; color: white; background: var(--green); box-shadow: 0 4px 0 #0e8058; padding: 18px 22px; }
     .home-resume b { color: white; font-size: 1.35rem; }
     .home-resume .go { color: white; font-size: 1.1rem; }
@@ -1612,7 +1613,7 @@
     .tile[aria-pressed="true"] { border-color: var(--sensor-color); background: color-mix(in srgb, var(--sensor-color) 9%, white); }
     .tile[aria-pressed="true"] .tile-check { display: grid; }
     .tile.locked { cursor: default; opacity: .78; }
-    /* トップページの上の枠: 見出し・タイル・「自分ではかっていないデータ」・ボタンを 1 つの枠にまとめる */
+    /* トップページの上の枠: 見出し・タイル・「自分で測っていないデータ」・ボタンを 1 つの枠にまとめる */
     .choose-back { justify-self: start; }
     .choose-main { display: grid; gap: 14px; }
     .choose-main > h2 { margin: 0; font-size: 1.15rem; }
@@ -1657,27 +1658,27 @@
   <main class="page">
     <header class="hero">
       <div class="title-wrap">
-        <!-- はかる画面・えらぶ画面から、トップページ（一覧）にもどる -->
-        <button id="homeBtn" class="compare-toggle home-btn measure-only" type="button" title="記録をとめて、一覧にもどる">← 一覧</button>
+        <!-- 測る画面・選ぶ画面から、トップページ（一覧）に戻る -->
+        <button id="homeBtn" class="compare-toggle home-btn measure-only" type="button" title="記録を止めて、一覧に戻る">← 一覧</button>
         <h1>AkaDako Multi Cloud Logger(β)</h1>
         <!-- 本番（log.699.jp/）と見分けるための印。本番にするときに外す -->
-        <span class="v2-badge" title="ためしに作っている新しい版です。本番は https://log.699.jp/">v2 テスト版</span>
+        <span class="v2-badge" title="試しに作っている新しい版です。本番は https://log.699.jp/">v2 テスト版</span>
         <span id="recName" class="rec-name measure-only"></span>
       </div>
       <div class="connection-panel">
-        <!-- くらべる ON のあいだは、センサーのタブを押すと切り替えではなく「追加」になる（上限3つ。古いほうから外れる）。チェックの付いたタブを押すと外れる -->
-        <button id="compareToggle" class="compare-toggle v2-off" type="button" aria-pressed="false">くらべる<span id="compareToggleState" class="state">OFF</span></button>
-        <!-- いま出ているデータから分かることを AI にきく（結果はダイアログに出て、そのまま印刷できる） -->
-        <button id="askBtn" class="compare-toggle ask-btn measure-only" type="button" title="いま出ているデータから分かることを、AIにしらべてもらう"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>しらべる</button>
+        <!-- 比べる ON の間は、センサーのタブを押すと切り替えではなく「追加」になる（上限3つ。古いほうから外れる）。チェックの付いたタブを押すと外れる -->
+        <button id="compareToggle" class="compare-toggle v2-off" type="button" aria-pressed="false">比べる<span id="compareToggleState" class="state">OFF</span></button>
+        <!-- 今出ているデータから分かることを AI にきく（結果はダイアログに出て、そのまま印刷できる） -->
+        <button id="askBtn" class="compare-toggle ask-btn measure-only" type="button" title="今出ているデータから分かることを、AIに調べてもらう"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>調べる</button>
         <!-- 測定室（共有）の入口。丸い印は、データを送れているか（緑）・送れていないか（橙） -->
         <button id="shareBtn" class="compare-toggle share-toggle ind measure-only" type="button" title="測定室を作成する・測定室に参加して、みんなの測定データを見る（作成者は URL で公開できる）">
           <span class="ind-dot" aria-hidden="true"></span>
           <span id="shareLabel">測定室</span>
         </button>
         <!-- センサー（S-LiNKデバイス）の接続のようす。USB でつなぐと自動で接続するので、スイッチではなく「表示」。
-             となりのボタン（くらべる・しらべる・使い方）と見分けられるように、つながっている間・つなごうとしている間は枠も地も付けない平らな表示にする。
-             つながっていないときだけ押せる（もう一度さがす）ので、そのときだけボタンの形にする。印の色: 灰=未接続 / 橙=接続しています… / 緑=接続中 -->
-        <button id="connectBtn" class="compare-toggle connect-toggle" type="button" aria-live="polite" aria-label="センサー 未接続" title="未接続（押すと、もう一度さがします）"><span class="status-dot"></span>センサー<span id="connectState" class="state">未接続</span></button>
+             となりのボタン（比べる・調べる・使い方）と見分けられるように、つながっている間・つなごうとしている間は枠も地も付けない平らな表示にする。
+             つながっていないときだけ押せる（もう一度探す）ので、そのときだけボタンの形にする。印の色: 灰=未接続 / 橙=接続しています… / 緑=接続中 -->
+        <button id="connectBtn" class="compare-toggle connect-toggle" type="button" aria-live="polite" aria-label="センサー 未接続" title="未接続（押すと、もう一度探します）"><span class="status-dot"></span>センサー<span id="connectState" class="state">未接続</span></button>
         <div id="statusChip" class="status-chip" aria-live="polite" hidden>
           <span class="status-dot"></span>
           <span id="statusText">未接続</span>
@@ -1802,47 +1803,47 @@
         <span class="sensor-name">電力</span>
       </button>
 
-      <!-- 自分で測っていないデータ（太陽の高さ・前に保存した記録）。押すと、どれを出すかをえらぶ画面が出る -->
+      <!-- 自分で測っていないデータ（太陽の高さ・前に保存した記録）。押すと、どれを出すかを選ぶ画面が出る -->
       </nav>
       <button id="tabsScrollLeft" class="tabs-arrow tabs-arrow--left" type="button" aria-label="左のセンサーを表示する" hidden>◀</button>
       <button id="tabsScrollRight" class="tabs-arrow tabs-arrow--right" type="button" aria-label="右のセンサーを表示する" hidden>▶</button>
     </div>
 
-    <!-- ===== はかるものをえらぶ: トップページのいちばん上に出す（その下に、これまでの記録と測定室）。
-         はかっている途中の「センサーを足す」では、これだけを 1 画面で出す ===== -->
+    <!-- ===== 測るものを選ぶ: トップページの一番上に出す（その下に、これまでの記録と測定室）。
+         測っている途中の「センサーを足す」では、これだけを 1 画面で出す ===== -->
     <section id="chooseView" class="choose-view" inert>
-      <button id="chooseBack" class="tool-btn choose-back" type="button">← もどる</button>
+      <button id="chooseBack" class="tool-btn choose-back" type="button">← 戻る</button>
       <!-- 見出し・タイル・ボタンを 1 つの枠に入れる（下の「これまでの記録」「測定室」と同じ作り） -->
       <article class="choose-card choose-main">
-        <h2 id="chooseTitle">はかるものをえらぶ</h2>
+        <h2 id="chooseTitle">測るものを選ぶ</h2>
         <div id="chooseOwn" class="tiles"></div>
         <details id="chooseExtBox" class="choose-ext" hidden>
-          <summary>自分ではかっていないデータ（天気・太陽の高さ・前の記録）</summary>
-          <div class="choose-place">場所：<b id="choosePlace">まだえらんでいません</b><button id="choosePlaceBtn" class="tool-btn" type="button">場所をえらぶ</button></div>
+          <summary>自分で測っていないデータ（天気・太陽の高さ・前の記録）</summary>
+          <div class="choose-place">場所：<b id="choosePlace">まだ選んでいません</b><button id="choosePlaceBtn" class="tool-btn" type="button">場所を選ぶ</button></div>
           <div id="chooseExt" class="tiles"></div>
         </details>
         <div class="choose-actions">
-          <button id="chooseGo" class="home-new" type="button" disabled>せっていへ →</button>
+          <button id="chooseGo" class="home-new" type="button" disabled>設定へ →</button>
           <span id="chooseHint" class="choose-hint"></span>
-          <button id="homeSame" class="home-sub" type="button" hidden>前と同じ組ではじめる<small id="homeSameText"></small></button>
+          <button id="homeSame" class="home-sub" type="button" hidden>前と同じ組で始める<small id="homeSameText"></small></button>
         </div>
       </article>
     </section>
 
-    <!-- ===== 「せってい」のページ: トップページの「せっていへ」のあと（と、先生が配った URL をひらいたとき）。記録の周期と、写真の記録を決める ===== -->
+    <!-- ===== 「設定」のページ: トップページの「設定へ」のあと（と、先生が配った URL を開いたとき）。記録の周期と、写真の記録を決める ===== -->
     <section id="setupView" class="setup-view" hidden>
-      <div class="choose-head"><h2>せってい</h2></div>
+      <div class="choose-head"><h2>設定</h2></div>
       <article class="choose-card setup-card">
         <p id="startLead" class="setup-lead"></p>
         <div class="start-rows">
           <label class="start-row"><span>記録の周期</span><select id="startInterval"></select></label>
-          <label class="start-row"><span>写真の記録</span><span class="start-check"><input id="startPhotoOn" type="checkbox">カメラの写真ものこす</span></label>
+          <label class="start-row"><span>写真の記録</span><span class="start-check"><input id="startPhotoOn" type="checkbox">カメラの写真も残す</span></label>
           <div id="startPhotoBox" class="start-photo" hidden>
             <div class="start-cam"><video id="startVideo" playsinline muted aria-label="カメラの映像"></video><span id="startCamNote" class="start-cam-note" hidden></span></div>
-            <p class="start-warn">顔や名前など、個人情報がうつらないように、カメラの位置やむきを調整してください</p>
+            <p class="start-warn">顔や名前など、個人情報が写らないように、カメラの位置や向きを調整してください</p>
             <label class="start-row"><span>写真の周期</span><select id="startPhotoMode"></select></label>
           </div>
-          <!-- 測定室: この記録を、どの測定室に送るか（いつも「つかわない」から）。えらんだ測定室は、「せっていコピー」の URL にも入る -->
+          <!-- 測定室: この記録を、どの測定室に送るか（いつも「使わない」から）。選んだ測定室は、「設定コピー」の URL にも入る -->
           <div class="start-row start-row--top"><span>測定室</span>
             <div class="setup-room">
               <select id="startRoomSel" aria-label="測定室"></select>
@@ -1854,42 +1855,42 @@
               <p id="startRoomErr" class="setup-room-err" hidden></p>
             </div>
           </div>
-          <label id="startDevRow" class="start-row" hidden><span>この端末の名前<small class="start-must">かならず書く</small></span><input id="startDev" type="text" maxlength="30" placeholder="1 ぱん など" required></label>
+          <label id="startDevRow" class="start-row" hidden><span>この端末の名前<small class="start-must">必ず書く</small></span><input id="startDev" type="text" maxlength="30" placeholder="1 班 など" required></label>
         </div>
       </article>
       <div class="setup-actions">
         <button id="startCancel" class="home-sub" type="button">キャンセル</button>
-        <button id="startCopy" class="home-sub" type="button" title="この設定の「せってい」のページをひらく URL をコピーする">せっていコピー</button>
-        <button id="startOk" class="home-new" type="button">はじめる</button>
+        <button id="startCopy" class="home-sub" type="button" title="この設定の「設定」のページを開く URL をコピーする">設定コピー</button>
+        <button id="startOk" class="home-new" type="button">始める</button>
       </div>
     </section>
 
     <!-- ===== トップページの下半分: これまでの記録と測定室 ===== -->
     <section id="homeView" class="home-view">
-      <button id="homeResume" class="home-resume" type="button" hidden><b id="homeResumeTitle">さっきのつづき</b><span id="homeResumeText"></span><span class="go">ひらく →</span></button>
+      <button id="homeResume" class="home-resume" type="button" hidden><b id="homeResumeTitle">さっきの続き</b><span id="homeResumeText"></span><span class="go">開く →</span></button>
       <div class="home-cols">
         <article class="home-card">
           <div class="home-card-head">
             <h2>これまでの記録</h2>
-            <span id="homeNote" class="home-note">記録は、この端末にだけのこります</span>
+            <span id="homeNote" class="home-note">記録は、この端末にだけ残ります</span>
           </div>
-          <div id="homeUndo" class="home-undo" hidden><span id="homeUndoText"></span><button id="homeUndoBtn" type="button">もとにもどす</button></div>
+          <div id="homeUndo" class="home-undo" hidden><span id="homeUndoText"></span><button id="homeUndoBtn" type="button">元に戻す</button></div>
           <div class="home-tools">
-            <button id="homeCompare" class="tool-btn" type="button" disabled title="チェックを付けた記録を、ならべたり重ねたりして、くらべる">くらべる</button>
-            <button id="homeExport" class="tool-btn" type="button" disabled title="チェックを付けた記録を、ファイルにして残す（ほかの端末にうつせる）">ファイルにのこす</button>
-            <button id="homeImport" class="tool-btn" type="button" title="「ファイルにのこす」で作ったファイルから、記録をもどす">ファイルからもどす</button>
+            <button id="homeCompare" class="tool-btn" type="button" disabled title="チェックを付けた記録を、並べたり重ねたりして、比べる">比べる</button>
+            <button id="homeExport" class="tool-btn" type="button" disabled title="チェックを付けた記録を、ファイルにして残す（ほかの端末に移せる）">ファイルに残す</button>
+            <button id="homeImport" class="tool-btn" type="button" title="「ファイルに残す」で作ったファイルから、記録を戻す">ファイルから戻す</button>
             <input id="homeImportInput" type="file" accept=".zip,.csv,application/zip,text/csv" hidden>
             <button id="homeDelPhotos" class="tool-btn" type="button" disabled title="チェックを付けた記録の、写真だけを消す（記録とメモの文は残る）">写真だけ消す</button>
             <button id="homeDelete" class="tool-btn delete" type="button" disabled title="チェックを付けた記録を消す">消す</button>
           </div>
           <ul id="homeList" class="home-list"></ul>
-          <p id="homeEmpty" class="home-empty">まだ記録がありません。上でえらんで、「せっていへ」をおしましょう。</p>
+          <p id="homeEmpty" class="home-empty">まだ記録がありません。上で選んで、「設定へ」を押しましょう。</p>
         </article>
         <article class="home-card home-rooms">
           <h2>測定室</h2>
           <ul id="homeRooms" class="home-list"></ul>
-          <p id="homeRoomsEmpty" class="home-empty">みんなの記録を 1 つの画面にあつめます。先生が作って、はじめる前の「せってい」のページでえらびます。</p>
-          <button id="homeRoomBtn" class="tool-btn" type="button">＋ 測定室をつくる</button>
+          <p id="homeRoomsEmpty" class="home-empty">みんなの記録を 1 つの画面に集めます。先生が作って、始める前の「設定」のページで選びます。</p>
+          <button id="homeRoomBtn" class="tool-btn" type="button">＋ 測定室を作る</button>
           <div id="homeRoomForm" class="home-room-form" hidden>
             <input id="homeRoomName" type="text" maxlength="40" placeholder="測定室の名前（6年1組 など）" aria-label="測定室の名前">
             <button id="homeRoomGo" class="tool-btn" type="button">作成</button>
@@ -1898,12 +1899,12 @@
           <p id="homeRoomErr" class="setup-room-err" hidden></p>
         </article>
       </div>
-      <!-- 先生用: 児童がまちがえて押さないように、たたんでおく -->
+      <!-- 先生用: 児童が間違えて押さないように、たたんでおく -->
       <details class="home-teacher">
         <summary>先生用</summary>
         <div class="home-teacher-body">
-          <button id="homeClear" class="tool-btn delete" type="button">この端末の記録をぜんぶ消す</button>
-          <span>授業のあと、みんなで使う端末に記録や写真をのこさないときに使います。消したものは、もとにもどせません。</span>
+          <button id="homeClear" class="tool-btn delete" type="button">この端末の記録を全部消す</button>
+          <span>授業の後、みんなで使う端末に記録や写真を残さないときに使います。消したものは、元に戻せません。</span>
         </div>
       </details>
     </section>
@@ -1912,7 +1913,7 @@
       <aside id="sideCard" class="side-card" style="--active-color:#ef5b5b">
         <div class="reading-panel">
           <div class="current-label"><span id="currentSensorName">温度</span><span id="currentLabelSuffix"> の現在値</span></div>
-          <!-- くらべる ON で2つ以上を選んでいる間は、現在値の箱のかわりにセンサーごとの行を出す -->
+          <!-- 比べる ON で2つ以上を選んでいる間は、現在値の箱のかわりにセンサーごとの行を出す -->
           <div id="compareList" class="compare-list" hidden>
             <div id="compareRows" class="compare-rows"></div>
             <div id="compareMeta" class="reading-meta"></div>
@@ -1940,11 +1941,11 @@
           <div id="camView" class="cam-view">
             <video id="camVideo" class="cam-video" playsinline muted aria-label="カメラの映像"></video>
             <span id="camCount" class="cam-count" hidden></span>
-            <div id="camNote" class="cam-note" hidden><span id="camNoteText"></span><button id="camRetry" type="button">もう一度ためす</button></div>
+            <div id="camNote" class="cam-note" hidden><span id="camNoteText"></span><button id="camRetry" type="button">もう一度試す</button></div>
           </div>
-          <!-- 写真の記録は、トップページの「せっていへ」のあとの「せってい」のページで決める（ここには出さない。値は、この select に入れて使う） -->
+          <!-- 写真の記録は、トップページの「設定へ」のあとの「設定」のページで決める（ここには出さない。値は、この select に入れて使う） -->
           <label class="interval-row" hidden>写真の記録
-            <select id="photoMode" title="記録しているあいだ、カメラの写真を記録のメモとして残します。「自動」は、値が大きく変わったときに撮ります">
+            <select id="photoMode" title="記録している間、カメラの写真を記録のメモとして残します。「自動」は、値が大きく変わったときに撮ります">
               <option value="off" selected>OFF</option>
               <option value="10000">10秒ごと</option>
               <option value="30000">30秒ごと</option>
@@ -1961,7 +1962,7 @@
             <button id="chartViewBtn" class="view-btn is-active" type="button" aria-pressed="true">グラフ</button>
             <button id="tableViewBtn" class="view-btn" type="button" aria-pressed="false">表</button>
           </div>
-          <button id="recordBtn" class="record-btn" type="button" disabled>● 記録をはじめる</button>
+          <button id="recordBtn" class="record-btn" type="button" disabled>● 記録を始める</button>
           <label class="interval-row">記録間隔
             <select id="intervalSelect" data-kind="sensor">
               <option value="500" selected>0.5秒</option>
@@ -1981,7 +1982,7 @@
           <!-- 記録のとちゅうでも、センサーを足せる -->
           <div class="rec-tools">
             <button id="addSensorBtn" class="tool-btn" type="button">＋ センサーを足す</button>
-            <button id="remoteBtn" class="tool-btn remote-btn" type="button" title="この記録を、べつの端末（スマートフォンなど）で見られるようにする"><span class="ind-dot"></span>リモートで見る</button>
+            <button id="remoteBtn" class="tool-btn remote-btn" type="button" title="この記録を、別の端末（スマートフォンなど）で見られるようにする"><span class="ind-dot"></span>リモートで見る</button>
           </div>
         </div>
       </aside>
@@ -1993,23 +1994,23 @@
             <p id="chartDescription">横軸：時刻　縦軸：温度（℃）</p>
           </div>
           <div class="chart-head-right">
-            <!-- くらべているときだけ: 上下に並べる／1枚に重ねる（縦軸は単位ごとに 1 本。3 本になる組は、線を描く幅が足りない画面では出さない） -->
+            <!-- 比べているときだけ: 上下に並べる／1枚に重ねる（縦軸は単位ごとに 1 本。3 本になる組は、線を描く幅が足りない画面では出さない） -->
             <div id="layoutToggle" class="view-toggle view-toggle--mini" role="group" aria-label="グラフの出し方" hidden>
               <button id="layoutStack" class="view-btn is-active" type="button" aria-pressed="true">並べる</button>
               <button id="layoutOverlay" class="view-btn" type="button" aria-pressed="false">重ねる</button>
             </div>
             <div id="sampleCount" class="sample-count">データ 0件</div>
-            <!-- このデータをどうするか（保存する・写す・消す）。「削除」は押しまちがえないように、少し離して赤い枠にする -->
+            <!-- このデータをどうするか（保存する・写す・消す）。「削除」は押し間違えないように、少し離して赤い枠にする -->
             <div class="data-tools">
               <button id="downloadBtn" class="tool-btn" type="button" disabled title="記録をファイルに保存する（写真があれば ZIP）">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 ダウンロード
               </button>
-              <button id="copyBtn" class="tool-btn" type="button" disabled title="記録をコピーする（表計算ソフトにはりつけられる）">
+              <button id="copyBtn" class="tool-btn" type="button" disabled title="記録をコピーする（表計算ソフトに貼り付けられる）">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 コピー
               </button>
-              <button id="deleteBtn" class="tool-btn delete" type="button" disabled title="この記録を消す（消したあと、一覧で「もとにもどす」をおせます）">
+              <button id="deleteBtn" class="tool-btn delete" type="button" disabled title="この記録を消す（消した後、一覧で「元に戻す」を押せます）">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 削除
               </button>
@@ -2020,7 +2021,7 @@
         <div id="canvasWrap" class="canvas-wrap">
           <canvas id="chartCanvas" aria-label="センサー値の折れ線グラフ"></canvas>
           <div id="emptyState" class="empty-state">
-            <div class="empty-bubble">S-LiNKデバイスを接続して「記録をはじめる」を押すと、ここにグラフが描かれます。</div>
+            <div class="empty-bubble">S-LiNKデバイスを接続して「記録を始める」を押すと、ここにグラフが描かれます。</div>
           </div>
           <!-- グラフの上をドラッグして選んだ範囲に出すボタン -->
           <div id="selBox" class="sel-box" hidden>
@@ -2033,13 +2034,13 @@
             <!-- 右上の ✕ は、保存せずに閉じる（前に書いたメモを見るだけのときも、これで閉じる） -->
             <div class="memo-top">
               <div id="memoTitle" class="memo-title"></div>
-              <button id="memoCancel" class="memo-close" type="button" aria-label="とじる" title="とじる">✕</button>
+              <button id="memoCancel" class="memo-close" type="button" aria-label="閉じる" title="閉じる">✕</button>
             </div>
-            <!-- 写真が主役: いちばん上に写真の見本、その右に「とり直す」「写真を消す」。メモの文はその下 -->
+            <!-- 写真が主役: 一番上に写真の見本、その右に「撮り直す」「写真を消す」。メモの文はその下 -->
             <div class="memo-photo">
               <span id="memoThumb" class="thumb" hidden><img id="memoThumbImg" alt="写真"><button id="memoZoom" class="thumb-zoom" type="button" aria-label="写真を大きく見る" title="大きく見る"></button></span>
               <div class="memo-photo-btns">
-                <button id="memoCam" class="sel-btn" type="button"><span id="memoCamIcon"></span><span id="memoCamLabel">写真をとる</span></button>
+                <button id="memoCam" class="sel-btn" type="button"><span id="memoCamIcon"></span><span id="memoCamLabel">写真を撮る</span></button>
                 <button id="memoPhotoDel" class="sel-btn" type="button" hidden>写真を消す</button>
               </div>
             </div>
@@ -2062,7 +2063,7 @@
             </thead>
             <tbody id="tableBody"></tbody>
           </table>
-          <div id="tableEmpty" class="table-empty">「記録をはじめる」を押すと、ここに数値が並びます。</div>
+          <div id="tableEmpty" class="table-empty">「記録を始める」を押すと、ここに数値が並びます。</div>
         </div>
 
       </article>
@@ -2088,32 +2089,32 @@
       <img id="photoDialogImg" alt="写真">
       <p id="photoDialogCaption"></p>
       <div class="dialog-actions">
-        <button id="photoDialogClose" class="dialog-close" type="button">とじる</button>
+        <button id="photoDialogClose" class="dialog-close" type="button">閉じる</button>
       </div>
     </div>
   </dialog>
 
-  <!-- 「しらべる」: いま出ているデータから分かることを AI にきく。下の欄で、つづけてくわしく聞ける。やりとりはそのまま印刷できる -->
+  <!-- 「調べる」: 今出ているデータから分かることを AI にきく。下の欄で、続けてくわしく聞ける。やりとりはそのまま印刷できる -->
   <dialog id="askDialog" class="ask-dialog" aria-labelledby="askTitle">
     <div class="ask-head">
-      <h3 id="askTitle">しらべる</h3>
+      <h3 id="askTitle">調べる</h3>
       <button id="askPrint" class="ask-print" type="button" title="このやりとりを印刷する">印刷</button>
-      <button id="askClose" class="memo-close" type="button" aria-label="とじる" title="とじる">✕</button>
+      <button id="askClose" class="memo-close" type="button" aria-label="閉じる" title="閉じる">✕</button>
     </div>
     <div id="askInfo" class="ask-info"></div>
     <div id="askLog" class="ask-log" aria-live="polite"></div>
     <form id="askForm" class="ask-form">
       <textarea id="askInput" rows="2" placeholder="AI に聞きたいこと（例: このグラフから、どんなことが分かる？）" aria-label="AIに聞くこと"></textarea>
-      <button id="askSend" class="ask-send" type="submit">きく</button>
+      <button id="askSend" class="ask-send" type="submit">聞く</button>
     </form>
-    <p class="ask-note">AI の答えは、まちがっていることもあります。記録とくらべて、たしかめましょう。</p>
+    <p class="ask-note">AI の答えは、間違っていることもあります。記録と比べて、確かめましょう。</p>
   </dialog>
 
-  <!-- 「外部」タブ: 自分で測っていないデータを 1 つえらぶ -->
+  <!-- 「外部」タブ: 自分で測っていないデータを 1 つ選ぶ -->
   <dialog id="extDialog" aria-labelledby="extDialogTitle">
     <div class="dialog-body ext-body">
-      <h3 id="extDialogTitle">場所をえらぶ</h3>
-      <p class="ext-lead">アメダス（気象庁の雨・風・日照）と太陽の高さは、ここでえらんだ場所のものを出します</p>
+      <h3 id="extDialogTitle">場所を選ぶ</h3>
+      <p class="ext-lead">アメダス（気象庁の雨・風・日照）と太陽の高さは、ここで選んだ場所のものを出します</p>
       <div class="ext-detail">
         <label>都道府県<select id="extAmPref"></select></label>
         <label>地点<select id="extAmStation"></select></label>
@@ -2128,19 +2129,19 @@
     </div>
   </dialog>
 
-  <!-- 前の記録をえらぶ（一覧にある記録から。ファイルからもえらべる） -->
+  <!-- 前の記録を選ぶ（一覧にある記録から。ファイルからも選べる） -->
   <dialog id="prevDialog" aria-labelledby="prevDialogTitle">
     <div class="dialog-body ext-body">
-      <h3 id="prevDialogTitle">前の記録をえらぶ</h3>
-      <p class="ext-lead">前にはかった記録を 1 つえらぶと、これからはかる記録といっしょにならべられます</p>
+      <h3 id="prevDialogTitle">前の記録を選ぶ</h3>
+      <p class="ext-lead">前に測った記録を 1 つ選ぶと、これから測る記録と一緒に並べられます</p>
       <div class="ext-detail">
         <label>記録<select id="prevRec"></select></label>
         <label id="extColBox" hidden>センサー<select id="extCol"></select></label>
         <label>そろえ方<select id="extAlign">
-          <option value="start">はじまりをそろえる</option>
+          <option value="start">始まりをそろえる</option>
           <option value="clock">同じ時刻でそろえる</option>
         </select></label>
-        <button id="extFileBtn" class="ext-btn" type="button">ファイルからえらぶ</button>
+        <button id="extFileBtn" class="ext-btn" type="button">ファイルから選ぶ</button>
         <input id="extFileInput" type="file" accept=".csv,.zip,text/csv,application/zip" hidden>
         <span id="extFileName" class="ext-file-name"></span>
       </div>
@@ -2152,16 +2153,16 @@
     </div>
   </dialog>
 
-  <!-- リモートで見る: いまの記録を、べつの端末で見られるようにする（測定室とは別のもの。中では、この記録だけの測定室を作って送る） -->
+  <!-- リモートで見る: 今の記録を、別の端末で見られるようにする（測定室とは別のもの。中では、この記録だけの測定室を作って送る） -->
   <dialog id="remoteDialog" aria-labelledby="remoteTitle">
     <div class="dialog-body ext-body">
       <h3 id="remoteTitle">リモートで見る</h3>
       <div id="remoteOff">
-        <p class="ext-lead">この記録を、べつの端末（スマートフォンなど）で見られるようにします。</p>
-        <p class="start-warn">URL を知っている人は、だれでも見られます。記録のほかに、メモと写真も見られます。</p>
+        <p class="ext-lead">この記録を、別の端末（スマートフォンなど）で見られるようにします。</p>
+        <p class="start-warn">URL を知っている人は、誰でも見られます。記録のほかに、メモと写真も見られます。</p>
       </div>
       <div id="remoteOn" hidden>
-        <p class="ext-lead">この QR コードを読みとるか、URL をひらくと、べつの端末でこの記録を見られます。</p>
+        <p class="ext-lead">この QR コードを読み取るか、URL を開くと、別の端末でこの記録を見られます。</p>
         <div id="remoteQr" class="lesson-qr"></div>
         <input id="remoteUrl" class="lesson-url" type="text" readonly aria-label="リモートで見る URL">
       </div>
@@ -2170,20 +2171,20 @@
         <button id="remoteStop" class="dialog-cancel keep-delete" type="button" hidden>見られるのをやめる</button>
         <button id="remoteCopy" class="dialog-cancel" type="button" hidden>URL をコピー</button>
         <button id="remoteStart" class="dialog-cancel" type="button">見られるようにする</button>
-        <button id="remoteClose" class="dialog-close" type="button">とじる</button>
+        <button id="remoteClose" class="dialog-close" type="button">閉じる</button>
       </div>
     </div>
   </dialog>
 
-  <!-- 記録をとめたとき・記録中に一覧へもどるとき: ここまでの記録を、のこすか消すか -->
+  <!-- 記録を止めたとき・記録中に一覧へ戻るとき: ここまでの記録を、残すか消すか -->
   <dialog id="keepDialog" aria-labelledby="keepTitle">
     <div class="dialog-body">
-      <h3 id="keepTitle">記録を、のこしますか？</h3>
+      <h3 id="keepTitle">記録を、残しますか？</h3>
       <p id="keepText"></p>
       <div class="dialog-actions">
-        <button id="keepBack" class="dialog-cancel" type="button">記録をつづける</button>
+        <button id="keepBack" class="dialog-cancel" type="button">記録を続ける</button>
         <button id="keepDelete" class="dialog-cancel keep-delete" type="button">消す</button>
-        <button id="keepOk" class="dialog-close" type="button">のこす</button>
+        <button id="keepOk" class="dialog-close" type="button">残す</button>
       </div>
     </div>
   </dialog>
@@ -2192,9 +2193,9 @@
   <dialog id="camWarnDialog" aria-labelledby="camWarnTitle">
     <div class="dialog-body">
       <div class="dialog-icon" aria-hidden="true">!</div>
-      <h3 id="camWarnTitle">写真の記録をはじめる前に</h3>
-      <p>必ず顔や個人情報が撮影されないように設置してから記録をはじめてください</p>
-      <p class="dialog-easy">（人の顔や名前がうつらないように、カメラのむきをたしかめよう）</p>
+      <h3 id="camWarnTitle">写真の記録を始める前に</h3>
+      <p>必ず顔や個人情報が撮影されないように設置してから記録を始めてください</p>
+      <p class="dialog-easy">（人の顔や名前が写らないように、カメラの向きを確かめよう）</p>
       <div class="dialog-actions">
         <button id="camWarnCancel" class="dialog-cancel" type="button">やめる</button>
         <button id="camWarnOk" class="dialog-close" type="button">OK</button>
@@ -2216,12 +2217,12 @@
 
   <!-- つながっていないときにデモモードを勧める。「はい」で mode=demo を付けて開き直す。出すのは次の2つのとき（自動接続では出さない）:
        - センサーのタブ（「動き」「音量」以外）を押したとき。ページを開いてから1回だけ
-       - 上の「センサー 未接続」を押してさがしても MIDI ポートが1つも見つからなかったとき -->
+       - 上の「センサー 未接続」を押して探しても MIDI ポートが1つも見つからなかったとき -->
   <dialog id="demoDialog" aria-labelledby="demoDialogTitle">
     <div class="dialog-body">
       <div class="dialog-icon" aria-hidden="true">?</div>
       <h3 id="demoDialogTitle">S-LiNKデバイスが接続されていません</h3>
-      <p>デモモード（にせものの数字）に切り替えますか？<span id="demoDialogNote"></span></p>
+      <p>デモモード（偽物の数字）に切り替えますか？<span id="demoDialogNote"></span></p>
       <div class="dialog-actions">
         <button id="demoDialogCancel" class="dialog-cancel" type="button">いいえ</button>
         <button id="demoDialogOk" class="dialog-close" type="button">はい</button>
@@ -2385,7 +2386,7 @@
             return `この端末に${deviceName}が見つかりません`;
           case "NotReadableError":
           case "TrackStartError":
-            return `ほかのアプリが${deviceName}を使っています。閉じてからもう一度おしてください`;
+            return `ほかのアプリが${deviceName}を使っています。閉じてからもう一度押してください`;
           case "NotAllowedError":
           case "PermissionDeniedError":
             return /system|policy/i.test(String(error.message || ""))
@@ -2396,7 +2397,7 @@
           case "TypeError":
             return `${deviceName}を使うには https か localhost で開いてください`;
           default:
-            return `${deviceName}を使えませんでした。もう一度おしてください`;
+            return `${deviceName}を使えませんでした。もう一度押してください`;
         }
       }
 
@@ -2438,7 +2439,7 @@
           // ここを黙って通すと、音量がずっと0のまま理由が分からなくなる
           stream.getTracks().forEach(track => track.stop());
           audio.close().catch(() => {});
-          throw new SensorNoticeError("マイクを開始できませんでした。画面をクリックしてからもう一度おしてください");
+          throw new SensorNoticeError("マイクを開始できませんでした。画面をクリックしてからもう一度押してください");
         }
         mic.stream = stream;
         mic.audio = audio;
@@ -2498,7 +2499,7 @@
           console.warn(error);
           stream.getTracks().forEach(track => track.stop());
           els.motionVideo.srcObject = null;
-          throw new SensorNoticeError("カメラの映像を始められませんでした。もう一度おしてください");
+          throw new SensorNoticeError("カメラの映像を始められませんでした。もう一度押してください");
         }
         cam.stream = stream;
         cam.video = els.motionVideo;
@@ -2553,7 +2554,7 @@
         // 一度もフレームが来ていない場合は、測り始めた時刻を基準にする
         const lastFrameAt = cam.updatedAt || cam.startedAt;
         if (lastFrameAt && performance.now() - lastFrameAt > MOTION_STALE_MS) {
-          throw new SensorNoticeError("この画面を開いているあいだだけ動きを測れます");
+          throw new SensorNoticeError("この画面を開いている間だけ動きを測れます");
         }
         return cam.value;
       }
@@ -2607,8 +2608,8 @@
         }
       }
       function startCamPanel() { return ensureCamPanel().catch(() => {}); }
-      // カメラを使うのは、写真の記録が ON のとき・AI 計測のとき・「動き」をはかるときだけ（カメラの許可も、そのときにはじめて聞かれる）。
-      // はかる画面: 使わない記録では、カメラの枠を出さず、カメラも止める
+      // カメラを使うのは、写真の記録が ON のとき・AI 計測のとき・「動き」を測るときだけ（カメラの許可も、そのときに始めて聞かれる）。
+      // 測る画面: 使わない記録では、カメラの枠を出さず、カメラも止める
       function camNeeded() {
         const keys = activeKeys();
         return keys.includes("motion") || keys.includes("ai") || els.photoMode.value !== "off";
@@ -2616,7 +2617,7 @@
       function syncCamUse() {
         const need = camNeeded();
         els.camPanel.hidden = !need;
-        els.memoCam.hidden = !need;   // メモの「写真をとる」も、カメラを使う記録のときだけ
+        els.memoCam.hidden = !need;   // メモの「写真を撮る」も、カメラを使う記録のときだけ
         if (need) startCamPanel();
         else { releaseCam(); els.camVideo.srcObject = null; }
       }
@@ -2646,7 +2647,7 @@
       }
       function flashCam() {
         els.camView.classList.remove("is-shot");
-        void els.camView.offsetWidth;   // アニメーションをはじめからやり直す
+        void els.camView.offsetWidth;   // アニメーションを始めからやり直す
         els.camView.classList.add("is-shot");
       }
       function countPhotos() {
@@ -2684,7 +2685,7 @@
         else if (key !== selectedSensor && activeKeys().includes(key)) resetTable();   // 相手のセンサーに付いた写真は、行を作り直して出す
         refreshView();
       }
-      // その行に出す写真（主センサーの記録に無ければ、くらべている相手の同じ時刻の記録から）
+      // その行に出す写真（主センサーの記録に無ければ、比べている相手の同じ時刻の記録から）
       function photoAt(item, ms) {
         if (item.photo) return { key: selectedSensor, item };
         for (const key of activeKeys()) {
@@ -2716,7 +2717,7 @@
         }
         cell.replaceChildren(wrap);
       }
-      // カメラの印に乗せている間、そばに写真を浮かべる。はじめは小さな見本を出し、もとの画像が読めたら入れかえる
+      // カメラの印に乗せている間、そばに写真を浮かべる。始めは小さな見本を出し、もとの画像が読めたら入れかえる
       let popUrl = null, popFor = null;
       function rowPhotoOwner(icon) {
         const row = icon.closest("tr");
@@ -2753,7 +2754,7 @@
         const lines = [`${item.time.toLocaleDateString("ja-JP")} ${timeText(item.time, fineTime[key])}　${sensor.name} ${formatValue(item.value, sensor)}${sensor.unit ? ` ${sensor.unit}` : ""}`];
         if (item.memo) lines.push(item.memo);
         const data = blob || (item.photo ? await store.photoGet(item.photo) : null);
-        if (!data) lines.push("（もとの写真が見つからないので、小さな見本を出しています）");
+        if (!data) lines.push("（元の写真が見つからないので、小さな見本を出しています）");
         if (photoUrl) URL.revokeObjectURL(photoUrl);
         photoUrl = data ? URL.createObjectURL(data) : null;
         els.photoDialogImg.src = photoUrl || item.thumb || "";
@@ -2769,7 +2770,7 @@
         photoUrl = null;
         els.photoDialogImg.removeAttribute("src");
       }
-      // グラフに出す見本（マウスを乗せたとき）。読みこめたら描き直す
+      // グラフに出す見本（マウスを乗せたとき）。読み込めたら描き直す
       const thumbCache = new Map();
       function thumbImage(item) {
         if (!item.photo || !item.thumb) return null;
@@ -2784,10 +2785,10 @@
         return img.complete && img.naturalWidth ? img : null;
       }
 
-      // 写真の記録（記録しているあいだだけ）。写真は、その周期の主センサーの記録に付ける。
-      //   周期: 前の写真からその時間がたった最初の記録で 1 枚（記録をはじめた 1 件目にも 1 枚）
-      //   自動: 記録をはじめた 1 件目に 1 枚。そのあとは、選んでいるセンサーのどれかが「前の写真のときの値」から PHOTO_STEP 以上変わったら 1 枚
-      //         （ゆれの大きいセンサーで撮りつづけないように、前の写真から AUTO_PHOTO_GAP はあける）
+      // 写真の記録（記録している間だけ）。写真は、その周期の主センサーの記録に付ける。
+      //   周期: 前の写真からその時間がたった最初の記録で 1 枚（記録を始めた 1 件目にも 1 枚）
+      //   自動: 記録を始めた 1 件目に 1 枚。そのあとは、選んでいるセンサーのどれかが「前の写真のときの値」から PHOTO_STEP 以上変わったら 1 枚
+      //         （ゆれの大きいセンサーで撮り続けないように、前の写真から AUTO_PHOTO_GAP はあける）
       const PHOTO_STEP = {
         temperature: 2, waterTemperature: 2, humidity: 5, pressure: 2, brightness: 200, distance: 10, gravity: 2, tilt: 15, analogA1: 10,
         motion: 20, volume: 20, oxygen: 1, current: 0.2, voltage: 1, power: 1, ai: 1
@@ -2816,7 +2817,7 @@
           option.textContent = label;
           return option;
         }));
-        // えらんでいた周期が記録間隔より短くなったら、いちばん短い周期（＝記録のたび）に直す
+        // 選んでいた周期が記録間隔より短くなったら、一番短い周期（＝記録のたび）に直す
         els.photoMode.value = list.some(([value]) => value === current) ? current : periods[0][0];
       }
       let lastPhotoAt = 0;
@@ -2851,7 +2852,7 @@
           lastPhotoAt = now;
           photoRef = values;
         } catch (error) {
-          console.warn("[写真] とれませんでした", error);
+          console.warn("[写真] 撮れませんでした", error);
         }
       }
 
@@ -2965,7 +2966,7 @@
           const timedOut = error && error.name === "AbortError";
           // fetch 自体が失敗するのは、オフライン・学校のフィルタ・CORS など通信が届いていないとき
           throw new AiNoticeError(timedOut
-            ? `AIの答えが${AI_TIMEOUT_MS / 1000}秒たっても返ってきませんでした`
+            ? `AIの答えが${AI_TIMEOUT_MS / 1000}秒経っても返ってきませんでした`
             : "生成AIサーバーに通信できませんでした（ネットワークの制限や、通信がブロックされている可能性があります）", {
             kind: timedOut ? "timeout" : "network",
             detail: [`fetch: ${error && error.name}: ${error && error.message}`, boardLine]
@@ -3139,7 +3140,7 @@
           csvUnit: "",
           color: "#a0705a",
           decimals: 1,
-          tileSub: "アナログA1",   // えらぶ画面のタイルで、名前の下に出す小さい字（その下に、いまの値）
+          tileSub: "アナログA1",   // 選ぶ画面のタイルで、名前の下に出す小さい字（その下に、いまの値）
           fetch: () => analogLevel("A1")
         },
         motion: {
@@ -3242,9 +3243,9 @@
           },
           fetch: () => readPowerLevels().power
         },
-        // 「外部」タブ。自分で測っていないデータ（下の「外部のデータ」の節）。名前・単位・小数の桁は、えらんだデータに合わせて入れかえる。
+        // 「外部」タブ。自分で測っていないデータ（下の「外部のデータ」の節）。名前・単位・小数の桁は、選んだデータに合わせて入れかえる。
         // 値は、時刻から出して作り直す（syncExternal）
-        // 自分ではかっていないデータ（EXT_KEYS）。値は時刻から決まる（アメダスは気象庁の値、太陽の高さは計算、前の記録は前の値を時刻に合わせて引く）。
+        // 自分で測っていないデータ（EXT_KEYS）。値は時刻から決まる（アメダスは気象庁の値、太陽の高さは計算、前の記録は前の値を時刻に合わせて引く）。
         // axis: 重ねるときの縦軸をまとめる単位（風向と太陽の高さは、どちらも「°」だが別の軸にする）
         xRain: { name: "アメダス降水量", unit: "mm", csvUnit: "mm", color: "#3f7fd9", decimals: 1, needsBoard: false, fetch: () => extNow("xRain") },
         xWind: { name: "アメダス風速", unit: "m/s", csvUnit: "m/s", color: "#00a3a3", decimals: 1, needsBoard: false, fetch: () => extNow("xWind") },
@@ -3432,7 +3433,7 @@
       let board = null;
       let selectedSensor = "temperature";
       let viewMode = "chart";       // "chart" | "table"
-      let aiMode = false;           // true のあいだは左パネルにカメラ映像を出す
+      let aiMode = false;           // true の間は左パネルにカメラ映像を出す
       let isRecording = false;
       let loopRunning = false;
       let nextSaveAt = -Infinity;
@@ -3440,8 +3441,8 @@
       let toastTimer = null;
       let oxygenCorrectionRate = null;   // null = 未校正。次の読み取りで大気20.9%を基準に決める
 
-      // ===== くらべる（3つまでのセンサー） ==========================================
-      // 画面上の「くらべる」スイッチが ON のあいだは、タブを押すと切り替えではなく「追加」になる（COMPARE_MAX まで。こえたら古いほうから外れる）。
+      // ===== 比べる（3つまでのセンサー） ==========================================
+      // 画面上の「比べる」スイッチが ON の間は、タブを押すと切り替えではなく「追加」になる（COMPARE_MAX まで。こえたら古いほうから外れる）。
       // チェックの付いたタブをもう一度押すと、そのセンサーが外れる（最後の 1 つは外れない）。
       // 主センサー（selectedSensor。最後に押したタブ）のほかに compareKeys（その前に選んでいたセンサー。古い順）を同じ周期で読み、
       // 同じ時刻で各センサーの保存先に記録する。グラフは古いほうを上・主センサーを下に並べ、相手の記録は時刻で主センサーに合わせる。
@@ -3450,9 +3451,9 @@
       let compareOn = false;
       let compareKeys = [];
       const compareErrors = {};   // 相手のセンサーが読めなかった理由（行に出す）
-      // v2: 記録の組は、トップページのえらぶ枠でえらぶ。主センサー（selectedSensor。行の基準）が先頭で、そのあとに、ほかのセンサー → 自分ではかっていないデータ
+      // v2: 記録の組は、トップページの選ぶ枠で選ぶ。主センサー（selectedSensor。行の基準）が先頭で、そのあとに、ほかのセンサー → 自分で測っていないデータ
       function activeKeys() { return aiMode ? ["ai"] : [selectedSensor, ...compareKeys]; }
-      // 画面に出す線（左の一覧のチェックを外したものは出さない。記録はつづける）
+      // 画面に出す線（左の一覧のチェックを外したものは出さない。記録は続ける）
       const hiddenKeys = new Set();
       function viewKeys() {
         const keys = activeKeys(), shown = keys.filter(key => !hiddenKeys.has(key));
@@ -3464,7 +3465,7 @@
         compareKeys = [...new Set([...own.slice(1), ...EXT_KEYS.filter(key => keys.includes(key))])];
         [...hiddenKeys].forEach(key => { if (key !== selectedSensor && !compareKeys.includes(key)) hiddenKeys.delete(key); });
       }
-      // くらべているグラフの出し方。false: 上下に並べる / true: 1枚に重ねる。
+      // 比べているグラフの出し方。false: 上下に並べる / true: 1枚に重ねる。
       // 前に開いていたときの出し方は、ほかの画面のようすと一緒に IndexedDB から戻す（restoreSession）
       let overlay = false;
       try { localStorage.removeItem("akadako-multi:layout"); } catch (error) { /* 以前の版が覚えた選択を消す */ }
@@ -3484,8 +3485,8 @@
         els.layoutOverlay.setAttribute("aria-pressed", String(overlay));
       }
       // 重ねるときの縦軸。単位が同じセンサー（温度と水温など）は 1 本の軸にまとめる。
-      // 戻り値は軸ごとの「keys の添字」の組で、出てきた順に 左・右・いちばん右（右の軸のさらに外）に置く
-      const OVERLAY_SIDES = ["左", "右", "いちばん右"];
+      // 戻り値は軸ごとの「keys の添字」の組で、出てきた順に 左・右・一番右（右の軸のさらに外）に置く
+      const OVERLAY_SIDES = ["左", "右", "一番右"];
       function overlayAxes(keys) {
         const axes = [];
         keys.forEach((key, n) => {
@@ -3561,7 +3562,7 @@
         const calibrated = oxygenCorrectionRate !== null;
         els.oxygenStatus.textContent = calibrated
           ? `校正ずみ（大気＝${OXYGEN_AIR_PERCENT}%）`
-          : "未校正です。センサーを大気中に置いてから測定をはじめてください";
+          : "未校正です。センサーを大気中に置いてから測定を始めてください";
         els.oxygenStatus.classList.toggle("calibrated", calibrated);
         els.calibrateBtn.disabled = !isConnected();
       }
@@ -3578,7 +3579,7 @@
 
       function waitingMessage() {
         if (selectedSensor === "ai") {
-          return canRead() ? "プロンプトを入力して「記録をはじめる」を押してください"
+          return canRead() ? "プロンプトを入力して「記録を始める」を押してください"
             : "AIで計測するにはS-LiNKデバイスを接続してください";
         }
         if (canRead()) return "測定しています…";
@@ -3594,14 +3595,14 @@
         else target.textContent = text;
       }
 
-      let autoStartPending = false;   // 「せってい」の「はじめる」で来た。読めるようになったら、記録をはじめる（tryAutoStart）
+      let autoStartPending = false;   // 「設定」の「始める」で来た。読めるようになったら、記録を始める（tryAutoStart）
       function setConnectionUI(connected, text = connected ? "接続中" : "未接続") {
         els.statusText.textContent = text;
         els.statusChip.classList.toggle("connected", connected);
         els.connectBtn.classList.remove("connecting");
         els.connectBtn.classList.toggle("connected", connected);
         els.connectBtn.setAttribute("aria-label", `センサー ${text}`);
-        els.connectBtn.title = connected ? text : `${text}（押すと、もう一度さがします）`;
+        els.connectBtn.title = connected ? text : `${text}（押すと、もう一度探します）`;
         els.connectState.textContent = connected ? "接続中" : "未接続";
         els.recordBtn.disabled = !canReadAny();
         if (connected) tryAutoStart();
@@ -3733,7 +3734,7 @@
         if (isConnected() || connecting) return isConnected();
 
         if (!SLINK) {
-          if (!auto) showToast("akadako.js を読み込めませんでした（699.jp につながるか、たしかめてください）");
+          if (!auto) showToast("akadako.js を読み込めませんでした（699.jp につながるか、確かめてください）");
           return false;
         }
 
@@ -3789,12 +3790,12 @@
       // ===== 自動接続 ============================================================
       // 「接続する」という操作をなくし、S-LiNK が USB でつながっていれば自動で接続する。
       // - ページを開いたときに Web MIDI の許可をもらう（初回だけブラウザが聞く。断られたら何もしない）
-      // - それ以降は MIDI ポートの一覧を見張り、新しいポートが現れたら接続をためす
+      // - それ以降は MIDI ポートの一覧を見張り、新しいポートが現れたら接続を試す
       //   （statechange が来ない環境＝Scrub の WebMIDIKit などのために、数秒ごとにも見る）
       // - 同じポートに何度もためさない。ポートの開閉でも statechange は来るので、「新しく現れた」ときだけ動く
-      // - 挿した直後は入力と出力が別々に現れたり、起動が間に合わなかったりするので、少し待ってから数回ためす
+      // - 挿した直後は入力と出力が別々に現れたり、起動が間に合わなかったりするので、少し待ってから数回試す
       // - それでもつながらない／つながったあとで通信だけ切れた、というときも、ポートがあるかぎり
-      //   AUTO_REDO_MS ごとに静かにためし直す（「挿してあるのに未接続のまま」で止まらないように）
+      //   AUTO_REDO_MS ごとに静かに試し直す（「挿してあるのに未接続のまま」で止まらないように）
       // 切るときはケーブルを抜く（akadako.js の onDisconnected で「未接続」に戻る）
       const AUTO_SETTLE_MS = 600;
       const AUTO_RETRY_MS = 1500;
@@ -3827,12 +3828,12 @@
         } else if (!quiet) {
           // ポートはあるのにつながらない。理由を下の「接続できないときの情報」に出しておく
           const ports = currentPorts();
-          showToast("センサーに自動で接続できませんでした。上の「センサー 未接続」を押すと、もう一度ためせます");
+          showToast("センサーに自動で接続できませんでした。上の「センサー 未接続」を押すと、もう一度試せます");
           showMidiDiag(lastConnectError || "自動接続に失敗しました", ports);
         }
       }
 
-      // ポートの一覧を見て、前回から増えていたら接続をためす（減っただけなら覚え直すだけ）
+      // ポートの一覧を見て、前回から増えていたら接続を試す（減っただけなら覚え直すだけ）
       function checkPorts() {
         const ports = currentPorts();
         if (!ports) return;
@@ -3844,8 +3845,8 @@
         autoTimer = setTimeout(() => autoConnect(), AUTO_SETTLE_MS);
       }
 
-      // 3秒ごとの見張り。ポートが増えていればためし、増えていなくても、ポートがあるのに
-      // つながっていない状態が続いていれば AUTO_REDO_MS ごとにためし直す
+      // 3秒ごとの見張り。ポートが増えていれば試し、増えていなくても、ポートがあるのに
+      // つながっていない状態が続いていれば AUTO_REDO_MS ごとに試し直す
       function pollPorts() {
         if (isConnected() || connecting) return;
         checkPorts();
@@ -3943,7 +3944,7 @@
 
         if (DEMO) {
           // デモではカメラも生成AIも使わず、乱数の値を記録する
-          els.aiStatus.textContent = "デモ値（乱数）を記録します。プロンプトを入力して「記録をはじめる」を押してください";
+          els.aiStatus.textContent = "デモ値（乱数）を記録します。プロンプトを入力して「記録を始める」を押してください";
           return;
         }
         try {
@@ -4000,7 +4001,7 @@
       // skipDemoOffer=true は、デモモードの勧めに「いいえ」と答えたあとの続き
       function requestSensor(sensorKey, skipDemoOffer = false) {
         if (compareOn && isCompare() && activeKeys().includes(sensorKey)) {
-          // くらべる ON でチェックの付いたタブを押した → そのセンサーを外す（デモモードの勧めより先に）。
+          // 比べる ON でチェックの付いたタブを押した → そのセンサーを外す（デモモードの勧めより先に）。
           // 足した直後の 2 回目（ダブルクリック）は、足したものがすぐ消えないように無視する
           const justAdded = sensorKey === lastAdded.key && performance.now() - lastAdded.at < 700;
           if (!justAdded) compareRemove(sensorKey);
@@ -4016,9 +4017,9 @@
         }
         const sensor = sensors[sensorKey];
         if (!sensor) return;
-        if (isExt(sensorKey)) return;   // v2: 自分ではかっていないデータは、えらぶ画面から
+        if (isExt(sensorKey)) return;   // v2: 自分で測っていないデータは、選ぶ画面から
         if (activeKeys().includes(sensorKey) || (aiMode && sensorKey === savedSensor)) {
-          exitAiMode();   // AI表示から、選んでいたセンサーの表示へ戻すだけ。くらべる OFF で選んでいるタブを押しても何もしない
+          exitAiMode();   // AI表示から、選んでいたセンサーの表示へ戻すだけ。比べる OFF で選んでいるタブを押しても何もしない
           return;
         }
         if (!sensor.connectGuide) {
@@ -4032,7 +4033,7 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = guide.product;
-        els.sensorDialogTitle.textContent = `${sensor.name}をはかる準備`;
+        els.sensorDialogTitle.textContent = `${sensor.name}を測る準備`;
         els.sensorDialogText.replaceChildren(
           document.createTextNode(`${guide.lead}(`),
           link,
@@ -4042,7 +4043,7 @@
         else els.sensorDialog.setAttribute("open", "");
       }
 
-      let guideDone = null;   // v2: えらぶ画面から案内を出したとき、OK で呼ぶ
+      let guideDone = null;   // v2: 選ぶ画面から案内を出したとき、OK で呼ぶ
       function showSensorGuide(sensorKey, done) {
         const sensor = sensors[sensorKey], guide = sensor.connectGuide;
         guideDone = done;
@@ -4051,7 +4052,7 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = guide.product;
-        els.sensorDialogTitle.textContent = `${sensor.name}をはかる準備`;
+        els.sensorDialogTitle.textContent = `${sensor.name}を測る準備`;
         els.sensorDialogText.replaceChildren(document.createTextNode(`${guide.lead}(`), link, document.createTextNode(`)${guide.tail}`));
         if (typeof els.sensorDialog.showModal === "function") els.sensorDialog.showModal();
         else els.sensorDialog.setAttribute("open", "");
@@ -4078,7 +4079,7 @@
         applySensorUI();
       }
 
-      // 主センサー・くらべる相手が変わったあとの画面の更新（切り替え・追加・解除で共通）
+      // 主センサー・比べる相手が変わったあとの画面の更新（切り替え・追加・解除で共通）
       function applySensorUI() {
         const sensor = sensors[selectedSensor];
         resetChartView();
@@ -4091,7 +4092,7 @@
         els.currentValue.textContent = "--";
         els.readingMeta.textContent = waitingMessage();
         els.currentUnit.textContent = sensor.unit;
-        if (!canReadAny()) stopRecording();   // 読めるセンサーが残っていなければ、記録はとめる（とめるボタンが押せなくなるので）
+        if (!canReadAny()) stopRecording();   // 読めるセンサーが残っていなければ、記録は止める（止めるボタンが押せなくなるので）
         els.recordBtn.disabled = !canReadAny();
         applyValueLayout(selectedSensor);
         updateOxygenPanel();
@@ -4103,7 +4104,7 @@
         store.touchUi();
       }
 
-      // タブの選択状態。くらべているセンサーは全部「選択中」にしてチェック印を付ける
+      // タブの選択状態。比べているセンサーは全部「選択中」にしてチェック印を付ける
       function syncTabs() {
         const keys = activeKeys(), compare = isCompare();
         els.sensorButtons.forEach(button => {
@@ -4126,12 +4127,12 @@
         if (keys.some(key => EXT_AMEDAS[key])) els.chartDescription.textContent += "　出典：気象庁（アメダス）";
       }
 
-      // タブを押したとき: 「くらべる」が OFF なら切り替え、ON なら追加する
+      // タブを押したとき: 「比べる」が OFF なら切り替え、ON なら追加する
       function pickSensor(sensorKey) {
         if (compareOn) compareAdd(sensorKey);
         else switchSensor(sensorKey);
       }
-      // くらべる ON でタブを押した: いままでの主センサーを相手に回して、押したセンサーを主にする（COMPARE_MAX をこえる分は古いほうから外れる）
+      // 比べる ON でタブを押した: いままでの主センサーを相手に回して、押したセンサーを主にする（COMPARE_MAX をこえる分は古いほうから外れる）
       const lastAdded = { key: null, at: 0 };   // さいごに足したセンサーと、その時刻（performance.now()）
       function compareAdd(sensorKey) {
         exitAiMode();
@@ -4145,14 +4146,14 @@
         lastAdded.key = sensorKey;
         lastAdded.at = performance.now();
         applySensorUI();
-        if (dropped.length) showToast(`くらべられるのは${COMPARE_MAX}つまでなので、${dropped.map(key => sensors[key].name).join("・")}を外しました`);
+        if (dropped.length) showToast(`比べられるのは${COMPARE_MAX}つまでなので、${dropped.map(key => sensors[key].name).join("・")}を外しました`);
       }
-      // くらべる ON でチェックの付いたタブを押した: そのセンサーを外す。主センサーを外したら、その前に押したセンサーが主になる。
+      // 比べる ON でチェックの付いたタブを押した: そのセンサーを外す。主センサーを外したら、その前に押したセンサーが主になる。
       // 記録はセンサーごとの保存先に残る（もう一度選べば続きから）。最後の 1 つは外さない
       function compareRemove(sensorKey) {
         if (!compareKeys.length || !activeKeys().includes(sensorKey)) return;
         if (sensorKey === selectedSensor) {
-          // 次の主センサーは、いちばん新しい「自分で測ったセンサー」（外部しか残らなければ外部）
+          // 次の主センサーは、一番新しい「自分で測ったセンサー」（外部しか残らなければ外部）
           const next = compareKeys.reduce((found, key, i) => !isExt(key) ? i : found, -1);
           selectedSensor = next < 0 ? compareKeys.pop() : compareKeys.splice(next, 1)[0];
         } else {
@@ -4172,7 +4173,7 @@
         store.touchUi();
       }
 
-      // 左のカード: くらべているときは現在値の箱のかわりに、センサーごとの行（色・名前・現在値・最小/平均/最大）
+      // 左のカード: 比べているときは現在値の箱のかわりに、センサーごとの行（色・名前・現在値・最小/平均/最大）
       function renderCompareUI() {
         const compare = isCompare();
         Object.keys(compareErrors).forEach(key => { if (!activeKeys().includes(key)) delete compareErrors[key]; });
@@ -4204,7 +4205,7 @@
             row.className = "compare-row";
             row.dataset.sensor = key;
             row.style.setProperty("--row-color", sensor.color);
-            // チェックを外すと、その線を画面から消す（記録はつづける）
+            // チェックを外すと、その線を画面から消す（記録は続ける）
             row.innerHTML = '<label class="name"><input type="checkbox" class="row-show" checked><span></span></label><span class="val"><strong>--</strong><small></small></span><span class="stats"></span>';
             row.querySelector(".name span").textContent = sensor.name;
             row.querySelector(".row-show").setAttribute("aria-label", `${sensor.name}をグラフに出す`);
@@ -4239,7 +4240,7 @@
       function startRecording() {
         if (!canReadAny() || isRecording) return;
         if (activeKeys().every(isExt)) {
-          showToast("外部のデータは見るだけです。「くらべる」でセンサーといっしょにえらぶと、記録にならびます");
+          showToast("外部のデータは見るだけです。「比べる」でセンサーと一緒に選ぶと、記録に並びます");
           return;
         }
         if (selectedSensor === "ai" && !els.aiPrompt.value.trim()) {
@@ -4253,7 +4254,7 @@
         lastPhotoAt = 0;          // 写真の記録も 1 件目から
         photoRef = {};
         els.recordBtn.classList.add("running");
-        els.recordBtn.textContent = "■ 記録をとめる";
+        els.recordBtn.textContent = "■ 記録を止める";
         els.canvasWrap.classList.remove("can-select");   // 記録中はグラフの範囲選択をしない
         selClear();
         els.intervalSelect.disabled = true;
@@ -4264,7 +4265,7 @@
         if (!isRecording) return;
         isRecording = false;
         els.recordBtn.classList.remove("running");
-        els.recordBtn.textContent = "● 記録をはじめる";
+        els.recordBtn.textContent = "● 記録を始める";
         els.canvasWrap.classList.add("can-select");
         els.intervalSelect.disabled = false;
       }
@@ -4278,13 +4279,13 @@
       }
 
       async function runReadingLoop() {
-        while (canReadAny() && measuring()) {   // 一覧・えらぶ画面にいるあいだは読まない（センサーを足すあいだは、記録をつづける）
+        while (canReadAny() && measuring()) {   // 一覧・選ぶ画面にいる間は読まない（センサーを足す間は、記録を続ける）
           const startedAt = performance.now();
           const recordInterval = Number(els.intervalSelect.value);
           const save = isRecording && startedAt >= nextSaveAt;
           // 次に記録する時刻は「前の予定 + 間隔」で決める（実際に読めた時刻から数えると、1分・10分の間隔では少しずつ遅れていくため）。
           // ただし、予定が近すぎるとき（最初の 1 件、読むのに時間がかかったとき、タブが裏に回って遅れたとき）は、いまから 1 回ぶんを数え直す。
-          // 0.8 倍は、遅れを取りもどすときに間隔がつまりすぎないようにするため（1秒間隔で 0.75秒より短くなると、時刻に 1/10 秒が付く）
+          // 0.8 倍は、遅れを取り戻すときに間隔がつまりすぎないようにするため（1秒間隔で 0.75秒より短くなると、時刻に 1/10 秒が付く）
           if (save) {
             const scheduled = nextSaveAt + recordInterval;
             nextSaveAt = scheduled < startedAt + recordInterval * 0.8 ? startedAt + recordInterval : scheduled;
@@ -4297,7 +4298,7 @@
         }
       }
 
-      // 1 周期ぶんの測定。くらべているときは選んだセンサーを順に読み、同じ時刻で記録する
+      // 1 周期ぶんの測定。比べているときは選んだセンサーを順に読み、同じ時刻で記録する
       async function readOnce(save) {
         if (readingInProgress) return;
         const keys = activeKeys().filter(key => canRead(key));
@@ -4334,7 +4335,7 @@
           latestValues[key] = value;   // 測定室に送る「現在値」
           delete compareErrors[key];
 
-          if (save && !isExt(key)) {   // 自分ではかっていないデータは、ここでは足さない（syncExternal が時刻から作る）
+          if (save && !isExt(key)) {   // 自分で測っていないデータは、ここでは足さない（syncExternal が時刻から作る）
             seqCounters[key] += 1;
             const item = { time, value, seq: seqCounters[key] };
             if (note !== undefined) item.note = note;
@@ -4369,7 +4370,7 @@
             if (key === "ai") reportAiError(error);
           } else if (activeKeys().includes(key)) {
             compareErrors[key] = message;   // 相手のセンサーの行に出す
-            if (isExt(key)) delete latestValues[key];   // 前の記録の範囲を過ぎたら、古い値を出しつづけない
+            if (isExt(key)) delete latestValues[key];   // 前の記録の範囲を過ぎたら、古い値を出し続けない
           }
           return false;
         }
@@ -4449,7 +4450,7 @@
         tableState.firstSeq = null;
       }
 
-      // 表・CSV の列。くらべているときはセンサーごとに 1 列（主センサーの記録を行の基準にする）
+      // 表・CSV の列。比べているときはセンサーごとに 1 列（主センサーの記録を行の基準にする）
       function tableColumns() {
         const keys = activeKeys();
         return {
@@ -4478,7 +4479,7 @@
         els.tableHeadRow.replaceChildren(...cells);
       }
 
-      // くらべる相手の記録を時刻（ミリ秒）で引く索引。同じ周期で記録した分は主センサーと同じ時刻になる
+      // 比べる相手の記録を時刻（ミリ秒）で引く索引。同じ周期で記録した分は主センサーと同じ時刻になる
       const timeIndex = {};
       function itemAtTime(key, ms) {
         const data = dataStore[key];
@@ -4580,7 +4581,7 @@
         return { top: 24, right: rightAxes ? rightAxisWidth(width) * rightAxes : 22, bottom: 45, left: width < 470 ? 55 : 68 };
       }
 
-      // 時刻の目もり。t0〜t1 のあいだの、切りのよい時刻（この端末の時計で、きざみの倍数）と、そのラベル
+      // 時刻の目もり。t0〜t1 の間の、切りのよい時刻（この端末の時計で、きざみの倍数）と、そのラベル
       const TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];   // 秒
       function timeTicks(t0, t1, want) {
         const span = t1 - t0;
@@ -4629,7 +4630,7 @@
 
         const data = allData.slice(vr.start, vr.end);   // 見えている範囲。添字 i の記録は allData[vr.start + i]
         const xAt = i => margin.left + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
-        // 時刻 → x。くらべる相手の記録は、主センサーの記録の並びに時刻で合わせる（同じ時刻ならぴったり同じ x）
+        // 時刻 → x。比べる相手の記録は、主センサーの記録の並びに時刻で合わせる（同じ時刻ならぴったり同じ x）
         const times = data.map(item => item.time.getTime());
         const xOfTime = ms => {
           const last = data.length - 1;
@@ -4670,7 +4671,7 @@
           ctx.moveTo(x, plotTop);
           ctx.lineTo(x, plotBottom);
           ctx.stroke();
-          ctx.fillText(label, x, plotBottom + 16);   // 枠と時刻のあいだに「写真の帯」が入る
+          ctx.fillText(label, x, plotBottom + 16);   // 枠と時刻の間に「写真の帯」が入る
         });
 
         let panels = [];
@@ -4733,7 +4734,7 @@
           rawMin -= pad;
           rawMax += pad;
         }
-        // 縦軸の幅は、いちばん小さくても「出している小数の 1 目もり × 20」（温度なら 2℃、照度なら 20lx）。
+        // 縦軸の幅は、一番小さくても「出している小数の 1 目もり × 20」（温度なら 2℃、照度なら 20lx）。
         // 幅をデータぎりぎりに合わせると、0.01℃ のゆれが大きな上下に見えて、「上がったり下がったりした」と読んでしまう
         const minSpan = Number.isFinite(sensor.decimals) ? 20 * Math.pow(10, -sensor.decimals) : 0;
         if (rawMax - rawMin < minSpan) {
@@ -4757,7 +4758,7 @@
       // 1 本目は実線、2 本目は破線、3 本目は点線にする。線の端は丸い（太さ 3）ので、点線は短い線を丸めて点にしている
       const OVERLAY_DASHES = [[], [10, 7], [0.5, 7]];
 
-      // 2〜3 本の線を 1 枚に重ねる。縦軸は単位ごとに 1 本（overlayAxes）で、左・右・いちばん右（右の軸の外。p.axisWidth ずつ離す）の順に置く。
+      // 2〜3 本の線を 1 枚に重ねる。縦軸は単位ごとに 1 本（overlayAxes）で、左・右・一番右（右の軸の外。p.axisWidth ずつ離す）の順に置く。
       // センサーが 1 つだけの軸はそのセンサーの色、同じ単位の 2 つ以上で共有する軸は灰色で描き、
       // 目盛りの本数をそろえて横線を共有する。戻り値はパネル情報（ホバー・メモ用）
       function drawOverlay(keys, datas, p) {
@@ -4825,7 +4826,7 @@
           ctx.stroke();
         });
         // センサーの名前（線と同じ色。前に線の見本を付ける）。軸が 1 本なら左上から右上へ等間隔に、
-        // 2 本以上なら左の軸の分を左上・右の軸の分を右上・いちばん右の軸の分をその軸の上に書く
+        // 2 本以上なら左の軸の分を左上・右の軸の分を右上・一番右の軸の分をその軸の上に書く
         const nameOf = n => `${sensorsOf[n].name}${unitSuffix(sensorsOf[n])}`;
         const sampleW = 27, sampleGap = 5, nameGap = 10, lineH = p.small ? 13 : 15;
         const nameWidth = n => sampleW + sampleGap + ctx.measureText(nameOf(n)).width;
@@ -5011,7 +5012,7 @@
         hover = index;
         if (viewMode === "chart") drawChart();
       }
-      // 時刻順の記録から ms にいちばん近いものを返す
+      // 時刻順の記録から ms に一番近いものを返す
       function nearestByTime(items, ms) {
         if (!items.length) return null;
         let lo = 0, hi = items.length - 1;
@@ -5023,7 +5024,7 @@
       }
       // 写真の帯: 写真のある時刻に、グラフの枠のすぐ下（時刻の目もりの上）へ小さな印を並べる。
       // 線の上に丸を打つと、長い記録で自動で撮ったときに丸だらけになって、線の色が見えなくなる。
-      // 写真は「その時刻のもの」なので、くらべているときも、どの線かに関係なく 1 本の帯にまとめる。となりあう印はつながって帯に見える
+      // 写真は「その時刻のもの」なので、比べているときも、どの線かに関係なく 1 本の帯にまとめる。となりあう印はつながって帯に見える
       const PHOTO_STRIP = { gap: 4, height: 7, tick: 4 };
       function photoStripRuns(xs) {
         const half = PHOTO_STRIP.tick / 2, runs = [];
@@ -5075,7 +5076,7 @@
           const data = panel.data;
           data.forEach((item, i) => {
             if (!item.memo) return;   // ふきだしは、文字で書いたメモだけ（写真は下の帯）
-            // 山（前後より高い）なら点の上に、谷なら点の下に出す。端の記録は隣の 1 件とくらべる
+            // 山（前後より高い）なら点の上に、谷なら点の下に出す。端の記録は隣の 1 件と比べる
             const around = [data[i - 1], data[i + 1]].filter(Boolean).map(it => it.value);
             const up = !around.length || item.value >= around.reduce((sum, v) => sum + v, 0) / around.length;
             const dir = up ? -1 : 1;
@@ -5161,14 +5162,14 @@
           const text = `${panel.titled ? `${sensor.name} ` : ""}${formatValue(item.value, sensor)}${sensor.unit ? ` ${sensor.unit}` : ""}`;
           const memo = item.memo ? (item.memo.length > 28 ? `${item.memo.slice(0, 28)}…` : item.memo) : "";
           ctx.font = font;
-          const pic = memoEdit ? null : thumbImage(item);   // 写真の見本（読みこめていれば、値とメモの下に出す。メモの枠を出している間は枠の中に見本があるので出さない）
+          const pic = memoEdit ? null : thumbImage(item);   // 写真の見本（読み込めていれば、値とメモの下に出す。メモの枠を出している間は枠の中に見本があるので出さない）
           const picW = pic ? 104 : 0, picH = pic ? Math.round(104 * pic.naturalHeight / pic.naturalWidth) : 0;
           const w = Math.max(Math.max(ctx.measureText(text).width, memo ? ctx.measureText(memo).width : 0) + pad * 2, picW);
           const bx = px + 12 + w > g.left + g.width ? px - 12 - w : px + 12;
           const textH = boxH * (memo ? 2 : 1);
           const h = textH + (pic ? picH + 3 : 0);
           let by = Math.min(panel.bottom - h - 2, Math.max(panel.top + 2, y - boxH / 2));
-          // 先に出した枠と重なったら、どれとも重ならない位置を下（下に無ければ上）にさがす
+          // 先に出した枠と重なったら、どれとも重ならない位置を下（下に無ければ上）に探す
           const free = top => !placed.some(b => top < b.y + b.h + 4 && b.y < top + h + 4);
           if (!free(by)) {
             const below = placed.map(b => b.y + b.h + 4).filter(top => top >= by && top + h <= panel.bottom && free(top));
@@ -5192,7 +5193,7 @@
 
       // ===== 記録にメモを書く ========================================================
       // グラフの記録をクリック（タップ）すると、その記録のメモを書く枠が出る。メモは主センサーの記録（item.memo）に入れ、
-      // 表のいちばん右の列・CSV にも出す。くらべているときは、相手のセンサーの同じ時刻の記録にあるメモも表の列に出す
+      // 表の一番右の列・CSV にも出す。比べているときは、相手のセンサーの同じ時刻の記録にあるメモも表の列に出す
       let memoEdit = null;   // { key, seq }
       function findBySeq(key, seq) {
         const data = dataStore[key];
@@ -5250,7 +5251,7 @@
         if (thumb) els.memoThumbImg.src = thumb;
         else els.memoThumbImg.removeAttribute("src");
         els.memoPhotoDel.hidden = !thumb;
-        els.memoCamLabel.textContent = thumb ? "とり直す" : "写真をとる";
+        els.memoCamLabel.textContent = thumb ? "撮り直す" : "写真を撮る";
       }
       function closeMemoEditor() {
         if (!memoEdit) return;
@@ -5289,7 +5290,7 @@
       }
 
       // CSV・TSVで共通の表データ（1行目は見出し）
-      // photos（行の番号 → { name }）を渡すと、いちばん右に「写真」の列（ZIP の中のファイル名）を足す
+      // photos（行の番号 → { name }）を渡すと、一番右に「写真」の列（ZIP の中のファイル名）を足す
       function buildRows(photos = null) {
         const photoHead = photos ? ["写真"] : [];
         const photoCell = item => photos ? [photos.has(item.seq) ? `photos/${photos.get(item.seq).name}` : ""] : [];
@@ -5310,7 +5311,7 @@
             ])
           ];
         }
-        // くらべているときは、時刻ごとに 1 行、センサーごとに 1 列（単位は見出しに）
+        // 比べているときは、時刻ごとに 1 行、センサーごとに 1 列（単位は見出しに）
         return [
           ["日時", "時刻", ...cols.keys.map(key => `${sensors[key].name}${sensors[key].csvUnit ? `（${sensors[key].csvUnit}）` : ""}`), "メモ", ...photoHead],
           ...data.map(item => {
@@ -5329,7 +5330,7 @@
         ];
       }
 
-      // 写真のある行（主センサーの記録の順。くらべている相手の同じ時刻の写真もふくむ）と、ZIP の中での名前（日時_番号.jpg）
+      // 写真のある行（主センサーの記録の順。比べている相手の同じ時刻の写真もふくむ）と、ZIP の中での名前（日時_番号.jpg）
       function photoFiles() {
         const pad = (n, width = 2) => String(n).padStart(width, "0");
         const out = new Map();   // 行の番号（seq）→ { id, name, time }
@@ -5492,7 +5493,7 @@
       }
 
       function deleteCurrentData() {
-        const keys = activeKeys().filter(key => !isExt(key) && dataStore[key].length);   // 自分ではかっていないデータは、消すものが無い
+        const keys = activeKeys().filter(key => !isExt(key) && dataStore[key].length);   // 自分で測っていないデータは、消すものが無い
         if (!keys.length) return;
         const names = keys.map(key => sensors[key].name).join("・");
         if (!window.confirm(`${names}の記録データをすべて削除しますか？`)) return;
@@ -5563,7 +5564,7 @@
       // タブを押したときにデモモードを勧めるかどうか。
       // - S-LiNK がいらない「動き」「音量」では勧めない
       // - 1回聞いたら、ページを開き直すまで聞かない（これから挿すつもりの人のじゃまをしない）
-      // - 接続をためしているあいだ（挿した直後・ページを開いた直後）は勧めない
+      // - 接続を試している間（挿した直後・ページを開いた直後）は勧めない
       let demoOffered = false;
       let demoPendingSensor = null;
       function shouldOfferDemo(sensorKey) {
@@ -5576,7 +5577,7 @@
         demoOffered = true;
         demoPendingSensor = sensorKey;
         const hasData = Object.values(dataStore).some(data => data.length);
-        els.demoDialogNote.textContent = hasData ? "（いまの記録は消えます）" : "";
+        els.demoDialogNote.textContent = hasData ? "（今の記録は消えます）" : "";
         if (typeof els.demoDialog.showModal === "function") els.demoDialog.showModal();
         else els.demoDialog.setAttribute("open", "");
       }
@@ -5587,13 +5588,13 @@
 
       // ===== グラフの表示範囲とスクロールバー ======================================
       // view.count: 見せる件数 / view.end: 見せる範囲の終わり（添字）。null なら最新を追いかける
-      const CHART_POINTS = 120;   // はじめに見せる件数
+      const CHART_POINTS = 120;   // 始めに見せる件数
       const VIEW_MIN = 2;          // 見える範囲の最小の記録数（線を引くのに 2 件あればよい。10 にすると記録が少ないうちは端のドラッグが効かない）
       let view = { count: CHART_POINTS, end: null };
       let chartGeo = null;        // 直近に描いたグラフの座標（範囲選択で使う）
 
       function resetChartView() {
-        // 「外部」だけを見ているとき（太陽の高さの 1 日ぶん・前の記録のファイル）は、はじめから全部を見せる
+        // 「外部」だけを見ているとき（太陽の高さの 1 日ぶん・前の記録のファイル）は、始めから全部を見せる
         view = { count: CHART_POINTS, end: null };
         sel = null;
         hover = null;
@@ -5713,7 +5714,7 @@
 
       // ===== グラフで範囲を選んで拡大する ==========================================
       // 記録が止まっているときに、グラフの上を左右にドラッグして範囲を選ぶ。
-      // sel: {a, b: 選んだ記録の添字（両端を含む）, from: 押しはじめの添字, x0: 押しはじめの位置, done: 指を離したか}
+      // sel: {a, b: 選んだ記録の添字（両端を含む）, from: 押し始めの添字, x0: 押し始めの位置, done: 指を離したか}
       let sel = null;
       function selClear() {
         sel = null;
@@ -5724,7 +5725,7 @@
         const t = g.count < 2 ? 0 : Math.max(0, Math.min(1, (event.clientX - rect.left - g.left) / g.width));
         return g.start + Math.round(t * (g.count - 1));
       }
-      // press: 押しはじめ。動かさずに離したら「タップ」として、その記録のメモを開く（記録中でも書ける）
+      // press: 押し始め。動かさずに離したら「タップ」として、その記録のメモを開く（記録中でも書ける）
       let press = null;
       els.canvas.addEventListener("pointerdown", event => {
         if (event.button || !chartGeo || !chartGeo.count) return;
@@ -5848,7 +5849,7 @@
         sel = null;
         setView(start, end, end >= dataStore[selectedSensor].length);
       });
-      // 選んだ範囲の外の記録を消す（くらべているときは相手のセンサーも同じ時間帯で残す）。番号はそのまま続く
+      // 選んだ範囲の外の記録を消す（比べているときは相手のセンサーも同じ時間帯で残す）。番号はそのまま続く
       els.selTrim.addEventListener("click", () => {
         if (!sel || !sel.done) return;
         const keys = activeKeys();
@@ -5925,19 +5926,19 @@
         return out;
       }
 
-      // ===== しらべる（いま出ているデータから分かることを AI にきく） ====================
+      // ===== 調べる（今出ているデータから分かることを AI にきく） ====================
       // AI 計測と同じ生成 AI（askGenerativeAI）を使うので、S-LiNKデバイスの接続とアクセスコードの登録が要る。
       // 送るのは、グラフの画像と、データを文にしたもの（センサーごとの最小・最大・平均、間引いた値の表、メモ）。
-      // しらべるのは、選んでいるセンサーの記録の全部（グラフをスクロールして画面に出ていない、前の時間の分もふくむ）。
-      // ダイアログを出している間も、測定と記録は止めない（しらべるのは、開いたときの記録）
-      // 開いただけでは AI にきかない（まず入力まち）。「きく」をおすたびに、データと、それまでのやりとりを付けて送る（AI は前の話をおぼえていないため）
+      // 調べるのは、選んでいるセンサーの記録の全部（グラフをスクロールして画面に出ていない、前の時間の分もふくむ）。
+      // ダイアログを出している間も、測定と記録は止めない（調べるのは、開いたときの記録）
+      // 開いただけでは AI にきかない（まず入力まち）。「聞く」をおすたびに、データと、それまでのやりとりを付けて送る（AI は前の話をおぼえていないため）
       const ASK_MAX_ROWS = 120;  // AI に送る表の行の数（多いときは、同じ間隔で間引く）
       const ASK_HISTORY = 6;     // AI に送り直す、これまでのやりとりの数（新しいほうから）
       const ASK_RULES = "あなたは小学生に理科を教える先生です。下の[データ]は、子どもがセンサーで記録したものです（グラフの画像も付いています）。"
         + "小学生にも分かるやさしい日本語で、短い文で答えてください。数字は[データ]にあるものだけを使い、分からないことは「分からない」と書いてください。"
-        + "記号（* や # など）は使わず、ふつうの文と「・」の箇条書きで書いてください。";
+        + "記号（* や # など）は使わず、普通の文と「・」の箇条書きで書いてください。";
       const ask = { sig: "", data: "", image: "", info: "", talk: [], busy: false };   // talk: [{ q, a, error }]
-      // いま出ている記録を、AI に読ませる文にする
+      // 今出ている記録を、AI に読ませる文にする
       function askDataText() {
         const keys = activeKeys(), data = dataStore[selectedSensor], cols = tableColumns();
         const first = data[0], last = data[data.length - 1];
@@ -5958,13 +5959,13 @@
           let min = list[0], max = list[0], sum = 0;
           list.forEach(item => { if (item.value < min.value) min = item; if (item.value > max.value) max = item; sum += item.value; });
           const f = value => formatValue(value, sensors[key]);
-          lines.push(`${label(key)}: 最小 ${f(min.value)}（${timeText(min.time, cols.fine)}）、最大 ${f(max.value)}（${timeText(max.time, cols.fine)}）、平均 ${f(sum / list.length)}、はじめ ${f(list[0].value)}、おわり ${f(list[list.length - 1].value)}`);
+          lines.push(`${label(key)}: 最小 ${f(min.value)}（${timeText(min.time, cols.fine)}）、最大 ${f(max.value)}（${timeText(max.time, cols.fine)}）、平均 ${f(sum / list.length)}、始め ${f(list[0].value)}、終わり ${f(list[list.length - 1].value)}`);
         });
-        // 値の表（多いときは間引く。はじめとおわりは必ず入れる）
+        // 値の表（多いときは間引く。始めとおわりは必ず入れる）
         const step = Math.max(1, (data.length - 1) / (ASK_MAX_ROWS - 1));
         const picked = [];
         for (let n = 0; n < Math.min(ASK_MAX_ROWS, data.length); n++) picked.push(data[Math.min(data.length - 1, Math.round(n * step))]);
-        lines.push("", `[値の表]${data.length > picked.length ? `（${data.length} 件から ${picked.length} 件をえらんだもの）` : ""}`, `時刻, ${keys.map(label).join(", ")}`);
+        lines.push("", `[値の表]${data.length > picked.length ? `（${data.length} 件から ${picked.length} 件を選んだもの）` : ""}`, `時刻, ${keys.map(label).join(", ")}`);
         picked.forEach(item => {
           const ms = item.time.getTime();
           lines.push(`${timeText(item.time, cols.fine)}, ${keys.map(key => {
@@ -6008,12 +6009,12 @@
         if (ask.image) {
           const img = document.createElement("img");
           img.className = "ask-chart";
-          img.alt = "しらべたグラフ";
+          img.alt = "調べたグラフ";
           img.src = `data:image/png;base64,${ask.image}`;
           nodes.push(img);
         }
         ask.talk.forEach((turn, n) => {
-          nodes.push(box("me", "きいたこと", turn.q));
+          nodes.push(box("me", "聞いたこと", turn.q));
           if (turn.a) nodes.push(box("ai", "AI の答え", turn.a));
           else if (turn.error) {
             const div = box("err", "", turn.error.text);
@@ -6028,7 +6029,7 @@
             if (n === ask.talk.length - 1) {
               const retry = document.createElement("button");
               retry.type = "button";
-              retry.textContent = "もう一度ためす";
+              retry.textContent = "もう一度試す";
               retry.addEventListener("click", () => { ask.talk.pop(); askSend(turn.q); });
               div.append(retry);
             }
@@ -6036,7 +6037,7 @@
           } else nodes.push(box("ai wait", "", "AI が考えています…"));
         });
         // 開いただけでは AI にきかない。まず、聞きたいことを書いてもらう
-        if (!ask.talk.length) nodes.push(box("ai wait", "", "下のらんに、AI に聞きたいことを書いて「きく」をおしてください。"));
+        if (!ask.talk.length) nodes.push(box("ai wait", "", "下の欄に、AI に聞きたいことを書いて「聞く」を押してください。"));
         els.askLog.replaceChildren(...nodes);
         els.askLog.scrollTop = els.askLog.scrollHeight;
         els.askSend.disabled = ask.busy;
@@ -6049,17 +6050,17 @@
         ask.talk.push(turn);
         renderAsk();
         try {
-          if (DEMO) throw new AiNoticeError("デモモードでは、AI でしらべられません。S-LiNKデバイスをつないで開き直してください");
-          if (!isConnected()) throw new AiNoticeError("AI でしらべるには、S-LiNKデバイスをつないでください");
+          if (DEMO) throw new AiNoticeError("デモモードでは、AI で調べられません。S-LiNKデバイスをつないで開き直してください");
+          if (!isConnected()) throw new AiNoticeError("AI で調べるには、S-LiNKデバイスをつないでください");
           const prompt = askPrompt(question);
           ask.talk.pop();   // askPrompt は、答えの出たやりとりだけを見る（念のため、いまの分を外してから作る）
           ask.talk.push(turn);
           turn.a = (await askGenerativeAI(prompt, ask.sendImage)).trim() || "（答えが空でした）";
         } catch (error) {
           if (!(error instanceof SensorNoticeError)) console.error(error);
-          const text = error instanceof SensorNoticeError ? error.message : "AI にきけませんでした";
+          const text = error instanceof SensorNoticeError ? error.message : "AI に聞けませんでした";
           turn.error = { text, code: error instanceof AiNoticeError && /アクセスコード/.test(text) };
-          console.warn("[しらべる] AI にきけませんでした", error instanceof AiNoticeError ? error.kind : "", error instanceof AiNoticeError ? error.detail : "");
+          console.warn("[調べる] AI に聞けませんでした", error instanceof AiNoticeError ? error.kind : "", error instanceof AiNoticeError ? error.detail : "");
         } finally {
           ask.busy = false;
           renderAsk();
@@ -6068,14 +6069,14 @@
       function openAsk() {
         const data = aiMode ? dataStore.ai : dataStore[selectedSensor];
         if (!data.length) {
-          showToast("しらべる記録がありません。先に「記録をはじめる」で記録してください");
+          showToast("調べる記録がありません。先に「記録を始める」で記録してください");
           return;
         }
         syncExternal();
         const keys = activeKeys(), last = data[data.length - 1];
         const memoCount = data.reduce((n, item) => n + (memoAt(item, item.time.getTime()) ? 1 : 0), 0);
         const sig = `${keys.join("+")}|${data.length}|${data[0].seq}-${last.seq}|${memoCount}|${extVersion}`;
-        if (sig !== ask.sig) {   // 記録が変わっていたら、はじめからやり直す（同じなら、前のやりとりをそのまま出す）
+        if (sig !== ask.sig) {   // 記録が変わっていたら、始めからやり直す（同じなら、前のやりとりをそのまま出す）
           const image = askChartImage();
           Object.assign(ask, {
             sig, data: askDataText(), image: image.has ? image.base64 : "", talk: [],
@@ -6087,7 +6088,7 @@
         if (typeof els.askDialog.showModal === "function") els.askDialog.showModal();
         else els.askDialog.setAttribute("open", "");
         renderAsk();
-        els.askInput.focus();   // 開いたら、まず入力まち（AI には「きく」をおしたときに送る）
+        els.askInput.focus();   // 開いたら、まず入力まち（AI には「聞く」をおしたときに送る）
       }
       function closeAsk() {
         if (typeof els.askDialog.close === "function") els.askDialog.close();
@@ -6095,11 +6096,11 @@
         document.body.classList.remove("ask-open");
       }
 
-      // ===== 自分ではかっていないデータ ================================================
-      // トップページのえらぶ枠で、センサーと同じように 1 つずつえらぶ（いくつでも。センサーの 6 つには数えない）。
+      // ===== 自分で測っていないデータ ================================================
+      // トップページの選ぶ枠で、センサーと同じように 1 つずつ選ぶ（いくつでも。センサーの 6 つには数えない）。
       // 値は時刻から決まるので、主センサーの記録の時刻ごとに、そのつど作り直す（dataStore[キー]）。
       // あとから足しても、それまでの記録の分まで線が出る。行の基準（主センサー）にはしない。
-      // 記録を閉じるときに、そのときの値を保存する（アメダスは 10 日より前を取り直せないので、ひらき直したときは保存した値を使う）
+      // 記録を閉じるときに、そのときの値を保存する（アメダスは 10 日より前を取り直せないので、開き直したときは保存した値を使う）
       const EXT_KEYS = ["xRain", "xWind", "xWindDir", "xSun", "xElev", "xPrev"];
       const EXT_AMEDAS = { xRain: "rain", xWind: "wind", xWindDir: "windDir", xSun: "sun" };   // キー → アメダスの項目
       function isExt(key) { return EXT_KEYS.includes(key); }
@@ -6116,14 +6117,14 @@
         ["佐賀県", 33.25, 130.30], ["長崎県", 32.74, 129.87], ["熊本県", 32.79, 130.74], ["大分県", 33.24, 131.61], ["宮崎県", 31.91, 131.42],
         ["鹿児島県", 31.56, 130.56], ["沖縄県", 26.21, 127.68]
       ];
-      // 場所は 1 回だけえらぶ。アメダスはその地点の値、太陽の高さもその地点で計算する（地点の緯度・経度が無ければ、県庁のある市）。
-      // chosen: 自分でえらんだか（まだなら、えらぶ画面で聞く）。station: { id, name, pref, flags（はかっている項目の印）, lat, lon } | null
+      // 場所は 1 回だけ選ぶ。アメダスはその地点の値、太陽の高さもその地点で計算する（地点の緯度・経度が無ければ、県庁のある市）。
+      // chosen: 自分で選んだか（まだなら、選ぶ画面で聞く）。station: { id, name, pref, flags（測っている項目の印）, lat, lon } | null
       const place = { pref: "東京都", station: null, chosen: false };
       // 前の記録: { label（記録の名前）, name（センサーの名前）, unit, points: [[時刻ms, 値], ...], align: "start" | "clock" } | null
       let prev = null;
-      let extVersion = 0;      // えらび直すたびに 1 ふやす（作り直しの合図）
+      let extVersion = 0;      // 選び直すたびに 1 ふやす（作り直しの合図）
       const extSig = {};       // キーごと: いまの dataStore[キー] を作ったときの条件
-      const extKept = {};      // キーごと: 番号 → 値。読みこんだ記録にあった値と、これまでに出せた値
+      const extKept = {};      // キーごと: 番号 → 値。読み込んだ記録にあった値と、これまでに出せた値
       function placeLatLon() {
         const station = place.station;
         if (station && Number.isFinite(station.lat) && Number.isFinite(station.lon)) return [station.lat, station.lon];
@@ -6131,7 +6132,7 @@
         return [pref[1], pref[2]];
       }
       function placeText() {
-        if (!place.chosen) return "まだえらんでいません";
+        if (!place.chosen) return "まだ選んでいません";
         return place.station ? `${place.station.pref} ${place.station.name}` : place.pref;
       }
       function extReady(key) {
@@ -6149,19 +6150,19 @@
         windDir: { name: "風向", unit: "°", decimals: 0, col: 3, flag: 2, step: true },       // 北が 0°、東が 90°、南が 180°、西が 270°
         sun: { name: "日照時間", unit: "分", decimals: 0, col: 4, flag: 3, step: true }        // その 10 分間のうち、日が照っていた時間
       };
-      const CAPITALS = {   // 都道府県をえらんだときに、はじめに出す地点（県庁のある市。ここに無い県は、県の名前と同じ地点）
+      const CAPITALS = {   // 都道府県を選んだときに、始めに出す地点（県庁のある市。ここに無い県は、県の名前と同じ地点）
         北海道: "札幌", 岩手県: "盛岡", 宮城県: "仙台", 茨城県: "水戸", 栃木県: "宇都宮", 群馬県: "前橋", 埼玉県: "さいたま", 東京都: "東京", 神奈川県: "横浜",
         石川県: "金沢", 山梨県: "甲府", 愛知県: "名古屋", 三重県: "津", 滋賀県: "大津", 兵庫県: "神戸", 島根県: "松江", 香川県: "高松", 愛媛県: "松山", 沖縄県: "那覇"
       };
       const amedas = { key: "", rows: [], from: 0, at: 0, loading: false, error: "" };
-      let amedasStations = null;   // [[番号, 名前, 都道府県, 項目の印, 北緯, 東経], ...]。場所をえらぶときに読む
+      let amedasStations = null;   // [[番号, 名前, 都道府県, 項目の印, 北緯, 東経], ...]。場所を選ぶときに読む
       function amedasRows() { return place.station && amedas.key === place.station.id ? amedas.rows : []; }
-      // 時刻 ms の値。降水量・日照時間・風向は、その時刻をふくむ 10 分間の値（まだ出ていなければ null）。風速は前後の値のあいだをまっすぐ結ぶ
+      // 時刻 ms の値。降水量・日照時間・風向は、その時刻をふくむ 10 分間の値（まだ出ていなければ null）。風速は前後の値の間をまっすぐ結ぶ
       function amedasValue(itemKey, ms) {
         const item = AMEDAS_ITEMS[itemKey], rows = amedasRows();
         if (!item || !rows.length || ms > rows[rows.length - 1][0] || ms < rows[0][0] - 600000) return null;
         let lo = 0, hi = rows.length - 1;
-        while (lo < hi) {   // ms 以上で、いちばん早い行
+        while (lo < hi) {   // ms 以上で、一番早い行
           const mid = (lo + hi) >> 1;
           if (rows[mid][0] >= ms) hi = mid; else lo = mid + 1;
         }
@@ -6181,8 +6182,8 @@
         }
         return null;
       }
-      // 要る時間帯（1 時間前か、主センサーの記録のはじめの、早いほうから）を取りに行く。5 分たつまでは取り直さない
-      let amedasWanted = false;   // えらぶ画面で、アメダスのタイルに今の値を出したいとき
+      // 要る時間帯（1 時間前か、主センサーの記録の始めの、早いほうから）を取りに行く。5 分たつまでは取り直さない
+      let amedasWanted = false;   // 選ぶ画面で、アメダスのタイルに今の値を出したいとき
       async function loadAmedas(force = false) {
         if (!place.station || amedas.loading || !(amedasWanted || activeKeys().some(key => EXT_AMEDAS[key]))) return;
         const key = place.station.id, now = Date.now();
@@ -6220,7 +6221,7 @@
         const hourAngle = gmst + lon * rad - ra;
         return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(hourAngle)) / rad;
       }
-      // 前の記録: その時刻の値（前後の値のあいだをまっすぐ結ぶ）。記録の範囲の外は null
+      // 前の記録: その時刻の値（前後の値の間をまっすぐ結ぶ）。記録の範囲の外は null
       function extFileValue(points, t) {
         if (!points.length || t < points[0][0] || t > points[points.length - 1][0]) return null;
         let lo = 0, hi = points.length - 1;
@@ -6231,7 +6232,7 @@
         const [t0, v0] = points[lo], [t1, v1] = points[hi];
         return t1 === t0 ? v0 : v0 + (v1 - v0) * (t - t0) / (t1 - t0);
       }
-      // 時刻 ms の値。baseT0 は、いまの記録のはじまりの時刻（前の記録をそろえる基準）
+      // 時刻 ms の値。baseT0 は、今の記録の始まりの時刻（前の記録をそろえる基準）
       function extValueAt(key, ms, baseT0) {
         if (EXT_AMEDAS[key]) return amedasValue(EXT_AMEDAS[key], ms);
         if (key === "xElev") {
@@ -6241,11 +6242,11 @@
         if (!prev || !prev.points.length) return null;
         const points = prev.points;
         const dayStart = t => { const day = new Date(t); day.setHours(0, 0, 0, 0); return day.getTime(); };
-        // はじまりをそろえる: 記録をはじめてからの時間で合わせる / 同じ時刻でそろえる: 日付だけずらして、同じ時刻どうしを合わせる
+        // 始まりをそろえる: 記録を始めてからの時間で合わせる / 同じ時刻でそろえる: 日付だけずらして、同じ時刻どうしを合わせる
         const shifted = prev.align === "clock" ? ms - dayStart(baseT0) + dayStart(points[0][0]) : ms - baseT0 + points[0][0];
         return extFileValue(points, shifted);
       }
-      // えらんだ内容に合わせて、名前・単位・小数の桁を入れかえる
+      // 選んだ内容に合わせて、名前・単位・小数の桁を入れかえる
       function applyExtMeta() {
         Object.keys(EXT_AMEDAS).forEach(key => {
           // 名前は「アメダス風速（古河）」の形。「古河の風速・湿度」と並ぶと、湿度まで古河のものに見えるため
@@ -6259,14 +6260,14 @@
           Object.assign(def, { name: "前の記録", unit: "", csvUnit: "", decimals: 1 });
         }
       }
-      // いまの値（左のカードと、えらぶ画面のタイルに出す）
+      // いまの値（左のカードと、選ぶ画面のタイルに出す）
       function extNow(key) {
-        if (key === "xPrev" && !extReady(key)) throw new SensorNoticeError("前の記録をえらんでください");
-        if (EXT_AMEDAS[key]) {   // いま出ている、いちばん新しい値（観測から 10〜20 分おくれる）
-          if (!place.station) throw new SensorNoticeError("場所をえらんでください");
-          if (!extReady(key)) throw new SensorNoticeError("この地点では、はかっていません");
+        if (key === "xPrev" && !extReady(key)) throw new SensorNoticeError("前の記録を選んでください");
+        if (EXT_AMEDAS[key]) {   // 今出ている、一番新しい値（観測から 10〜20 分おくれる）
+          if (!place.station) throw new SensorNoticeError("場所を選んでください");
+          if (!extReady(key)) throw new SensorNoticeError("この地点では、測っていません");
           const latest = amedasLatest(EXT_AMEDAS[key]);
-          if (latest === null) throw new SensorNoticeError(amedas.error || (amedas.at ? "この項目の値が、まだ出ていません" : "アメダスのデータを読みこんでいます…"));
+          if (latest === null) throw new SensorNoticeError(amedas.error || (amedas.at ? "この項目の値が、まだ出ていません" : "アメダスのデータを読み込んでいます…"));
           return latest;
         }
         const base = dataStore[selectedSensor] || [];
@@ -6342,7 +6343,7 @@
         if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
         return rows;
       }
-      // CSV → 項目ごとの値のならび。1 つのセンサーの CSV（日時,時刻,名前,単位,…）と、くらべたときの CSV（日時,時刻,名前（単位）,…,メモ）の両方を読む
+      // CSV → 項目ごとの値の並び。1 つのセンサーの CSV（日時,時刻,名前,単位,…）と、比べたときの CSV（日時,時刻,名前（単位）,…,メモ）の両方を読む
       function seriesFromCsv(text) {
         const rows = parseCsv(text.replace(/^\uFEFF/, ""));
         const head = rows[0] || [];
@@ -6372,7 +6373,7 @@
         filled.forEach(one => one.points.sort((a, b) => a[0] - b[0]));
         return filled;
       }
-      // ファイルの中身（CSV の文）。ZIP なら、中のはじめの CSV を取り出す
+      // ファイルの中身（CSV の文）。ZIP なら、中の始めの CSV を取り出す
       async function csvTextFromFile(file) {
         const bytes = new Uint8Array(await file.arrayBuffer());
         if (!(bytes[0] === 0x50 && bytes[1] === 0x4b)) return new TextDecoder("utf-8").decode(bytes);
@@ -6397,17 +6398,17 @@
         throw new Error("zip");
       }
 
-      // ---- 場所をえらぶ（アメダスの地点。太陽の高さも、この場所で計算する） ----
-      let placeDone = null;    // 閉じたときに呼ぶ（えらんだら true）
+      // ---- 場所を選ぶ（アメダスの地点。太陽の高さも、この場所で計算する） ----
+      let placeDone = null;    // 閉じたときに呼ぶ（選んだら true）
       async function loadAmedasStations() {
         if (!amedasStations) {
-          els.extAmNote.textContent = "地点を読みこんでいます…";
+          els.extAmNote.textContent = "地点を読み込んでいます…";
           try {
             amedasStations = (await shareApi("GET", "/amedas/stations")).stations;
             els.extAmNote.textContent = "";
           } catch (error) {
             console.warn("[アメダス] 地点を読めませんでした", error);
-            els.extAmNote.textContent = "地点の一覧を読めませんでした。都道府県だけをえらべます（アメダスは、通信できる所でえらび直してください）";
+            els.extAmNote.textContent = "地点の一覧を読めませんでした。都道府県だけを選べます（アメダスは、通信できる所で選び直してください）";
           }
         }
         renderAmedasPicker({ pref: els.extAmPref.value, id: place.station && place.station.pref === els.extAmPref.value ? place.station.id : "" });
@@ -6452,7 +6453,7 @@
         });
         closeExtDialog(true);
       }
-      // ---- 前の記録をえらぶ（一覧にある記録から。ファイルからもえらべる） ----
+      // ---- 前の記録を選ぶ（一覧にある記録から。ファイルからも選べる） ----
       const prevUi = {
         dialog: document.getElementById("prevDialog"), rec: document.getElementById("prevRec"), err: document.getElementById("prevErr"),
         ok: document.getElementById("prevOk"), cancel: document.getElementById("prevCancel")
@@ -6490,7 +6491,7 @@
         prevUi.err.hidden = true;
         let recs = [];
         try { recs = STORE_ON ? (await V2DB.listRecs()).filter(rec => rec.count > 0 && (!curRec || rec.id !== curRec.id)) : []; } catch (error) { /* 一覧を読めない */ }
-        fillSelect(prevUi.rec, [["", recs.length ? "えらんでください" : "（まだ記録がありません）"], ...recs.map(rec => [rec.id, recTitle(rec)])], "");
+        fillSelect(prevUi.rec, [["", recs.length ? "選んでください" : "（まだ記録がありません）"], ...recs.map(rec => [rec.id, recTitle(rec)])], "");
         prevPicked = null;
         renderPrevDialog();
         if (prev) els.extAlign.value = prev.align;
@@ -6507,7 +6508,7 @@
       function confirmPrevDialog() {
         const one = prevPicked && prevPicked.series[Number(els.extCol.value) || 0];
         if (!one) {
-          prevUi.err.textContent = "記録をえらんでください";
+          prevUi.err.textContent = "記録を選んでください";
           prevUi.err.hidden = false;
           return;
         }
@@ -6516,14 +6517,14 @@
       }
 
       // ===== 記録をブラウザに残す（IndexedDB。v2db.js） ==============================
-      // v2: 記録は 1 組だけではなく、いくつも残る。トップページの一覧からえらんで、ひらく・くらべる・消す。
+      // v2: 記録は 1 組だけではなく、いくつも残る。トップページの一覧から選んで、開く・比べる・消す。
       //   recs: 記録の見出し（一覧に出す要約つき） / records: 記録 1 件ごと（キーは [記録, センサー, 番号]） / photos: 写真の画像
-      // いまひらいている記録（curRec）の分だけをメモリー（dataStore）に持ち、書きこみは少しためてから 1 回のトランザクションで行う。
-      // 記録中かどうかは残さない（ひらき直したら記録は止まっている）。?store=off では保存しない（写真はメモリーに置くだけ）。
-      // 同じ記録を 2 つのタブでひらくとまざるので、ひらいているあいだはロックを持つ（Web Locks）
+      // いま開いている記録（curRec）の分だけをメモリー（dataStore）に持ち、書き込みは少しためてから 1 回のトランザクションで行う。
+      // 記録中かどうかは残さない（開き直したら記録は止まっている）。?store=off では保存しない（写真はメモリーに置くだけ）。
+      // 同じ記録を 2 つのタブで開くとまざるので、開いている間はロックを持つ（Web Locks）
       const STORE_ON = PAGE_PARAMS.get("store") !== "off" && Boolean(window.indexedDB) && Boolean(window.V2DB);
-      let storeReady = false;     // 保存先をひらけたか（ひらけなかったら、一覧は空のまま・記録はこのページをひらいている間だけ）
-      let curRec = null;          // いまひらいている記録の見出し
+      let storeReady = false;     // 保存先を開けたか（開けなかったら、一覧は空のまま・記録はこのページを開いている間だけ）
+      let curRec = null;          // いま開いている記録の見出し
       const memRecs = new Map();  // 保存できないときの、記録の見出しの置き場
       function uiState() {
         return {
@@ -6563,7 +6564,7 @@
       const store = (() => {
         let timer = null, uiDirty = false;
         let ops = [];
-        const pending = new Map();     // まだ書きこんでいない写真（すぐ「大きく見る」を押されたとき用）
+        const pending = new Map();     // まだ書き込んでいない写真（すぐ「大きく見る」を押されたとき用）
         const memPhotos = new Map();   // IndexedDB を使わないときの写真の置き場（ページを閉じると消える）
         const db = () => (storeReady ? V2DB.raw() : null);
         const toRow = (rec, key, item) => {
@@ -6593,12 +6594,12 @@
             });
             if (ui && curRec) tx.objectStore("recs").put(recSnapshot());
             tx.oncomplete = () => written.forEach(id => pending.delete(id));
-            tx.onerror = tx.onabort = () => console.warn("[保存] 書きこめませんでした", tx.error);
+            tx.onerror = tx.onabort = () => console.warn("[保存] 書き込めませんでした", tx.error);
           } catch (error) {
-            console.warn("[保存] 書きこめませんでした", error);
+            console.warn("[保存] 書き込めませんでした", error);
           }
         }
-        // 記録にさわる書きこみ。ひらいている記録の id を、その場で付ける（あとで別の記録をひらいても、まざらない）
+        // 記録にさわる書き込み。開いている記録の id を、その場で付ける（あとで別の記録を開いても、まざらない）
         function push(op, data = true) {
           if (!curRec) return;
           if (data) curRec.updatedAt = Date.now();   // 一覧は、さいごに記録した順
@@ -6617,7 +6618,7 @@
             push({ type: "del", key, seq: item.seq });
           },
           clear(key) { push({ type: "clear", key }); },
-          // 範囲の外を消したあと・自分ではかっていないデータを残すときなど: そのセンサーの分を入れかえる
+          // 範囲の外を消した後・自分で測っていないデータを残すときなど: そのセンサーの分を入れかえる
           replace(key, data = true) {
             push({ type: "clear", key }, data);
             dataStore[key].forEach(item => push({ type: "put", key, item }, data));
@@ -6653,7 +6654,7 @@
       }
       async function recGet(id) { return storeReady ? V2DB.getRec(id) : memRecs.get(id) || null; }
       async function recPut(rec) { if (storeReady) await V2DB.putRec(rec); else memRecs.set(rec.id, rec); }
-      // ---- 同じ記録を、ほかのタブでひらけないようにする ----
+      // ---- 同じ記録を、ほかのタブで開けないようにする ----
       let recUnlock = null;
       function lockRecord(id) {
         if (!navigator.locks || !navigator.locks.request) return Promise.resolve(true);
@@ -6661,11 +6662,11 @@
           navigator.locks.request(`akadako-multi-v2:rec:${id}`, { ifAvailable: true }, lock => {
             if (!lock) { resolve(false); return undefined; }
             resolve(true);
-            return new Promise(release => { recUnlock = release; });   // 記録を閉じるまで持ちつづける
+            return new Promise(release => { recUnlock = release; });   // 記録を閉じるまで持ち続ける
           }).catch(() => resolve(true));
         });
       }
-      // ---- 記録を閉じる・ひらく・作る ----
+      // ---- 記録を閉じる・開く・作る ----
       function resetMeasureState() {
         stopRecording();
         if (aiMode) exitAiMode();
@@ -6685,7 +6686,7 @@
         resetChartView();
         resetTable();
       }
-      // いまの記録を閉じる（保存して、手ばなす）。一覧にもどるとき・ほかの記録をひらく前に
+      // 今の記録を閉じる（保存して、手ばなす）。一覧に戻るとき・ほかの記録を開く前に
       function leaveRecord() {
         if (!curRec) return;
         stopRecording();
@@ -6707,13 +6708,13 @@
           console.warn("[保存] 記録を読めませんでした", error);
         }
         if (!rec || rec.deletedAt) { showToast("この記録は見つかりませんでした"); return false; }
-        if (!(await lockRecord(id))) { showToast("この記録は、ほかのタブでひらいています"); return false; }
+        if (!(await lockRecord(id))) { showToast("この記録は、ほかのタブで開いています"); return false; }
         resetMeasureState();
         const ui = rec.ui || {};
         rows.forEach(row => {
           const list = dataStore[row.k];
           if (!list || !Number.isFinite(row.t) || !Number.isFinite(row.v) || !Number.isInteger(row.seq)) return;
-          if (isExt(row.k)) { extKept[row.k].set(row.seq, row.v); return; }   // 自分ではかっていないデータは、作り直すときの控えにする
+          if (isExt(row.k)) { extKept[row.k].set(row.seq, row.v); return; }   // 自分で測っていないデータは、作り直すときの控えにする
           const item = { time: new Date(row.t), value: row.v, seq: row.seq };
           ["note", "memo", "photo", "thumb"].forEach(name => { if (typeof row[name] === "string") item[name] = row[name]; });
           list.push(item);
@@ -6754,9 +6755,9 @@
         showView("measure");
         return true;
       }
-      // あたらしい記録を作って、ひらく。keys: センサーの組（自分ではかったもの → 自分ではかっていないデータ）
+      // 新しい記録を作って、開く。keys: センサーの組（自分で測ったもの → 自分で測っていないデータ）
       async function createRecord(keys, options = {}) {
-        keys = keys.filter(key => !isExt(key));   // 自分ではかっていないデータは、いったん無し（前と同じ組・授業用リンクに入っていても、足さない）
+        keys = keys.filter(key => !isExt(key));   // 自分で測っていないデータは、いったん無し（前と同じ組・授業用リンクに入っていても、足さない）
         if (!keys.length) return false;
         const now = Date.now();
         const interval = String(options.interval || els.intervalSelect.value || "1000");
@@ -6786,7 +6787,7 @@
       // 複数の端末の測定データを集めて1つのページで見る。API のコードも測定室のページも s-link-logger と同じものだが、
       // 学校のフィルタリングで *.699.jp しか通らない環境でも使えるように、このアプリ専用の環境を 699.jp に置いている
       // （API: https://logdb.699.jp、測定室のページ: このページと同じ場所の room.html。URL は API が返す）。
-      // この端末の「いま選んでいるセンサーの記録」（くらべているときはその組）を1本のストリームとして 5 秒ごとに送る。
+      // この端末の「いま選んでいるセンサーの記録」（比べているときはその組）を1本のストリームとして 5 秒ごとに送る。
       // センサーを切り替えたり記録を削除したりしたら、新しいセッションにしてサーバー側のこの端末の分を入れ替える。
       // サーバーが「どの連番まで受け取ったか」を返すので、Wi-Fi が切れていた間の記録もあとからまとめて送られる。
       const SHARE_API = String(PAGE_PARAMS.get("api") || "").replace(/\/+$/, "") || "https://logdb.699.jp";
@@ -6814,7 +6815,7 @@
         err: document.getElementById("roomErr"), dialogClose: document.getElementById("roomDialogClose")
       };
       function newSession() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-      // 送るセンサーの組（くらべているときは複数）。st.sensorKey には "temperature+humidity" のようにつないで覚える
+      // 送るセンサーの組（比べているときは複数）。st.sensorKey には "temperature+humidity" のようにつないで覚える
       function shareOrder() { return aiMode ? ["ai"] : [...compareKeys, selectedSensor]; }
       function shareKey() { return shareOrder().join("+"); }
       function shareKeys() { return String(st && st.sensorKey || selectedSensor).split("+").filter(key => sensors[key]); }
@@ -6884,7 +6885,7 @@
         }
       }
       // 作成者が「自身のデータ共有」を外したとき（share: false）は、測定室を管理するだけでデータは送らない
-      // 「せってい」のページで測定室を「つかわない」まま始めた記録（noRoom）は、測定室に入っていても送らない
+      // 「設定」のページで測定室を「使わない」まま始めた記録（noRoom）は、測定室に入っていても送らない
       function recNoRoom() { return Boolean(curRec && curRec.noRoom); }
       // 「リモートで見る」のために作った、この記録だけの測定室（st.room.remote）。ほかの記録は、ここには送らない
       function remoteRoom() { return st && st.room && st.room.remote ? st.room : null; }
@@ -6948,10 +6949,10 @@
         return out;
       }
       async function sharePush() {
-        if (!isSending() || shareBusy || !curRec) return;   // 記録をひらいていないとき（一覧・えらぶ画面）は送らない
+        if (!isSending() || shareBusy || !curRec) return;   // 記録を開いていないとき（一覧・選ぶ画面）は送らない
         shareBusy = true;
         try {
-          if (st.recId !== curRec.id) {   // ひらいている記録が変わった → 新しいセッションで送り直す
+          if (st.recId !== curRec.id) {   // 開いている記録が変わった → 新しいセッションで送り直す
             st.recId = curRec.id;
             st.sensorKey = shareKey();
             shareOnCleared();
@@ -6988,7 +6989,7 @@
         } catch (error) {
           if (error.status === 404 && error.code === "stream_not_found") { st = null; stSave(); shareLoop(); renderRoom(); showToast("登録が消えていました。もう一度やり直してください"); }
           else if (error.status === 403) { st = null; stSave(); shareLoop(); renderRoom(); }
-          else if (error.status === 429) { /* 送信の回数の上限。たまっていた分をまとめて送っている途中で届く。次の周期でつづきを送る */ }
+          else if (error.status === 429) { /* 送信の回数の上限。たまっていた分をまとめて送っている途中で届く。次の周期で続きを送る */ }
           else { console.warn("[測定室] 送れていません", error); shareErr = "送れていません（また送ります）"; renderRoom(); }
         } finally {
           shareBusy = false;
@@ -6996,8 +6997,8 @@
       }
       // ---- メモ（文と写真）を測定室に送る ----
       // 送るのは、行（主センサーの記録の番号）ごとの「メモの文」と「写真の番号」。行のメモ・写真は、表と同じく主センサーの記録か、
-      // くらべている相手の同じ時刻の記録から取る。送ってある内容（memoSent）とくらべて、ちがうところだけ送る（消したものは消す）。
-      // 写真は 1 枚ずつ先に送ってから、メモを送る。ページを開き直したときは、サーバーに残っている内容を読んでからくらべる（写真を送り直さない）
+      // 比べている相手の同じ時刻の記録から取る。送ってある内容（memoSent）と比べて、ちがうところだけ送る（消したものは消す）。
+      // 写真は 1 枚ずつ先に送ってから、メモを送る。ページを開き直したときは、サーバーに残っている内容を読んでから比べる（写真を送り直さない）
       const MEMO_BATCH = 50, PHOTO_BATCH = 3;   // 1 回（5 秒ごと）に送る数
       let memoSent = null;        // 行の番号 → "文|写真の番号"。null は、まだサーバーの内容を読んでいない
       let memoSentFor = "";       // memoSent を作ったときのセッション
@@ -7043,7 +7044,7 @@
           if (memoSent.get(seq) === sig) continue;
           let photo = memo.photo;
           if (photo && !photoSent.has(photo)) {
-            if (photos >= PHOTO_BATCH) continue;   // 写真は少しずつ。のこりは次の回に
+            if (photos >= PHOTO_BATCH) continue;   // 写真は少しずつ。残りは次の回に
             const blob = await store.photoGet(photo);
             if (blob) {
               await shareApi("POST", `/streams/${st.streamId}/photos/${photo}`, { session: st.session, data: await blobToBase64(blob) }, st.token);
@@ -7097,15 +7098,15 @@
         remoteUi.btn.classList.toggle("on", remoteOn());
         setIndicator(els.shareBtn, state);
         els.shareLabel.textContent = `測定室${pub ? "（公開中）" : ""}`;
-        // ダイアログは、1 つの測定室を見せる（トップページの「設定」で開いたときは、その測定室。はかる画面からは、いま送っている測定室）
+        // ダイアログは、1 つの測定室を見せる（トップページの「設定」で開いたときは、その測定室。測る画面からは、いま送っている測定室）
         const t = dlgTarget();
         const member = Boolean(t && r && t.roomId === r.roomId);
         const tSending = member && sending;
         const owner = Boolean(t && t.ownerToken);
         setIndicator(roomUi.state, tSending ? state : "off");
         if (!t) {
-          roomUi.stateText.textContent = "つかっていません";
-          roomUi.sub.textContent = "測定室は、「せってい」のページでえらびます（作るのは、トップページか「せってい」のページ）";
+          roomUi.stateText.textContent = "使っていません";
+          roomUi.sub.textContent = "測定室は、「設定」のページで選びます（作るのは、トップページか「設定」のページ）";
         } else {
           roomUi.stateText.textContent = tSending ? `「${t.name}」に送っています${owner ? "（作成者）" : ""}　端末名 ${st.name || ""}`
             : member && recNoRoom() ? `「${t.name}」（この記録は、送っていません）`
@@ -7236,7 +7237,7 @@
           roomError("");
           try {
             const res = await withStream(dev, () => shareApi("POST", `/streams/${st.streamId}/rooms`, { name, share, ...(curRec ? { lesson: lessonCode() } : {}) }, st.token));
-            // 古い API は作成した端末をかならず参加させるので、共有しないときはこちらから外す
+            // 古い API は作成した端末を必ず参加させるので、共有しないときはこちらから外す
             if (!share && res.share !== false) await shareApi("POST", `/streams/${st.streamId}/leave`, {}, st.token);
             st.room = { roomId: res.roomId, name: res.name, isOwner: true, code: res.code, ownerToken: res.ownerToken, roomPage: res.roomPage, url: res.url, public: Boolean(res.public), share };
             stSave();
@@ -7279,12 +7280,12 @@
             renderRoom();
             shareLoop();
             showToast("参加しました");
-            // 先生が、はかる画面から測定室を作ったときは、そのセンサーの組がとどく。同じ組ではじめるかを聞く
+            // 先生が、測る画面から測定室を作ったときは、そのセンサーの組がとどく。同じ組で始めるかを聞く
             const names = res.lesson ? lessonNames(res.lesson) : "";
             const same = curRec && lessonCode() === res.lesson;
-            if (names && !same && window.confirm(`先生と同じ組（${names}）で、はかる画面をひらきますか？`)) {
+            if (names && !same && window.confirm(`先生と同じ組（${names}）で、測る画面を開きますか？`)) {
               closeRoomDialog();
-              location.hash = `#lesson=${res.lesson}`;   // 授業用リンクをひらいたのと同じ動き
+              location.hash = `#lesson=${res.lesson}`;   // 授業用リンクを開いたのと同じ動き
             }
           } catch (error) { roomError(error.message); roomUi.joinGo.disabled = false; }
         });
@@ -7376,8 +7377,8 @@
         renderRoom();
       }
 
-      // ===== v2: 画面の切りかえ（一覧／えらぶ／はかる） ================================
-      // ページをひらいたら、いつもトップページ（上に、はかるものをえらぶ枠。下に、これまでの記録と測定室）。えらんで「せっていへ」→ 記録の周期と写真の記録を決める「せってい」のページ → はかる画面、と進む。
+      // ===== v2: 画面の切りかえ（一覧／選ぶ／測る） ================================
+      // ページを開いたら、いつもトップページ（上に、測るものを選ぶ枠。下に、これまでの記録と測定室）。選んで「設定へ」→ 記録の周期と写真の記録を決める「設定」のページ → 測る画面、と進む。
       // 1 ページの中で切りかえる（ページを移ると、センサーとの接続が切れるため）
       const byId = id => document.getElementById(id);
       const v2 = {
@@ -7394,21 +7395,21 @@
       };
       const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
       let viewName = "home";
-      // はかる画面の読み取りをつづけるか（センサーを足すために、えらぶ画面を出しているあいだも記録はつづける）
+      // 測る画面の読み取りを続けるか（センサーを足すために、選ぶ画面を出している間も記録は続ける）
       function measuring() { return Boolean(curRec) && (viewName === "measure" || (viewName === "choose" && choose.mode === "add")); }
       function showView(name) {
         viewName = name;
         document.body.dataset.view = name;
         v2.home.hidden = name !== "home";
-        v2.choose.inert = false;   // 保存先をひらき終わるまでは、押せないようにしてある（とちゅうで押したものが、ひらき終わったときに消えないように）
-        v2.choose.hidden = name === "measure" || name === "setup";   // トップページでは、えらぶ枠がいちばん上に出る
+        v2.choose.inert = false;   // 保存先を開き終わるまでは、押せないようにしてある（とちゅうで押したものが、開き終わったときに消えないように）
+        v2.choose.hidden = name === "measure" || name === "setup";   // トップページでは、選ぶ枠が一番上に出る
         v2.setup.hidden = name !== "setup";
         if (name !== "setup") startUi.video.srcObject = null;
         if (name !== "measure") autoStartPending = false;
         if (name === "home") resetChooser("new");
         v2.recName.textContent = name === "measure" && curRec ? recTitle(curRec) : "";
         window.scrollTo(0, 0);
-        if (name !== "home") finishUndo();   // 一覧をはなれたら、「もとにもどす」は終わり
+        if (name !== "home") finishUndo();   // 一覧をはなれたら、「元に戻す」は終わり
         if (name === "home") { renderHome(); chooseLoop(); }
         else if (name === "choose") chooseLoop();
         else {
@@ -7436,7 +7437,7 @@
         const box = document.createElement("input");
         box.type = "checkbox";
         box.checked = homeSel.has(rec.id);
-        box.setAttribute("aria-label", `${recTitle(rec)} をえらぶ`);
+        box.setAttribute("aria-label", `${recTitle(rec)} を選ぶ`);
         check.append(box);
         const open = document.createElement("button");
         open.type = "button";
@@ -7445,7 +7446,7 @@
         title.className = "t";
         title.textContent = rec.name ? `${rec.name}（${recDateText(rec.startedAt || rec.createdAt)}）` : recTitle(rec);   // 名前を付けていても、日付と時刻は出す
         const badge = (text, cls = "") => { const one = document.createElement("span"); one.className = `badge ${cls}`.trim(); one.textContent = text; title.append(one); };
-        if (rec.photoCount) badge(`写真あり ${rec.photoCount}まい`);
+        if (rec.photoCount) badge(`写真あり ${rec.photoCount}枚`);
         if (rec.source === "room") badge("測定室から", "src");
         if (rec.source === "file") badge("ファイルから", "src");
         if (rec.demo) badge("デモ", "src");
@@ -7456,7 +7457,7 @@
         const rename = document.createElement("button");
         rename.type = "button";
         rename.className = "tool-btn home-rename";
-        rename.textContent = "名前をかえる";
+        rename.textContent = "名前を変える";
         row.append(check, open, rename);
         return row;
       }
@@ -7464,7 +7465,7 @@
         const n = homeSel.size;
         const photos = homeRecs.some(rec => homeSel.has(rec.id) && rec.photoCount);
         v2.homeCompare.disabled = !n || !storeReady;
-        v2.homeCompare.textContent = n ? `くらべる（${n}）` : "くらべる";
+        v2.homeCompare.textContent = n ? `比べる（${n}）` : "比べる";
         v2.homeExport.disabled = !n || !storeReady;
         v2.homeDelPhotos.disabled = !photos;
         v2.homeDelete.disabled = !n;
@@ -7477,20 +7478,20 @@
         [...homeSel].forEach(id => { if (!recs.some(rec => rec.id === id)) homeSel.delete(id); });
         v2.homeEmpty.hidden = recs.length > 0;
         v2.homeClear.disabled = !recs.length;
-        v2.homeNote.textContent = storeReady ? "記録は、この端末にだけのこります" : "このブラウザでは記録を保存できません（ページをとじると消えます）";
+        v2.homeNote.textContent = storeReady ? "記録は、この端末にだけ残ります" : "このブラウザでは記録を保存できません（ページを閉じると消えます）";
         v2.homeList.replaceChildren(...recs.map(homeRow));
         let last = null, lastSet = null;
         if (storeReady) {
           try { [last, lastSet] = await Promise.all([V2DB.metaGet("last"), V2DB.metaGet("lastSet")]); } catch (error) { /* 読めなければ出さない */ }
         }
-        // さっきのつづき: 一覧のいちばん上に大きく出す（ふたを閉じた・タブを閉じた、のあとで、記録が 2 つに割れないように）
+        // さっきの続き: 一覧の一番上に大きく出す（ふたを閉じた・タブを閉じた、のあとで、記録が 2 つに割れないように）
         const lastRec = last && recs.find(rec => rec.id === last.id);
         v2.homeResume.hidden = !lastRec;
         v2.home.classList.toggle("has-resume", Boolean(lastRec));
         if (lastRec) {
-          // 今日の記録なら「さっきのつづき」、前の日の記録なら「前のつづき」
+          // 今日の記録なら「さっきの続き」、前の日の記録なら「前の続き」
           const sameDay = new Date(lastRec.updatedAt || lastRec.createdAt).toDateString() === new Date().toDateString();
-          byId("homeResumeTitle").textContent = sameDay ? "さっきのつづき" : "前のつづき";
+          byId("homeResumeTitle").textContent = sameDay ? "さっきの続き" : "前の続き";
           v2.homeResume.dataset.id = lastRec.id;
           v2.homeResumeText.textContent = `${recTitle(lastRec)}　${recSubText(lastRec)}`;
         }
@@ -7504,7 +7505,7 @@
         syncHomeTools();
         renderHomeRooms();
       }
-      // 消す: すぐには消さず、しばらく「もとにもどす」を出す（一覧からは、すぐ消える）
+      // 消す: すぐには消さず、しばらく「元に戻す」を出す（一覧からは、すぐ消える）
       let undoIds = [];
       async function purgeDeleted(ids) {
         for (const id of ids) {
@@ -7524,9 +7525,9 @@
         homeSel.clear();
         v2.homeUndoText.textContent = `${ids.length} つの記録を消しました`;
         v2.homeUndo.hidden = false;
-        renderHome();   // 「もとにもどす」は、時間では消さない（先生を呼んでいるあいだに消えないように）。次の操作（finishUndo）で片づける
+        renderHome();   // 「元に戻す」は、時間では消さない（先生を呼んでいる間に消えないように）。次の操作（finishUndo）で片づける
       }
-      // 消した記録を、ほんとうに消す（「もとにもどす」を出したまま、ほかの操作に進んだとき）
+      // 消した記録を、ほんとうに消す（「元に戻す」を出したまま、ほかの操作に進んだとき）
       async function finishUndo() {
         if (!undoIds.length) return;
         const gone = undoIds;
@@ -7542,27 +7543,27 @@
         undoIds = [];
         v2.homeUndo.hidden = true;
         renderHome();
-        showToast("もとにもどしました");
+        showToast("元に戻しました");
       }
       async function homeDeletePhotos() {
         const targets = homeRecs.filter(rec => homeSel.has(rec.id) && rec.photoCount);
         if (!targets.length) return;
-        if (!window.confirm(`${targets.length} つの記録の写真を消します。記録とメモの文は残ります。写真は、もとにもどせません。よろしいですか？`)) return;
+        if (!window.confirm(`${targets.length} つの記録の写真を消します。記録とメモの文は残ります。写真は、元に戻せません。よろしいですか？`)) return;
         let count = 0;
         for (const rec of targets) {
           try { count += await V2DB.deletePhotosOf(rec.id); } catch (error) { console.warn("[保存] 写真を消せませんでした", error); }
         }
-        showToast(`写真 ${count}まいを消しました`);
+        showToast(`写真 ${count}枚を消しました`);
         renderHome();
       }
       async function homeClearAll() {
-        if (!window.confirm("この端末にある記録を、写真もふくめて、ぜんぶ消します。もとにもどせません。よろしいですか？")) return;
+        if (!window.confirm("この端末にある記録を、写真も含めて、全部消します。元に戻せません。よろしいですか？")) return;
         try {
           undoIds = [];
           v2.homeUndo.hidden = true;
           if (storeReady) { await V2DB.clearAll(); await V2DB.metaPut("last", null); } else memRecs.clear();
           homeSel.clear();
-          showToast("この端末の記録を、ぜんぶ消しました");
+          showToast("この端末の記録を、全部消しました");
         } catch (error) {
           console.warn("[保存] 消せませんでした", error);
           showToast("消せませんでした");
@@ -7572,13 +7573,13 @@
       async function homeRename(id) {
         const rec = await recGet(id);
         if (!rec) return;
-        const name = window.prompt("記録の名前（みじかく。自分や友だちの名前は書きません）\n空にすると、日付と時刻の名前にもどります", rec.name || "");
+        const name = window.prompt("記録の名前（短く。自分や友だちの名前は書きません）\n空にすると、日付と時刻の名前に戻ります", rec.name || "");
         if (name === null) return;
         rec.name = name.trim().slice(0, 30);
         await recPut(rec);
         renderHome();
       }
-      // 作成・参加した測定室（この端末でおぼえている分。サーバーには、さいごに送ってから 4 週間のこる）
+      // 作成・参加した測定室（この端末でおぼえている分。サーバーには、さいごに送ってから 4 週間残る）
       const ROOMS_KEY = "akadako-multi-v2:rooms", ROOM_KEEP_MS = 28 * 86400000;
       function roomsLoad() {
         try {
@@ -7586,7 +7587,7 @@
           return Array.isArray(list) ? list.filter(one => one && one.roomId && Date.now() - one.at < ROOM_KEEP_MS) : [];
         } catch (error) { return []; }
       }
-      // この端末で作った測定室（いくつでも持てる。6年1組・6年2組…）。作成者の資格（ownerToken）といっしょに覚える。
+      // この端末で作った測定室（いくつでも持てる。6年1組・6年2組…）。作成者の資格（ownerToken）と一緒に覚える。
       // st.room は「いま、この端末が送っている（参加している）測定室」で、1 つだけ
       const MYROOMS_KEY = "akadako-multi-v2:myrooms";
       function myRoomsLoad() {
@@ -7599,7 +7600,7 @@
         try { localStorage.setItem(MYROOMS_KEY, JSON.stringify(list.slice(0, 30))); } catch (error) { /* 覚えられなくても動く */ }
       }
       function myRoomOf(roomId) { return myRoomsLoad().find(one => one.roomId === roomId) || null; }
-      // 足す・直す（ならびは変えない。新しいものは、うしろ）
+      // 足す・直す（並びは変えない。新しいものは、うしろ）
       function myRoomPut(room) {
         const list = myRoomsLoad(), at = list.findIndex(one => one.roomId === room.roomId);
         const next = { roomId: room.roomId, name: room.name || "測定室", code: room.code || "", ownerToken: room.ownerToken, public: Boolean(room.public), at: Date.now() };
@@ -7607,11 +7608,11 @@
         myRoomsSave(list);
       }
       function myRoomDrop(roomId) { myRoomsSave(myRoomsLoad().filter(one => one.roomId !== roomId)); }
-      // 作る。作った端末は、まだ送らない（送るのは、「せってい」のページでえらんで「はじめる」を押したとき）
+      // 作る。作った端末は、まだ送らない（送るのは、「設定」のページで選んで「始める」を押したとき）
       async function createMyRoom(name) {
         await closeRemote();
         const res = await withStream((st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/rooms`, { name: name || "測定室", share: false }, st.token));
-        // 古い API は作成した端末をかならず参加させるので、こちらから外す
+        // 古い API は作成した端末を必ず参加させるので、こちらから外す
         if (res.share !== false) await shareApi("POST", `/streams/${st.streamId}/leave`, {}, st.token).catch(() => {});
         if (st.room) { st.room = null; stSave(); shareLoop(); }   // サーバーは、作ったときに、前の測定室から外す
         const room = { roomId: res.roomId, name: res.name, code: res.code, ownerToken: res.ownerToken, public: Boolean(res.public) };
@@ -7641,7 +7642,7 @@
       const remoteUi = { btn: byId("remoteBtn"), dialog: byId("remoteDialog"), off: byId("remoteOff"), on: byId("remoteOn"), qr: byId("remoteQr"), url: byId("remoteUrl"),
         err: byId("remoteErr"), stop: byId("remoteStop"), copy: byId("remoteCopy"), start: byId("remoteStart"), close: byId("remoteClose") };
       function remoteError(message) { remoteUi.err.textContent = message || ""; remoteUi.err.hidden = !message; }
-      // いまの記録のための分を、終わらせる（サーバーからも消える）。ほかの記録の分が残っていたときも、ここで片づける
+      // 今の記録のための分を、終わらせる（サーバーからも消える）。ほかの記録の分が残っていたときも、ここで片づける
       async function closeRemote() {
         const r = remoteRoom();
         if (!r) return;
@@ -7673,7 +7674,7 @@
         renderRemote();
         remoteUi.dialog.showModal();
       }
-      // 見られるようにする: この記録だけの測定室を作り、URL を知っている人が見られるように（公開に）して、送りはじめる
+      // 見られるようにする: この記録だけの測定室を作り、URL を知っている人が見られるように（公開に）して、送り始める
       async function startRemote() {
         if (!curRec) return;
         remoteUi.start.disabled = true;
@@ -7749,8 +7750,8 @@
         }));
       }
 
-      // ---- えらぶ画面 ----
-      // センサーは 6 つまで。自分ではかっていないデータは、この数に数えない（いくつでも）。AI 計測は、ほかと組み合わせない
+      // ---- 選ぶ画面 ----
+      // センサーは 6 つまで。自分で測っていないデータは、この数に数えない（いくつでも）。AI 計測は、ほかと組み合わせない
       const CHOOSE_OWN = ["temperature", "brightness", "distance", "humidity", "pressure", "gravity", "tilt", "analogA1", "motion", "volume"];
       const CHOOSE_ADD = ["waterTemperature", "oxygen", "current", "voltage", "power", "ai"];
       const SENSOR_MAX = 6;
@@ -7798,10 +7799,10 @@
       }
       function ownPicked() { return choose.picked.filter(key => !isExt(key)); }
       function syncChooseCam() {
-        if (viewName !== "home" && viewName !== "setup") return;   // はかっているあいだは、syncCamUse が決める
+        if (viewName !== "home" && viewName !== "setup") return;   // 測っている間は、syncCamUse が決める
         const keys = viewName === "setup" ? startKeys : choose.picked;
         const need = keys.includes("motion") || keys.includes("ai") || (viewName === "setup" && startUi.photoOn.checked);
-        if (need) ensureCam().catch(() => {});   // 使えないわけは、タイル（と「せってい」のページ）に出す
+        if (need) ensureCam().catch(() => {});   // 使えないわけは、タイル（と「設定」のページ）に出す
         else releaseCam();
       }
       function renderChooser() {
@@ -7813,14 +7814,14 @@
           one.tile.setAttribute("aria-pressed", String(on));
           one.tile.classList.toggle("locked", choose.locked.has(key));
         });
-        v2.chooseTitle.textContent = choose.mode === "add" ? "センサーを足す" : "はかるものをえらぶ";
+        v2.chooseTitle.textContent = choose.mode === "add" ? "センサーを足す" : "測るものを選ぶ";
         v2.choosePlace.textContent = placeText();
         const fresh = choose.picked.filter(key => !choose.locked.has(key));
-        v2.chooseGo.textContent = choose.mode === "add" ? "足す" : "せっていへ →";
+        v2.chooseGo.textContent = choose.mode === "add" ? "足す" : "設定へ →";
         v2.chooseGo.disabled = choose.mode === "add" ? !fresh.length : !own.length;
-        v2.chooseHint.textContent = choose.mode === "add" ? "はかっているセンサーは、外せません" : !own.length ? "はかるものを 1 つ以上えらんでください" : "";
+        v2.chooseHint.textContent = choose.mode === "add" ? "測っているセンサーは、外せません" : !own.length ? "測るものを 1 つ以上選んでください" : "";
       }
-      // new: トップページのえらぶ枠（何もえらんでいないところから） / add: はかっている途中の「センサーを足す」
+      // new: トップページの選ぶ枠（何も選んでいないところから） / add: 測っている途中の「センサーを足す」
       function resetChooser(mode) {
         choose.mode = mode;
         choose.locked = new Set(mode === "add" ? activeKeys() : []);
@@ -7835,13 +7836,13 @@
       }
       function choosing() { return viewName === "choose" || viewName === "home"; }
       function chooseToggle(key) {
-        if (choose.locked.has(key)) { showToast("はかっているセンサーは外せません。グラフの左のチェックで、画面から消せます"); return; }
+        if (choose.locked.has(key)) { showToast("測っているセンサーは外せません。グラフの左のチェックで、画面から消せます"); return; }
         const at = choose.picked.indexOf(key);
         if (at >= 0) { choose.picked.splice(at, 1); renderChooser(); return; }
         const add = () => { choose.picked.push(key); renderChooser(); };
         if (key === "ai") {
-          if (choose.mode === "add") { showToast("AI 計測は、ほかのセンサーといっしょには、はかれません"); return; }
-          if (choose.picked.length) showToast("AI 計測は、ひとつだけではかります");
+          if (choose.mode === "add") { showToast("AI 計測は、ほかのセンサーと一緒には、測れません"); return; }
+          if (choose.picked.length) showToast("AI 計測は、1 つだけで測ります");
           choose.picked = ["ai"];
           renderChooser();
           return;
@@ -7850,7 +7851,7 @@
         if (choose.picked.includes("ai")) choose.picked = [];
         if (!isExt(key) && ownPicked().length >= SENSOR_MAX) { showToast(`センサーは ${SENSOR_MAX} つまでです`); return; }
         if (EXT_AMEDAS[key] && !place.station) {
-          openPlaceDialog(ok => { if (ok && place.station) add(); else if (ok) showToast("アメダスは、地点までえらぶと使えます"); renderChooser(); });
+          openPlaceDialog(ok => { if (ok && place.station) add(); else if (ok) showToast("アメダスは、地点まで選ぶと使えます"); renderChooser(); });
           return;
         }
         if (key === "xElev" && !place.chosen) { openPlaceDialog(ok => { if (ok) add(); renderChooser(); }); return; }
@@ -7870,7 +7871,7 @@
         if (!ownPicked().length) return;
         openSetup(keys);
       }
-      // 「せっていへ」のあと: 記録の周期と、写真の記録（する・しない、周期）を決めてから、はかる画面へ
+      // 「設定へ」のあと: 記録の周期と、写真の記録（する・しない、周期）を決めてから、測る画面へ
       const startUi = {
         lead: byId("startLead"), interval: byId("startInterval"), photoOn: byId("startPhotoOn"),
         photoBox: byId("startPhotoBox"), photoMode: byId("startPhotoMode"), video: byId("startVideo"), camNote: byId("startCamNote"), cancel: byId("startCancel"), copy: byId("startCopy"), ok: byId("startOk"),
@@ -7898,11 +7899,11 @@
       async function syncStartCam() {
         const on = viewName === "setup" && startUi.photoOn.checked;
         if (!on) { startUi.video.srcObject = null; syncChooseCam(); return; }
-        startUi.camNote.textContent = "カメラをはじめています…";
+        startUi.camNote.textContent = "カメラを始めています…";
         startUi.camNote.hidden = false;
         try {
           await ensureCam();
-          if (!(viewName === "setup" && startUi.photoOn.checked)) { syncChooseCam(); return; }   // 待っているあいだに、やめた
+          if (!(viewName === "setup" && startUi.photoOn.checked)) { syncChooseCam(); return; }   // 待っている間に、やめた
           if (startUi.video.srcObject !== cam.stream) startUi.video.srcObject = cam.stream;
           await startUi.video.play().catch(error => console.warn(error));
           startUi.camNote.hidden = true;
@@ -7912,37 +7913,37 @@
         }
       }
       function setupKind(keys) { return keys[0] === "ai" ? "ai" : keys.length === 1 && keys[0] === "volume" ? "volume" : "sensor"; }
-      // options: 先生が配った URL からひらいたときの、周期と写真（無ければ、いつもの初めの値）
+      // options: 先生が配った URL から開いたときの、周期と写真（無ければ、いつもの初めの値）
       function openSetup(keys, options = {}) {
         startKeys = keys;
         startUi.lead.textContent = keys.map(key => key === "ai" ? "AI 計測" : sensors[key].name).join("・");
         fillSelect(startUi.interval, RECORD_INTERVALS[setupKind(keys)], String(options.interval || els.intervalSelect.value));
         const photo = String(options.photo || "off");
         startUi.photoOn.checked = photo !== "off";
-        startUi.photoMode.replaceChildren();   // 前にえらんだ周期は、持ちこさない
+        startUi.photoMode.replaceChildren();   // 前に選んだ周期は、持ちこさない
         syncStartPhoto();
         if (photo !== "off" && [...startUi.photoMode.options].some(option => option.value === photo)) startUi.photoMode.value = photo;
-        setupRoom = null;   // 毎回、「つかわない」から
+        setupRoom = null;   // 毎回、「使わない」から
         setupRoomMode = "";
         startUi.roomName.value = startUi.roomCode.value = startUi.roomFound.textContent = "";
         startUi.roomJoinGo.disabled = true;
         setupRoomError("");
         renderSetupRoom();
         showView("setup");
-        syncChooseCam();   // 「動き」・AI 計測のカメラは、つづけて使う
+        syncChooseCam();   // 「動き」・AI 計測のカメラは、続けて使う
         syncStartCam();
       }
-      // キャンセル: トップページへ。えらんでいたものは、えらんだままにする
+      // キャンセル: トップページへ。選んでいたものは、選んだままにする
       function closeSetup() {
         const keep = [...startKeys];
         showView("home");
         choose.picked = keep;
         renderChooser();
       }
-      // ---- 「せってい」のページの測定室 ----
-      // この記録を、どの測定室に送るかをえらぶ（いつも「つかわない」から）。ならぶのは、この端末で作った測定室と、いま参加している測定室。
-      // 参加（サーバーへの登録）は、「はじめる」を押したとき
-      let setupRoom = null;      // えらんだ測定室 {code, name}。null は「つかわない」
+      // ---- 「設定」のページの測定室 ----
+      // この記録を、どの測定室に送るかを選ぶ（いつも「使わない」から）。並ぶのは、この端末で作った測定室と、いま参加している測定室。
+      // 参加（サーバーへの登録）は、「始める」を押したとき
+      let setupRoom = null;      // 選んだ測定室 {code, name}。null は「使わない」
       let setupRoomMode = "";    // "new": 名前を入れて作る / "join": ID を入れる
       let setupLookupTimer = null, setupLookedUp = "", setupLookedName = "";
       function setupRoomError(message) {
@@ -7959,7 +7960,7 @@
         return list;
       }
       function renderSetupRoom() {
-        const options = [["", "つかわない"], ...setupRoomChoices().map(room => [room.code, roomLabel(room)]), ["join", "ID を入れて参加する…"], ["new", "あたらしくつくる…"]];
+        const options = [["", "使わない"], ...setupRoomChoices().map(room => [room.code, roomLabel(room)]), ["join", "ID を入れて参加する…"], ["new", "新しく作る…"]];
         fillSelect(startUi.roomSel, options, setupRoomMode || (setupRoom ? setupRoom.code : ""));
         startUi.roomOpenForm.hidden = setupRoomMode !== "new";
         startUi.roomJoinForm.hidden = setupRoomMode !== "join";
@@ -8019,7 +8020,7 @@
         renderSetupRoom();
         startUi.dev.focus();
       }
-      // 先生が配った URL に測定室が入っていたら、はじめから、その測定室がえらばれている（ID は打たない）
+      // 先生が配った URL に測定室が入っていたら、始めから、その測定室がえらばれている（ID は打たない）
       async function pickLinkRoom(code) {
         try {
           const res = await shareApi("GET", `/rooms/code/${code}`);
@@ -8043,7 +8044,7 @@
       async function startGo() {
         setupRoomError("");
         if (setupRoomMode) {   // 作る・ID を入れる、のとちゅう
-          setupRoomError(setupRoomMode === "new" ? "測定室を作るか、「つかわない」をえらんでください" : "測定室 ID を決めるか、「つかわない」をえらんでください");
+          setupRoomError(setupRoomMode === "new" ? "測定室を作るか、「使わない」を選んでください" : "測定室 ID を決めるか、「使わない」を選んでください");
           return;
         }
         // 測定室にデータを送る端末は、名前が要る（測定室の画面で、どの端末か分かるように）
@@ -8061,12 +8062,12 @@
             catch (error) { console.warn(error); setupRoomError(`測定室に参加できませんでした（${error.message}）`); return; }
           }
           if (await createRecord(startKeys, { interval: startUi.interval.value, photoMode: startUi.photoOn.checked ? startUi.photoMode.value : "off", noRoom: !setupRoom })) {
-            autoStartPending = true;   // 「はじめる」で来たときは、そのまま記録をはじめる
-            if (!tryAutoStart() && autoStartPending) showToast("センサーをつなぐと、記録がはじまります");
+            autoStartPending = true;   // 「始める」で来たときは、そのまま記録を始める
+            if (!tryAutoStart() && autoStartPending) showToast("センサーをつなぐと、記録が始まります");
           }
         } finally { startUi.ok.disabled = false; }
       }
-      // 「せってい」の「はじめる」のあと: 読めるようになったら、記録をはじめる（つながっていなければ、つながったときに）。
+      // 「設定」の「始める」のあと: 読めるようになったら、記録を始める（つながっていなければ、つながったときに）。
       // AI 計測は、プロンプトを書いてから自分で「記録」を押す
       function tryAutoStart() {
         if (!autoStartPending) return false;
@@ -8076,10 +8077,10 @@
         startRecording();
         return isRecording;
       }
-      // ---- せっていコピー ----
-      // 先生が、この「せってい」のページをひらく URL を配る。児童がひらくと、同じ設定（えらんだもの・記録の周期・写真の記録）の「せってい」のページがひらく。
+      // ---- 設定コピー ----
+      // 先生が、この「設定」のページを開く URL を配る。児童が開くと、同じ設定（選んだもの・記録の周期・写真の記録）の「設定」のページが開く。
       // 例: ?sensors=temp,humidity&interval=1000&photo=off （photo は off・ミリ秒・auto）
-      // 測定室をえらんでいれば &room=123456（6 桁の ID）も付く。ひらいた端末では、はじめから、その測定室がえらばれている
+      // 測定室を選んでいれば &room=123456（6 桁の ID）も付く。開いた端末では、始めから、その測定室がえらばれている
       const SETUP_PARAMS = ["sensors", "interval", "photo", "room"];
       function setupLink() {
         const photo = startUi.photoOn.checked ? startUi.photoMode.value : "off";
@@ -8088,7 +8089,7 @@
       async function copySetup() {
         showToast((await writeClipboard(setupLink())) ? "URLをコピーしました" : "コピーできませんでした");
       }
-      // URL に設定が入っていたら、「せってい」のページをひらく。読みこみ直したら、トップページから（URL から設定を外しておく）
+      // URL に設定が入っていたら、「設定」のページを開く。読み込み直したら、トップページから（URL から設定を外しておく）
       function startSetupLink() {
         const raw = PAGE_PARAMS.get("sensors");
         if (raw === null) return false;
@@ -8098,7 +8099,7 @@
         const known = [...CHOOSE_OWN, ...CHOOSE_ADD];
         const keys = [...new Set(raw.split(","))].filter(key => known.includes(key));
         if (!keys.length || keys.length > SENSOR_MAX || (keys.includes("ai") && keys.length > 1)) {
-          showToast("この URL の設定は、ひらけませんでした");
+          showToast("この URL の設定は、開けませんでした");
           return false;
         }
         const interval = PAGE_PARAMS.get("interval");
@@ -8110,7 +8111,7 @@
         if (/^\d{6}$/.test(room)) pickLinkRoom(room);
         return true;
       }
-      // タイルに、いまの値を出す（えらぶ画面が、そのまま「ためす場所」になる）
+      // タイルに、いまの値を出す（選ぶ画面が、そのまま「試す場所」になる）
       async function tileText(key) {
         const sensor = sensors[key], picked = choose.picked.includes(key);
         if (key === "ai") {
@@ -8121,11 +8122,11 @@
         }
         if (key === "motion" && !picked) return "PCカメラ";
         if (key === "volume" && !picked) return "PCマイク";
-        if (key === "xPrev" && !prev) return "前にはかった記録";
-        if (EXT_AMEDAS[key] && !place.station) return "場所をえらぶと出ます";
-        if (choose.mode === "add") {   // 記録をつづけているあいだは、タイルのためには読まない（記録の読み取りとぶつかるため）
+        if (key === "xPrev" && !prev) return "前に測った記録";
+        if (EXT_AMEDAS[key] && !place.station) return "場所を選ぶと出ます";
+        if (choose.mode === "add") {   // 記録を続けている間は、タイルのためには読まない（記録の読み取りとぶつかるため）
           const value = latestValues[key];
-          return typeof value === "number" && choose.locked.has(key) ? [`${formatValue(value, sensor)}${sensor.unit ? ` ${sensor.unit}` : ""}`] : isExt(key) ? "" : "えらぶと、はかれます";
+          return typeof value === "number" && choose.locked.has(key) ? [`${formatValue(value, sensor)}${sensor.unit ? ` ${sensor.unit}` : ""}`] : isExt(key) ? "" : "選ぶと、測れます";
         }
         if (!isExt(key) && sensor.needsBoard !== false && !DEMO && !isConnected()) return "センサーをつなぐと出ます";
         if (sensor.connectGuide && !picked && !DEMO) return "＋";
@@ -8135,7 +8136,7 @@
           if (!Number.isFinite(value)) throw new Error("数ではありません");
           return [`${formatValue(value, sensor)}${sensor.unit ? ` ${sensor.unit}` : ""}`];   // 配列は「いまの値」（色を付けて大きく出す）
         } catch (error) {
-          return error instanceof SensorNoticeError ? error.message : sensor.connectGuide ? "つないでいません" : "はかれませんでした";
+          return error instanceof SensorNoticeError ? error.message : sensor.connectGuide ? "つないでいません" : "測れませんでした";
         }
       }
       // 抜けているプラグとコンセント（つなぐと使えるセンサーの印）
@@ -8146,7 +8147,7 @@
         chooseLoopOn = true;
         try {
           while (choosing()) {
-            // トップページでは、「自分ではかっていないデータ」をひらいているときだけ、アメダスを取りに行く
+            // トップページでは、「自分で測っていないデータ」を開いているときだけ、アメダスを取りに行く
             const extOn = viewName === "choose" || v2.chooseExtBox.open;
             amedasWanted = extOn;
             if (extOn) loadAmedas();
@@ -8168,7 +8169,7 @@
           amedasWanted = false;
         }
       }
-      // はかる画面の「削除」: いまの記録をまるごと消して、一覧にもどる。まちがえても、一覧に出る「もとにもどす」で戻せる
+      // 測る画面の「削除」: 今の記録をまるごと消して、一覧に戻る。間違えても、一覧に出る「元に戻す」で戻せる
       async function deleteThisRecord() {
         if (!curRec) return;
         const id = curRec.id;
@@ -8180,13 +8181,13 @@
         await homeDelete();
         showView("home");
       }
-      // ここまでの記録を、のこすか消すかを聞く。答えは "keep"・"delete"・"back"（記録をつづける。canBack のときだけ。Esc も）
+      // ここまでの記録を、残すか消すかを聞く。答えは "keep"・"delete"・"back"（記録を続ける。canBack のときだけ。Esc も）
       const keepUi = { dialog: byId("keepDialog"), text: byId("keepText"), back: byId("keepBack"), del: byId("keepDelete"), ok: byId("keepOk") };
       let keepDone = null;
       function recCountNow() { return Math.max(0, ...activeKeys().filter(key => !isExt(key)).map(key => (dataStore[key] || []).length)); }
       function askKeep(canBack) {
         if (keepDone) return Promise.resolve("back");   // もう聞いている
-        keepUi.text.textContent = `${recCountNow().toLocaleString("ja-JP")}件の記録があります。消しても、すぐなら、一覧の「もとにもどす」で戻せます。`;
+        keepUi.text.textContent = `${recCountNow().toLocaleString("ja-JP")}件の記録があります。消しても、すぐなら、一覧の「元に戻す」で戻せます。`;
         keepUi.back.hidden = !canBack;
         return new Promise(resolve => {
           keepDone = answer => {
@@ -8197,14 +8198,14 @@
           keepUi.dialog.showModal();
         });
       }
-      // 「記録をとめる」: とめてから、のこすか消すかを聞く
+      // 「記録を止める」: 止めてから、残すか消すかを聞く
       async function stopAndAsk() {
         stopRecording();
         if (!curRec || !recCountNow()) return;
         if ((await askKeep(false)) === "delete") await deleteThisRecord();
-        else showToast("記録を、のこしました");
+        else showToast("記録を、残しました");
       }
-      // 一覧にもどる（記録はとめて、保存する）。記録中なら、のこすか消すかを聞く
+      // 一覧に戻る（記録は止めて、保存する）。記録中なら、残すか消すかを聞く
       async function goHome() {
         if (isRecording && recCountNow()) {
           const answer = await askKeep(true);
@@ -8214,13 +8215,13 @@
         const wasRecording = isRecording;
         leaveRecord();
         showView("home");
-        if (wasRecording) showToast("記録をとめて、のこしました");
+        if (wasRecording) showToast("記録を止めて、残しました");
       }
       function initV2() {
         const camPanel = byId("camPanel");
         if (camPanel) camPanel.before(v2.addSensorBtn.parentElement);
-        v2.chooseOwn.replaceChildren(...[...CHOOSE_OWN, ...CHOOSE_ADD].map(makeTile));   // 本体のセンサー、つないで使うセンサー、AI の順に、1 つの枠にならべる
-        // 自分ではかっていないデータ（天気・太陽の高さ・前の記録）のタイルは、いったん出さない（2026-12: はかる画面や記録を見る画面で重ねる形に作り直す予定）
+        v2.chooseOwn.replaceChildren(...[...CHOOSE_OWN, ...CHOOSE_ADD].map(makeTile));   // 本体のセンサー、つないで使うセンサー、AI の順に、1 つの枠に並べる
+        // 自分で測っていないデータ（天気・太陽の高さ・前の記録）のタイルは、いったん出さない（2026-12: 測る画面や記録を見る画面で重ねる形に作り直す予定）
         v2.choose.addEventListener("click", event => {
           const tile = event.target.closest(".tile");
           if (tile) chooseToggle(tile.dataset.key);
@@ -8250,7 +8251,7 @@
         keepUi.del.addEventListener("click", () => keepDone && keepDone("delete"));
         keepUi.back.addEventListener("click", () => keepDone && keepDone("back"));
         keepUi.dialog.addEventListener("cancel", event => { event.preventDefault(); if (keepDone) keepDone(keepUi.back.hidden ? "keep" : "back"); });
-        // 記録中にタブを閉じる・読みこみ直すとき: ブラウザの確認を出す（ここでは、のこす・消すは聞けない。記録は、のこる）
+        // 記録中にタブを閉じる・読み込み直すとき: ブラウザの確認を出す（ここでは、残す・消すは聞けない。記録は、残る）
         window.addEventListener("beforeunload", event => { if (isRecording) { event.preventDefault(); event.returnValue = ""; } });
         v2.homeSame.addEventListener("click", () => {
           const keys = String(v2.homeSame.dataset.keys || "").split(",").filter(key => sensors[key]);
@@ -8293,7 +8294,7 @@
         v2.homeRoomGo.addEventListener("click", homeRoomCreate);
         v2.homeRoomName.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing) homeRoomCreate(); });
         v2.addSensorBtn.addEventListener("click", () => openChooser("add"));
-        window.addEventListener("hashchange", () => { startLesson(); });   // アプリをひらいたままのタブで、前に配った授業用リンクをひらいたとき
+        window.addEventListener("hashchange", () => { startLesson(); });   // アプリを開いたままのタブで、前に配った授業用リンクを開いたとき
         v2.homeExport.addEventListener("click", async () => {
           v2.homeExport.disabled = true;
           try { await exportRecords([...homeSel]); }
@@ -8311,7 +8312,7 @@
           if (!row || !event.target.classList.contains("row-show")) return;
           const key = row.dataset.sensor;
           if (event.target.checked) hiddenKeys.delete(key);
-          else if (viewKeys().length <= 1) { event.target.checked = true; showToast("さいごの 1 本は、消せません"); return; }
+          else if (viewKeys().length <= 1) { event.target.checked = true; showToast("最後の 1 本は、消せません"); return; }
           else hiddenKeys.add(key);
           store.touchUi();
           renderCompareList();
@@ -8320,9 +8321,9 @@
           refreshView();
         });
       }
-      // ---- 授業用リンク（作るボタンは、2026-12 に無くした。「せっていコピー」に一本化。前に配ったリンクは、まだひらける） ----
-      // 先生が、センサーの組・記録間隔・場所を決めたリンクを作る。児童がひらくと、えらぶ画面を通らずに、はかる画面がひらく。
-      // 行き先を指定した URL なので、「ひらいたら、いつもトップページ」の決まりの例外にはしない（リンクを使わずにひらけば、トップページ）。
+      // ---- 授業用リンク（作るボタンは、2026-12 に無くした。「設定コピー」に一本化。前に配ったリンクは、まだ開ける） ----
+      // 先生が、センサーの組・記録間隔・場所を決めたリンクを作る。児童が開くと、選ぶ画面を通らずに、測る画面が開く。
+      // 行き先を指定した URL なので、「開いたら、いつもトップページ」の決まりの例外にはしない（リンクを使わずに開けば、トップページ）。
       // 「前の記録」は、リンクには入れない（データが大きいので）
       function b64urlEncode(text) {
         return btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -8331,7 +8332,7 @@
         const bin = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
         return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
       }
-      // リンクの中身（センサーの組・記録間隔・場所）。測定室を作るときにも渡す（参加した端末が、先生と同じ組ではじめられる）
+      // リンクの中身（センサーの組・記録間隔・場所）。測定室を作るときにも渡す（参加した端末が、先生と同じ組で始められる）
       function lessonCode() {
         const keys = activeKeys().filter(key => key !== "xPrev");
         const data = { k: keys, i: Number(els.intervalSelect.value) };
@@ -8349,17 +8350,17 @@
           return (Array.isArray(data.k) ? data.k : []).filter(key => sensors[key]).map(key => sensors[key].name.replace(/（.*）$/, "")).join("・");
         } catch (error) { return ""; }
       }
-      // リンクでひらいたとき: その組の記録を作って、はかる画面へ（同じ日に、同じ組の空の記録があれば、それを使う）
+      // リンクで開いたとき: その組の記録を作って、測る画面へ（同じ日に、同じ組の空の記録があれば、それを使う）
       async function startLesson() {
         const match = /^#lesson=([A-Za-z0-9_-]+)$/.exec(location.hash);
         if (!match) return false;
-        history.replaceState(null, "", location.pathname + location.search);   // 読みこみ直したら、トップページから
+        history.replaceState(null, "", location.pathname + location.search);   // 読み込み直したら、トップページから
         let data = null;
         try { data = JSON.parse(b64urlDecode(match[1])); } catch (error) { /* こわれたリンク */ }
         const keys = data && Array.isArray(data.k) ? [...new Set(data.k)].filter(key => sensors[key] && key !== "xPrev") : [];
         const own = keys.filter(key => !isExt(key));
         if (!own.length || own.length > SENSOR_MAX || (own.includes("ai") && keys.length > 1)) {
-          showToast("このリンクは、ひらけませんでした");
+          showToast("このリンクは、開けませんでした");
           return false;
         }
         if (typeof data.p === "string" && PREFS.some(one => one[0] === data.p)) {
@@ -8368,18 +8369,18 @@
         }
         const ordered = [...own, ...EXT_KEYS.filter(key => keys.includes(key))];
         const interval = [...els.intervalSelect.options].some(option => option.value === String(data.i)) ? String(data.i) : els.intervalSelect.value;
-        // 今日、同じ組ではじめた記録があれば、そのつづきをひらく（2 時間目にリンクをひらき直しても、記録が 2 つに割れない）。日が変われば、新しい記録
+        // 今日、同じ組で始めた記録があれば、その続きを開く（2 時間目にリンクを開き直しても、記録が 2 つに割れない）。日が変われば、新しい記録
         const today = new Date().toDateString();
         let same = null;
         try { same = (await recList()).find(rec => new Date(rec.createdAt).toDateString() === today && (rec.keys || []).join("+") === ordered.join("+")); } catch (error) { /* 無ければ作る */ }
         const ok = same ? await openRecord(same.id) : await createRecord(ordered, { interval });
-        if (ok) showToast(same && same.count ? "授業用リンクから、今日の記録のつづきをひらきました" : "授業用リンクから、はかる画面をひらきました");
+        if (ok) showToast(same && same.count ? "授業用リンクから、今日の記録の続きを開きました" : "授業用リンクから、測る画面を開きました");
         return ok;
       }
 
-      // ---- ファイルにのこす・ファイルからもどす ----
+      // ---- ファイルに残す・ファイルから戻す ----
       // ほかの端末にうつす・端末が初期化される前に残す、ための受け渡し。ZIP の中に、記録ごとのフォルダ（r1/, r2/ …）を作り、
-      // record.json（もどすときに読む。記録の見出しと全部の行）、data.csv（表計算ソフトで見る用）、photos/（写真）を入れる
+      // record.json（戻すときに読む。記録の見出しと全部の行）、data.csv（表計算ソフトで見る用）、photos/（写真）を入れる
       const FILE_FORMAT = "akadako-multi-record";
       function csvOfRecord(rec, rows) {
         const escapeCsv = value => `"${String(value).replaceAll('"', '""')}"`;
@@ -8417,7 +8418,7 @@
         if (!n) return;
         const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
         saveBlob(await zipBlob(files), `AkaDako_記録_${stamp}.zip`);
-        showToast(`${n} つの記録を、ファイルにのこしました${photoCount ? `（写真 ${photoCount}まい）` : ""}`);
+        showToast(`${n} つの記録を、ファイルに残しました${photoCount ? `（写真 ${photoCount}枚）` : ""}`);
       }
       // ZIP の中のファイルを取り出す（このアプリが作る ZIP は圧縮なし。ほかのソフトで作り直した ZIP の deflate も読む）
       async function unzipEntries(bytes) {
@@ -8510,13 +8511,13 @@
         } catch (error) {
           console.warn("[ファイル] 読めませんでした", error);
         }
-        showToast(done ? `${done} つの記録を、ファイルからもどしました` : "このファイルは読めませんでした。「ファイルにのこす」か「ダウンロード」で作ったファイルをえらんでください");
+        showToast(done ? `${done} つの記録を、ファイルから戻しました` : "このファイルは読めませんでした。「ファイルに残す」か「ダウンロード」で作ったファイルを選んでください");
         renderHome();
       }
 
-      // ---- 通信なしでもひらけるようにする（sw.js） ----
+      // ---- 通信なしでも開けるようにする（sw.js） ----
       // 通信できるときは、いつも新しい版を取りに行き、取れなかったときだけ、前に取っておいたものを出す。
-      // 一度、通信できる所でひらいておく必要がある。https のときだけ（file: では動かない）
+      // 一度、通信できる所で開いておく必要がある。https のときだけ（file: では動かない）
       function registerSw() {
         const secure = location.protocol === "https:" || location.hostname === "localhost";
         if (!("serviceWorker" in navigator) || !secure || PAGE_PARAMS.get("sw") === "off") return;
@@ -8529,11 +8530,11 @@
           try {
             await V2DB.open();
             storeReady = true;
-            for (const rec of await V2DB.listRecs(true)) if (rec.deletedAt) await V2DB.deleteRec(rec.id);   // 「もとにもどす」をしないまま閉じた分を片づける
+            for (const rec of await V2DB.listRecs(true)) if (rec.deletedAt) await V2DB.deleteRec(rec.id);   // 「元に戻す」をしないまま閉じた分を片づける
             const saved = await V2DB.metaGet("place");
             if (saved && PREFS.some(one => one[0] === saved.pref)) Object.assign(place, { pref: saved.pref, station: saved.station || null, chosen: true });
           } catch (error) {
-            console.warn("[保存] 保存先をひらけませんでした", error);
+            console.warn("[保存] 保存先を開けませんでした", error);
             storeReady = false;
           }
         }
@@ -8608,7 +8609,7 @@
       els.demoDialog.addEventListener("cancel", () => setTimeout(declineDemo));   // Escキー（閉じてから進む）
       els.demoExit.addEventListener("click", () => {
         const hasData = Object.values(dataStore).some(data => data.length);
-        if (hasData && !window.confirm("デモモードを終了します。いまの記録は消えます。よろしいですか？")) return;
+        if (hasData && !window.confirm("デモモードを終了します。今の記録は消えます。よろしいですか？")) return;
         openDemo(false);
       });
       els.calibrateBtn.addEventListener("click", async () => {
@@ -8635,7 +8636,7 @@
       els.photoMode.addEventListener("change", () => {
         const turnedOn = photoModeWas === "off" && els.photoMode.value !== "off";
         photoModeWas = els.photoMode.value;
-        lastPhotoAt = 0;   // えらび直したら、次の記録から数え直す
+        lastPhotoAt = 0;   // 選び直したら、次の記録から数え直す
         store.touchUi();
         if (turnedOn) {
           if (typeof els.camWarnDialog.showModal === "function") els.camWarnDialog.showModal();
@@ -8648,7 +8649,7 @@
       const closeCamWarn = keep => {
         if (typeof els.camWarnDialog.close === "function") els.camWarnDialog.close();
         else els.camWarnDialog.removeAttribute("open");
-        if (!keep) {   // やめる → OFF にもどす
+        if (!keep) {   // やめる → OFF に戻す
           els.photoMode.value = "off";
           photoModeWas = "off";
           store.touchUi();
@@ -8659,12 +8660,12 @@
       els.camWarnOk.addEventListener("click", () => closeCamWarn(true));
       els.camWarnCancel.addEventListener("click", () => closeCamWarn(false));
       els.camWarnDialog.addEventListener("cancel", event => { event.preventDefault(); closeCamWarn(false); });   // Esc は「やめる」
-      // 前の記録をえらぶ画面
+      // 前の記録を選ぶ画面
       prevUi.rec.addEventListener("change", () => { prevUi.err.hidden = true; prevPickRec(prevUi.rec.value); });
       els.extFileBtn.addEventListener("click", () => els.extFileInput.click());
       els.extFileInput.addEventListener("change", async () => {
         const file = els.extFileInput.files[0];
-        els.extFileInput.value = "";   // 同じファイルをえらび直しても change が出るように
+        els.extFileInput.value = "";   // 同じファイルを選び直しても change が出るように
         if (!file) return;
         try {
           prevPicked = { label: file.name, file: true, series: seriesFromCsv(await csvTextFromFile(file)) };
@@ -8672,7 +8673,7 @@
           prevUi.err.hidden = true;
         } catch (error) {
           console.warn("[前の記録] ファイルを読めませんでした", error);
-          prevUi.err.textContent = "このファイルは読めませんでした。このアプリの「ダウンロード」で保存した CSV か ZIP をえらんでください";
+          prevUi.err.textContent = "このファイルは読めませんでした。このアプリの「ダウンロード」で保存した CSV か ZIP を選んでください";
           prevUi.err.hidden = false;
         }
         renderPrevDialog();
@@ -8705,7 +8706,7 @@
       window.addEventListener("pagehide", () => { persistExternal(); store.touchUi(); store.flush(); });
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) { persistExternal(); store.flush(); }
-        else if (viewName === "home") renderHome();   // 測定室のページ（別のタブ）で「自分の一覧にとりこむ」をしたあと、もどってきたとき
+        else if (viewName === "home") renderHome();   // 測定室のページ（別のタブ）で「自分の一覧にとりこむ」をしたあと、戻ってきたとき
       });
       els.downloadBtn.addEventListener("click", downloadCsv);
       els.copyBtn.addEventListener("click", copyTsv);
@@ -8728,7 +8729,7 @@
         showScrubGuide();
         startAutoConnect();
       }
-      // カメラは、ページをひらいただけでは始めない（syncCamUse・syncChooseCam）
+      // カメラは、ページを開いただけでは始めない（syncCamUse・syncChooseCam）
       bootV2();
     })();
   </script>
