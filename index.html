@@ -1317,6 +1317,8 @@
     .room-btn--primary { color: white; background: var(--blue); border-color: var(--blue); }
     .room-btn--primary:hover:not(:disabled) { color: white; background: var(--blue-dark); border-color: var(--blue-dark); }
     .room-btn.danger-armed { color: white; background: var(--red); border-color: var(--red); }
+    .room-form[hidden], #roomPickNew[hidden], #roomPickJoin[hidden], #roomPickDevBox[hidden] { display: none; }
+    .room-form select { min-height: 40px; padding: 0 10px; border: 2px solid var(--line); border-radius: 10px; color: var(--ink); background: white; font: inherit; font-weight: 800; }
     .room-form { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: #f9fcfe; }
     .room-form label { display: grid; gap: 4px; font-size: .74rem; font-weight: 800; color: var(--muted); }
     .room-form label.check { display: flex; align-items: center; gap: 7px; font-size: .88rem; color: var(--ink); }
@@ -2234,6 +2236,18 @@
       <div class="room-state" id="roomState"><span class="ind-dot"></span><span id="roomStateText">なし</span></div>
       <div class="room-sub" id="roomSub"></div>
       <div class="room-sub" id="roomMemoNote" hidden>記録のほか、メモと写真も測定室に送られます</div>
+      <!-- 測っているとちゅうで、この記録を測定室に送りはじめる（「設定」のページの測定室と同じ選び方） -->
+      <div id="roomPick" class="room-form" hidden>
+        <label><span>送る測定室</span><select id="roomPickSel"></select></label>
+        <div id="roomPickNew" class="setup-room-line" hidden><input id="roomPickName" type="text" maxlength="40" placeholder="測定室の名前（6年1組 など）" aria-label="測定室の名前"><button id="roomPickCreate" class="room-btn" type="button">作成</button></div>
+        <div id="roomPickJoin" hidden>
+          <div class="setup-room-line"><input id="roomPickCode" type="text" inputmode="numeric" maxlength="7" placeholder="測定室 ID（6 桁）" autocomplete="off" aria-label="測定室 ID（6 桁の数字）"><button id="roomPickCodeGo" class="room-btn" type="button" disabled>決定</button></div>
+          <div class="room-sub" id="roomPickFound"></div>
+        </div>
+        <label id="roomPickDevBox" hidden><span>この端末の名前（必ず書く）</span><input type="text" id="roomPickDev" maxlength="30" placeholder="1 班 など"></label>
+        <div class="room-sub">送るのは、この記録の最初からの全部です</div>
+        <div class="room-actions"><button id="roomPickGo" class="room-btn room-btn--primary" type="button" disabled>この記録を送る</button></div>
+      </div>
       <div class="room-actions" id="roomNone">
         <button id="roomJoinBtn" class="room-btn room-btn--primary" type="button">参加する</button>
         <button id="roomOpenBtn" class="room-btn" type="button">作成する</button>
@@ -7103,7 +7117,7 @@
         setIndicator(roomUi.state, tSending ? state : "off");
         if (!t) {
           roomUi.stateText.textContent = "使っていません";
-          roomUi.sub.textContent = "測定室は、「設定」のページで選びます（作るのは、トップページか「設定」のページ）";
+          roomUi.sub.textContent = curRec ? "この記録を測定室に送るには、下で測定室を選びます" : "測定室は、「設定」のページで選びます（作るのは、トップページか「設定」のページ）";
         } else {
           roomUi.stateText.textContent = tSending ? `「${t.name}」に送っています${owner ? "（作成者）" : ""}　端末名 ${st.name || ""}`
             : member && recNoRoom() ? `「${t.name}」（この記録は、送っていません）`
@@ -7113,6 +7127,7 @@
         roomUi.sub.classList.toggle("warn", tSending && Boolean(shareErr));
         document.getElementById("roomMemoNote").hidden = !tSending;
         roomUi.none.hidden = roomUi.openForm.hidden = roomUi.joinForm.hidden = true;
+        renderRoomPick(!t && Boolean(curRec));
         roomUi.inRoom.hidden = !t;
         roomUi.sendOn.hidden = !(member && recNoRoom());
         if (t) {
@@ -7151,6 +7166,98 @@
       }
       function roomPageUrl() { return roomPageUrlOf(st.room); }
       // ダイアログが見せている測定室。dlgRoomId があれば、この端末で作った測定室のうちの 1 つ。無ければ、いま送っている測定室
+      // ---- 測っているとちゅうで、この記録を測定室に送りはじめる（測定室のダイアログの中。「設定」のページと同じ選び方） ----
+      const pickUi = { box: document.getElementById("roomPick"), sel: document.getElementById("roomPickSel"), newBox: document.getElementById("roomPickNew"), name: document.getElementById("roomPickName"), create: document.getElementById("roomPickCreate"),
+        joinBox: document.getElementById("roomPickJoin"), code: document.getElementById("roomPickCode"), codeGo: document.getElementById("roomPickCodeGo"), found: document.getElementById("roomPickFound"), devBox: document.getElementById("roomPickDevBox"), dev: document.getElementById("roomPickDev"), go: document.getElementById("roomPickGo") };
+      let pickRoom = null, pickMode = "", pickTimer = null, pickLooked = "", pickLookedName = "";
+      function pickChoices() {
+        const list = myRoomsLoad().filter(one => one.code).map(one => ({ code: one.code, name: one.name || "測定室" }));
+        if (pickRoom && !list.some(one => one.code === pickRoom.code)) list.push(pickRoom);
+        return list;
+      }
+      function renderRoomPick(show) {
+        pickUi.box.hidden = !show;
+        if (!show) return;
+        fillSelect(pickUi.sel, [["", "選んでください"], ...pickChoices().map(room => [room.code, roomLabel(room)]), ["join", "ID を入れて参加する…"], ["new", "新しく作る…"]], pickMode || (pickRoom ? pickRoom.code : ""));
+        pickUi.newBox.hidden = pickMode !== "new";
+        pickUi.joinBox.hidden = pickMode !== "join";
+        pickUi.devBox.hidden = !pickRoom;
+        if (document.activeElement !== pickUi.dev && !pickUi.dev.value) pickUi.dev.value = (st && st.name) || "";
+        pickUi.go.disabled = !pickRoom;
+      }
+      function resetRoomPick() {
+        pickRoom = null; pickMode = "";
+        pickUi.name.value = pickUi.code.value = pickUi.found.textContent = pickUi.dev.value = "";
+        pickUi.codeGo.disabled = true;
+      }
+      async function sendToPickedRoom() {
+        const name = pickUi.dev.value.trim();
+        if (!pickRoom || !curRec) return;
+        if (!name) { pickUi.dev.focus(); roomError("この端末の名前を書いてください"); return; }
+        pickUi.go.disabled = true;
+        roomError("");
+        try {
+          await joinRoomForSend(pickRoom.code, name);
+          recUseRoom();   // 「使わない」で始めた記録も、ここから送る（最初からの全部）
+          resetRoomPick();
+          renderRoom();
+          shareLoop();
+          showToast(`測定室「${st.room.name}」に、この記録を送ります`);
+        } catch (error) { console.warn(error); roomError(`測定室に参加できませんでした（${error.message}）`); pickUi.go.disabled = false; }
+      }
+      function initRoomPick() {
+        pickUi.sel.addEventListener("change", () => {
+          const value = pickUi.sel.value;
+          roomError("");
+          if (value === "new" || value === "join") { pickMode = value; pickRoom = null; }
+          else { pickMode = ""; pickRoom = pickChoices().find(room => room.code === value) || null; }
+          renderRoomPick(true);
+          if (pickMode === "new") pickUi.name.focus();
+          if (pickMode === "join") pickUi.code.focus();
+          if (pickRoom && !pickUi.dev.value) pickUi.dev.focus();
+        });
+        pickUi.create.addEventListener("click", async () => {
+          pickUi.create.disabled = true;
+          roomError("");
+          try {
+            const room = await createMyRoom(pickUi.name.value.trim());
+            pickRoom = { code: room.code, name: room.name };
+            pickMode = "";
+            pickUi.name.value = "";
+            renderRoom();
+          } catch (error) { roomError(error.message); }
+          finally { pickUi.create.disabled = false; }
+        });
+        pickUi.code.addEventListener("input", () => {
+          pickUi.code.value = fmtCode(pickUi.code.value);
+          const code = pickUi.code.value.replace(/\D/g, "");
+          pickUi.codeGo.disabled = true;
+          pickUi.found.textContent = "";
+          pickLooked = "";
+          clearTimeout(pickTimer);
+          if (code.length !== 6) return;
+          pickTimer = setTimeout(async () => {
+            try {
+              const res = await shareApi("GET", `/rooms/code/${code}`);
+              if (pickUi.code.value.replace(/\D/g, "") !== code) return;
+              pickLooked = code; pickLookedName = res.name;
+              pickUi.found.textContent = `測定室「${res.name}」${res.public ? "（公開中）" : ""}`;
+              pickUi.codeGo.disabled = false;
+            } catch (error) { pickUi.found.textContent = error.message; }
+          }, 300);
+        });
+        pickUi.codeGo.addEventListener("click", () => {
+          const code = pickUi.code.value.replace(/\D/g, "");
+          if (code.length !== 6 || code !== pickLooked) return;
+          pickRoom = { code, name: pickLookedName };
+          pickMode = "";
+          pickUi.code.value = pickUi.found.textContent = "";
+          pickUi.codeGo.disabled = true;
+          renderRoomPick(true);
+          pickUi.dev.focus();
+        });
+        pickUi.go.addEventListener("click", sendToPickedRoom);
+      }
       let dlgRoomId = null;
       function dlgTarget() {
         const mine = dlgRoomId ? myRoomOf(dlgRoomId) : null;
@@ -7186,6 +7293,7 @@
       }
       function openRoomDialog(roomId) {
         dlgRoomId = typeof roomId === "string" ? roomId : null;
+        resetRoomPick();
         roomError("");
         roomUi.openForm.hidden = true;
         roomUi.joinForm.hidden = true;
@@ -7287,6 +7395,7 @@
           } catch (error) { roomError(error.message); roomUi.joinGo.disabled = false; }
         });
         roomUi.view.addEventListener("click", () => { const t = dlgTarget(); if (t) window.open(roomPageUrlOf(t), "_blank", "noopener"); });
+        initRoomPick();
         roomUi.sendOn.addEventListener("click", () => { recUseRoom(); renderRoom(); shareLoop(); showToast("この記録も、測定室に送ります"); });
         roomUi.pubStart.addEventListener("click", () => setRoomPublic(true, roomUi.pubStart));
         roomUi.pubStop.addEventListener("click", () => setRoomPublic(false, roomUi.pubStop));
