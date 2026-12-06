@@ -2,7 +2,7 @@
 // 通信できるときは、いつも新しい版を取りに行く。取れなかったとき（通信なし・おそすぎる）だけ、前に取っておいたものを出す。
 // 記録（IndexedDB）にはさわらない。AI・測定室・アメダスの通信（logdb.699.jp、xcratch.699.jp）は、そのまま通す。
 "use strict";
-const CACHE = "akadako-multi-v2-shell-1";
+const CACHE = "akadako-multi-v2-shell-2";
 const DEVICE_LIB = "https://699.jp/src/js/akadako.js";   // センサーとつなぐライブラリ（べつのホスト）
 const SHELL = ["./", "index.html", "room.html", "v2db.js", "qrcode.js", "fonts/inter-600-latin.woff2", "fonts/inter-600-greek.woff2"];
 const WAIT_MS = 4000;   // これより長く待たされたら、取っておいたものを出す
@@ -24,6 +24,9 @@ self.addEventListener("activate", event => {
 });
 self.addEventListener("fetch", event => {
   const request = event.request, url = new URL(request.url);
+  // 前の版（v1/ フォルダ）は、この仕組みの外（そのページも、そこから読むものも、取っておかない・差しかえない）
+  const OLD = new URL("./v1/", self.location).href;
+  if (request.url.startsWith(OLD) || String(request.referrer || "").startsWith(OLD)) return;
   const mine = url.origin === self.location.origin && url.pathname.startsWith(new URL("./", self.location).pathname);
   if (request.method !== "GET" || !(mine || request.url === DEVICE_LIB)) return;   // API などは、そのまま
   event.respondWith((async () => {

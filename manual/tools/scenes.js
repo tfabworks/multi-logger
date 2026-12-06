@@ -1,12 +1,48 @@
 // 説明書の画面写真を撮るための台本。URL の #scene=名前 で場面を選ぶ。
 // アプリの画面を、子どもが使うのと同じ順番でボタンを押して進める。アプリ本体（index.html）では使わない。
+// 進み方は、トップページ（測るものを選ぶ）→「設定へ →」→「設定」のページ →「始める」→ 測る画面。
 (() => {
   "use strict";
 
-  const scene = new URLSearchParams(location.hash.slice(1)).get("scene") || "start";
+  const scene = new URLSearchParams(location.hash.slice(1)).get("scene") || "home";
   const $ = id => document.getElementById(id);
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const tab = key => document.querySelector(`.sensor-btn[data-sensor="${key}"]`);
+  const tile = key => document.querySelector(`.tile[data-key="${key}"]`);
+  const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
+  const blur = () => { if (document.activeElement) document.activeElement.blur(); };
+
+  // ---- にせものの測定室のサーバー（logdb.699.jp には通信しない） ----
+  // 測定室を作る・ID でさがす・参加する・送る・公開する、に、それらしい返事をする
+  (() => {
+    const real = window.fetch.bind(window);
+    const rooms = {};   // ID（6 桁）→ {roomId, name}
+    const codes = ["334531", "120884", "905217", "467102"];
+    const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
+    window.fetch = async (input, init = {}) => {
+      const url = String(input && input.url ? input.url : input);
+      if (!/^https:\/\/logdb\.699\.jp/.test(url)) return real(input, init);
+      const method = init.method || "GET", path = url.replace(/^https:\/\/logdb\.699\.jp/, "");
+      const body = init.body ? JSON.parse(init.body) : {};
+      if (method === "POST" && path === "/streams") return json({ streamId: "manualstream", token: "t", now: Date.now() }, 201);
+      if (method === "POST" && /\/rooms$/.test(path)) {
+        const n = Object.keys(rooms).length, code = codes[n % codes.length];
+        rooms[code] = { roomId: `manualroom${n + 1}`, name: body.name };
+        return json({ roomId: rooms[code].roomId, name: body.name, public: false, share: body.share !== false, code, ownerToken: `o${n}`, now: Date.now() }, 201);
+      }
+      if (/\/rooms\/code\//.test(path)) {
+        const room = rooms[path.split("/").pop()];
+        return room ? json({ name: room.name, public: false }) : json({ error: "bad_code", message: "その測定室 ID はありません" }, 404);
+      }
+      if (method === "POST" && /\/join$/.test(path)) {
+        const room = rooms[body.code];
+        return room ? json({ roomId: room.roomId, name: room.name, public: false, now: Date.now() }) : json({ error: "bad_code", message: "その測定室 ID はありません" }, 404);
+      }
+      if (method === "PATCH" && /^\/rooms\//.test(path)) return json({ room: { public: Boolean(body.public) } });
+      if (method === "POST" && /\/push$/.test(path)) return json({ ackSeq: body.rows && body.rows.length ? body.rows[body.rows.length - 1][0] : 0, now: Date.now(), room: null, roomEnd: null });
+      if (/\/memos/.test(path)) return json({ session: "", memos: [], photos: [] });
+      return json({ ok: true, now: Date.now() });
+    };
+  })();
 
   // グラフの上の位置（左からの割合 0〜1）でマウスの操作をまねる
   function pointer(type, ratio) {
@@ -31,13 +67,8 @@
     $("memoSave").click();
     await wait(100);
   }
+  const leaveChart = () => $("chartCanvas").dispatchEvent(new PointerEvent("pointerleave"));   // マウスをグラフの外へ
 
-  // 左のカードの「写真の記録」をえらぶ。OFF からえらび直すと「写真の記録をはじめる前に」の注意が出るので、「OK」を押す
-  function photoMode(value) {
-    $("photoMode").value = value;
-    $("photoMode").dispatchEvent(new Event("change", { bubbles: true }));
-    if ($("camWarnDialog").open) $("camWarnOk").click();
-  }
   // 写真のある記録の番号と、記録の件数。表の行から読むので、いちど表に切りかえる（行は表を出しているときにだけ作られる）
   const rows = () => [...document.querySelectorAll("#tableBody tr")];
   async function photoRows() {
@@ -52,98 +83,108 @@
     return (bar.left + (seq - 1 - (total - shown)) / (shown - 1) * bar.width - rect.left) / rect.width;
   }
 
-  // アプリが記録を保存する IndexedDB を、台本からも開く（「開き直しても続きから」の場面用）。
-  // 同じデータベースへの操作は順番に片づくので、これが終わったときには、アプリが先に出した操作も終わっている
-  const DB_NAME = "akadako-multi";
-  function dbTurn(work) {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME);
-      req.onerror = () => reject(req.error);
-      req.onsuccess = () => {
-        const db = req.result;
-        Promise.resolve(work(db)).then(value => { db.close(); resolve(value); }, reject);
-      };
-    });
+  // トップページが使えるようになるまで待つ（保存先をひらき終わるまでは、選ぶ枠を押せない）
+  async function ready() {
+    for (let i = 0; i < 400 && $("chooseView").inert; i++) await wait(50);
+    await wait(300);
   }
-  // アプリが保存先を開き終わるまで待つ（開く前の記録は保存されない）
-  async function storeReady() {
-    for (;;) {
-      const list = await indexedDB.databases();
-      if (list.some(item => item.name === DB_NAME && item.version >= 1)) break;
-      await wait(50);
-    }
-    await dbTurn(() => {});
-  }
-  // アプリが書きこみ終わるまで待って、保存された記録の件数を返す
-  function storeCount() {
-    return dbTurn(db => new Promise((resolve, reject) => {
-      const req = db.transaction("records", "readonly").objectStore("records").count();
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    }));
-  }
-
-  // 「外部」の「前の記録」に読ませる CSV。このアプリの「ダウンロード」と同じ形で、1 週間前に同じ実験（手でにぎる時間は短め）をした記録。
-  // 撮るとき（記録をとめたあと）にも「いまの時刻」の値があるように、150 秒ぶん作る
-  function previousCsv() {
-    const lines = ["日時,時刻,温度,単位,メモ"];
-    let value = 24.2, seed = 7;
-    for (let i = 0; i <= 300; i++) {
-      const t = i * 0.5;
-      value += ((t >= 8 && t < 27 ? 30.6 : 24.2) - value) * (1 - Math.exp(-0.085 * 0.5));
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      const noise = (seed / 4294967296 - 0.5) * 0.08;
-      const s = Math.floor(t), time = `10:${String(20 + Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}.${t % 1 ? 5 : 0}`;
-      lines.push(`2026/11/9,${time},${(value + noise).toFixed(1)},℃,`);
-    }
-    return new File(["\uFEFF" + lines.join("\r\n")], "AkaDako_温度_2026-11-09T01-21-05.csv", { type: "text/csv" });
-  }
-  // 「外部」のタブを押して、えらぶ画面を出す
-  async function openExternal() {
-    tab("external").click();
-    await wait(200);
-  }
-  // えらぶ画面で「前の記録」をえらび、ファイルを入れる（子どもが「ファイルをえらぶ」でえらんだのと同じ）
-  async function pickPrevious() {
-    const radio = document.querySelector('input[name="extType"][value="file"]');
-    radio.checked = true;
-    radio.dispatchEvent(new Event("change", { bubbles: true }));
-    const files = new DataTransfer();
-    files.items.add(previousCsv());
-    $("extFileInput").files = files.files;
-    $("extFileInput").dispatchEvent(new Event("change", { bubbles: true }));
-    for (let i = 0; i < 200 && !$("extFileName").textContent.endsWith(".csv"); i++) await wait(50);   // 読みこみが終わるまで
-  }
-
   async function connect() {
     $("connectBtn").click();
     await wait(1500);
   }
-  // 60 秒ぶん記録してとめる（14〜40 秒が「手でにぎっている」あいだ）
-  async function record() {
-    $("recordBtn").click();
-    await wait(60500);
-    $("recordBtn").click();
+  // トップページで選んで「設定へ →」。設定のページが出る
+  async function toSetup(keys) {
+    await ready();
+    keys.forEach(key => tile(key).click());
+    await wait(200);
+    $("chooseGo").click();
+    await wait(300);
+  }
+  // 設定のページで「カメラの写真も残す」を ON にして、写真の周期を選ぶ
+  async function photoOn(value) {
+    $("startPhotoOn").click();
+    await wait(600);
+    $("startPhotoMode").value = value;
+  }
+  // 「始める」。にせもののデバイスは、つないでから 14〜40 秒が「手でにぎっている」あいだなので、始める直前につなぐ
+  async function begin() {
+    await connect();
+    $("startOk").click();
     await wait(500);
+  }
+  // 60 秒ぶん記録して止める。「記録を、残しますか？」には「残す」
+  async function finish() {
+    await wait(60000);
+    $("recordBtn").click();
+    await wait(300);
+    if ($("keepDialog").open) $("keepOk").click();
+    await wait(500);
+  }
+  // 選んで → 設定 → 始める → 60 秒 → 止めて残す
+  async function measure(keys, setup) {
+    await toSetup(keys);
+    if (setup) await setup();
+    await begin();
+    await finish();
+  }
+  async function goHome() {
+    $("homeBtn").click();
+    await wait(600);
   }
 
   const scenes = {
-    async start() {},
+    // トップページ（つないだところ。タイルに今の値が出ている）
+    async home() { await ready(); await connect(); await wait(2500); },
 
-    async connected() { await connect(); },
+    // つなぐ前のトップページ
+    async start() { await ready(); },
 
-    async recording() {
+    // 温度と湿度を選んだところ
+    async pick() {
+      await ready();
       await connect();
-      $("recordBtn").click();
-      await wait(26000);   // にぎっているとちゅう（build.sh がこの場面だけ早めに撮る）
+      tile("temperature").click();
+      tile("humidity").click();
+      await wait(2500);
+      blur();
     },
 
-    async graph() {
+    // 「設定」のページ（カメラの写真を残す、にしたところ）
+    async setup() {
+      await ready();
       await connect();
-      await record();
+      tile("temperature").click();
+      await wait(200);
+      $("chooseGo").click();
+      await wait(300);
+      await photoOn("10000");
+      await wait(800);
+      blur();
+    },
+
+    // 記録しているとちゅう（build.sh がこの場面は早めに撮る）
+    async recording() {
+      await toSetup(["temperature"]);
+      await begin();
+      await wait(26000);
+    },
+
+    // 記録して、メモを 2 つ書いたところ
+    async graph() {
+      await measure(["temperature"]);
       await memo(0.26, "手でにぎった");
       await memo(0.68, "手をはなした");
-      $("chartCanvas").dispatchEvent(new PointerEvent("pointerleave"));   // マウスをグラフの外へ
+      leaveChart();
+    },
+
+    // 「記録を止める」を押したところ（残すか、消すか）
+    async keep() {
+      await toSetup(["temperature"]);
+      await begin();
+      await wait(60000);
+      $("recordBtn").click();
+      await wait(300);
+      blur();
     },
 
     async hover() {
@@ -152,20 +193,21 @@
     },
 
     async memo() {
-      await connect();
-      await record();
+      await measure(["temperature"]);
       tap(0.26);
       await wait(100);
       $("memoInput").value = "手でにぎった";
     },
 
-    // メモに写真をつける。にぎっているとちゅうで記録をとめ、新しいほうの記録を押して「写真をとる」
-    // （build.sh がこの場面は早めに撮るので、左のカメラの映像にも手がうつっている）
+    // メモに写真をつける。写真を残す設定で始め、にぎっているとちゅうで止めて、新しいほうの記録を押して「写真を撮る」
     async memophoto() {
-      await connect();
-      $("recordBtn").click();
+      await toSetup(["temperature"]);
+      await photoOn("auto");
+      await begin();
       await wait(22000);
       $("recordBtn").click();
+      await wait(300);
+      if ($("keepDialog").open) $("keepOk").click();
       await wait(300);
       tap(0.62);
       await wait(100);
@@ -174,13 +216,11 @@
       $("memoInput").value = "手でにぎった";
     },
 
-    // 写真の記録を「10秒ごと」にして記録する。写真をとった時刻は、グラフの下の帯に黒い印がつく（ふきだしは文字のメモだけ）
+    // 写真を「10秒ごと」に残す設定で記録する。写真を撮った時刻は、グラフの下の帯に黒い印がつく
     async photos() {
-      await connect();
-      photoMode("10000");
-      await record();
+      await measure(["temperature"], () => photoOn("10000"));
       await memo(0.36, "手でにぎった");
-      $("chartCanvas").dispatchEvent(new PointerEvent("pointerleave"));
+      leaveChart();
     },
 
     // 写真のある記録（にぎっているとちゅうの 3 枚目）にマウスを乗せる
@@ -208,24 +248,6 @@
       await wait(500);
     },
 
-    // 「開き直しても続きから」の 1 回目: 保存を使って（URL に store=off を付けないで）記録する。build.sh はこの写真を使わない
-    async restore1() {
-      await storeReady();
-      await connect();
-      photoMode("10000");
-      await record();
-      await memo(0.36, "手でにぎった");
-      await wait(1500);   // 保存は 0.4 秒ためてから書く
-      document.title = `saved ${await storeCount()}`;
-    },
-
-    // 2 回目: 同じ保存先で開き直したところ。「前の記録のつづきから表示しています」は 2.6 秒で消えるので、出たままにして撮る
-    async restore2() {
-      const toast = $("toast");
-      const keep = () => { if (toast.textContent && !toast.classList.contains("show")) toast.classList.add("show"); };
-      new MutationObserver(keep).observe(toast, { attributes: true, attributeFilter: ["class"] });
-    },
-
     async select() {
       await scenes.graph();
       drag(0.3, 0.7);
@@ -236,92 +258,127 @@
       $("tableViewBtn").click();
       await wait(200);
       // メモを書いた行が見えるところまで表を動かす
-      const row = [...document.querySelectorAll("#tableBody tr")].find(tr => tr.querySelector(".memo-input") && tr.querySelector(".memo-input").value);
+      const row = rows().find(tr => tr.querySelector(".memo-input") && tr.querySelector(".memo-input").value);
       if (row) $("tableWrap").scrollTop = Math.max(0, row.offsetTop - 120);
     },
 
+    // 温度と湿度を同時に測る（並べる）
     async compare() {
-      await connect();
-      $("compareToggle").click();
-      tab("humidity").click();
-      await wait(500);
-      await record();
+      await measure(["temperature", "humidity"]);
+      if ($("layoutStack")) $("layoutStack").click();
     },
 
-    // 3 つ（温度・湿度・照度）を重ねる。目もりが 左・右・いちばん右 に出る
+    // 3 つ（温度・湿度・照度）を重ねる。目もりが 左・右・一番右 に出る
     async overlay() {
-      await connect();
-      $("compareToggle").click();
-      tab("humidity").click();
-      await wait(500);
-      tab("brightness").click();
-      await wait(500);
-      await record();
+      await measure(["temperature", "humidity", "brightness"]);
       $("layoutOverlay").click();
     },
 
-    // 「外部」のタブを押して出る、えらぶ画面
-    async extpick() {
-      await connect();
-      await openExternal();
-      if (document.activeElement) document.activeElement.blur();
+    // 測っているとちゅうで「＋ センサーを足す」を押したところ
+    async addsensor() {
+      await measure(["temperature"]);
+      $("addSensorBtn").click();
+      await wait(2500);
+      tile("humidity").click();
+      await wait(300);
+      blur();
     },
 
-    // 「外部」だけ: 太陽の高さ（今日 1 日ぶん）
-    async extsun() {
-      await connect();
-      await openExternal();
-      $("extOk").click();
-      await wait(500);
+    // トップページの「これまでの記録」（記録が 2 つ・さっきの続き）と、測定室（2 つ作ったところ）
+    async list() {
+      await measure(["temperature"]);
+      await memo(0.26, "手でにぎった");
+      await goHome();
+      tile("temperature").click();
+      tile("humidity").click();
+      $("chooseGo").click();
+      await wait(300);
+      $("startOk").click();
+      await wait(8000);
+      $("recordBtn").click();
+      await wait(300);
+      if ($("keepDialog").open) $("keepOk").click();
+      await goHome();
+      for (const name of ["6年1組", "6年2組"]) {
+        $("homeRoomBtn").click();
+        $("homeRoomName").value = name;
+        $("homeRoomGo").click();
+        await wait(600);
+      }
+      const box = document.querySelector("#homeList input[type=checkbox]");
+      if (box) box.click();
+      await wait(300);
+      blur();
+      window.scrollTo(0, document.documentElement.scrollHeight);   // 下半分（さっきの続き・これまでの記録・測定室）を写す
     },
 
-    // 温度と「前の記録」（1 週間前の温度）をくらべて、重ねる。同じ温度どうしなので、目もりが共通になる
-    async extprev() {
-      await connect();
-      $("compareToggle").click();
-      await openExternal();
-      await pickPrevious();
-      $("extOk").click();
-      await wait(500);
-      await record();
-      $("layoutOverlay").click();
-    },
-
-    // 「しらべる」: 記録とメモを AI（mock.js のにせもの）にしらべてもらったところ。答えのはじめが見えるように上へもどし、つづきの質問を書きかけにする
+    // 「調べる」: 記録とメモを AI（mock.js のにせもの）に調べてもらったところ
     async ask() {
       await scenes.graph();
       $("askBtn").click();
       await wait(300);
-      $("askInput").value = "このグラフから、どんなことが分かる？";   // 開いただけでは AI にきかない。質問を書いて「きく」
+      $("askInput").value = "このグラフから、どんなことが分かる？";   // 開いただけでは AI に聞かない。質問を書いて「聞く」
       $("askForm").requestSubmit();
       await wait(1200);
       $("askLog").scrollTop = 0;
       $("askInput").value = "どうして、手をはなすと下がるの？";
-      if (document.activeElement) document.activeElement.blur();
+      blur();
     },
 
-    async room() {
-      await scenes.graph();
-      $("shareBtn").click();
-    },
-
+    // つないで使うセンサー（水温）のタイルを押したときの案内
     async water() {
+      await ready();
       await connect();
-      tab("waterTemperature").click();
+      tile("waterTemperature").click();
+      await wait(300);
+      blur();   // リンクの枠（フォーカス）を消す
+    },
+
+    // 設定のページで、測定室を選んだところ（先生が作った「6年1組」。端末の名前を書く）
+    async roomsetup() {
+      await ready();
+      await connect();
+      for (const name of ["6年1組", "6年2組"]) {
+        $("homeRoomBtn").click();
+        $("homeRoomName").value = name;
+        $("homeRoomGo").click();
+        await wait(600);
+      }
+      tile("temperature").click();
       await wait(200);
-      if (document.activeElement) document.activeElement.blur();   // リンクの枠（フォーカス）を消す
+      $("chooseGo").click();
+      await wait(300);
+      $("startRoomSel").value = "334531";
+      fire($("startRoomSel"), "change");
+      await wait(300);
+      $("startDev").value = "1班";
+      fire($("startDev"), "input");
+      blur();
+    },
+
+    // 「リモートで見る」: QR コードと URL が出たところ
+    async remote() {
+      await toSetup(["temperature"]);
+      await begin();
+      await wait(30000);
+      $("remoteBtn").click();
+      await wait(300);
+      $("remoteStart").click();
+      await wait(2500);
+      $("remoteUrl").value = "https://log.699.jp/room.html?room=k3f8a2m9x1pq";   // 写真には、公開している場所の URL の形を出す
+      blur();
     }
   };
 
   // 色が変わるとちゅうで撮られないように、動きのある見た目を止める
   const still = document.createElement("style");
   still.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }"
-    + " .cam-view.is-shot::after { display: none !important; }";   // 写真をとった合図（白く光る）が、動きを止めると白いまま残るので消す
+    + " .cam-view.is-shot::after { display: none !important; }";   // 写真を撮った合図（白く光る）が、動きを止めると白いまま残るので消す
   document.head.appendChild(still);
 
   window.addEventListener("load", async () => {
     await wait(300);
-    await (scenes[scene] || scenes.start)();
+    await (scenes[scene] || scenes.home)();
     await wait(6000);   // 「接続しました」などのお知らせが消えるのを待つ
     document.documentElement.dataset.sceneDone = scene;
   });

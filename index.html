@@ -1478,7 +1478,6 @@
     .v2-off { display: none !important; }
     body[data-view="home"] .measure-only, body[data-view="choose"] .measure-only, body[data-view="setup"] .measure-only { display: none !important; }
     .title-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .v2-badge { flex: 0 0 auto; padding: 2px 10px; border-radius: 999px; color: #5a4a00; background: var(--yellow); font-size: .72rem; font-weight: 900; white-space: nowrap; }
     .rec-name { color: white; font-size: .95rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .95; }
     .home-view, .choose-view { display: grid; gap: 16px; }
     .home-view[hidden], .choose-view[hidden] { display: none; }
@@ -1661,8 +1660,6 @@
         <!-- 測る画面・選ぶ画面から、トップページ（一覧）に戻る -->
         <button id="homeBtn" class="compare-toggle home-btn measure-only" type="button" title="記録を止めて、一覧に戻る">← 一覧</button>
         <h1>AkaDako Multi Cloud Logger(β)</h1>
-        <!-- 本番（log.699.jp/）と見分けるための印。本番にするときに外す -->
-        <span class="v2-badge" title="試しに作っている新しい版です。本番は https://log.699.jp/">v2 テスト版</span>
         <span id="recName" class="rec-name measure-only"></span>
       </div>
       <div class="connection-panel">
