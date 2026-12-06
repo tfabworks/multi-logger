@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>距離センサーの速さを測る（確認用）</title>
+<!-- 確認用のページ（授業では使わない）。距離センサーを、1 秒に何回読めるかを実機で測る。
+     調べたいこと: 0.1 秒ごとの記録が、安定してできるか。
+     akadako.js の fetchOpticalDistance() は、(1) 100 ミリ秒のあいだは前の値を返す (2) 直近 9 回の中央値を返す、という作り。
+     そこで 3 通りで 10 秒ずつ読んで、回数と間隔をくらべる。 -->
+<script src="https://699.jp/src/js/akadako.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 820px; margin: 24px auto; padding: 0 16px; line-height: 1.7; color: #1c2a36; }
+  button { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 10px; border: 2px solid #0a78c8; background: #0a78c8; color: white; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; }
+  th, td { border: 1px solid #cfdde8; padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  textarea { width: 100%; height: 170px; font: 12px/1.5 ui-monospace, monospace; }
+  .note { color: #5b6b78; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>距離センサーの速さを測る（確認用）</h1>
+<p>S-LiNKデバイスを USB でつなぎ、距離センサーの前で、手や本を <b>1 秒に 1 往復くらい</b>、近づけたり遠ざけたりしながら測ってください（10〜60 cm くらいの間）。3 通りを 10 秒ずつ、あわせて約 30 秒かかります。</p>
+<p><button id="go">つないで、測る</button> <span id="state"></span></p>
+<table>
+  <thead><tr><th>読み方</th><th>10 秒の回数</th><th>1 秒あたり</th><th>間隔の平均</th><th>間隔の最大</th><th>0.15 秒をこえた割合</th><th>値が変わった回数</th><th>値の幅（cm）</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p class="note">A: アプリが今使っている読み方（中央値 9 回）。B: 同じ読み方で、中央値を外したもの。C: ライブラリの中のセンサーを直接読むもの（100 ミリ秒の待ちも中央値も無い）。<br>
+0.1 秒ごとの記録に使えるのは、「1 秒あたり」が 10 に近く、「0.15 秒をこえた割合」が小さく、「値の幅」が手の動きどおりに出ている読み方です。</p>
+<p>結果（この文字を、そのまま貼って送ってください）:</p>
+<textarea id="out" readonly></textarea>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const lib = window.SLINK || window.AkaDako;
+  const DURATION = 10000;
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const lines = [];
+  function log(text) { lines.push(text); $("out").value = lines.join("\n"); }
+
+  async function run(name, read) {
+    $("state").textContent = `${name} を測っています…`;
+    const times = [], values = [];
+    let errors = 0;
+    const start = performance.now();
+    while (performance.now() - start < DURATION) {
+      try {
+        const value = await read();
+        times.push(performance.now());
+        values.push(Number(value));
+      } catch (error) {
+        errors += 1;
+        if (errors > 20) { log(`${name}: 読めませんでした（${error && error.message || error}）`); break; }
+        await sleep(20);
+      }
+    }
+    const gaps = times.slice(1).map((t, i) => t - times[i]);
+    const mean = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 0;
+    const max = gaps.length ? Math.max(...gaps) : 0;
+    const slow = gaps.length ? gaps.filter(g => g > 150).length / gaps.length : 0;
+    const changes = values.slice(1).filter((v, i) => v !== values[i]).length;
+    const finite = values.filter(Number.isFinite);
+    const span = finite.length ? Math.max(...finite) - Math.min(...finite) : 0;
+    const row = document.createElement("tr");
+    [name, times.length, (times.length / (DURATION / 1000)).toFixed(1), `${mean.toFixed(0)} ms`, `${max.toFixed(0)} ms`, `${(slow * 100).toFixed(0)} %`, changes, span.toFixed(1)]
+      .forEach(text => { const cell = document.createElement("td"); cell.textContent = text; row.append(cell); });
+    $("rows").append(row);
+    log(`${name}: n=${times.length} rate=${(times.length / (DURATION / 1000)).toFixed(1)}/s mean=${mean.toFixed(0)}ms max=${max.toFixed(0)}ms over150=${(slow * 100).toFixed(0)}% changes=${changes} span=${span.toFixed(1)} errors=${errors}`);
+    // 間隔のちらばり（50 ミリ秒きざみ）
+    const bins = {};
+    gaps.forEach(g => { const key = Math.min(500, Math.floor(g / 50) * 50); bins[key] = (bins[key] || 0) + 1; });
+    log(`   gaps(ms:count) ${Object.keys(bins).map(Number).sort((a, b) => a - b).map(key => `${key}${key === 500 ? "+" : ""}:${bins[key]}`).join(" ")}`);
+  }
+
+  $("go").addEventListener("click", async () => {
+    $("go").disabled = true;
+    $("rows").replaceChildren();
+    lines.length = 0;
+    if (!lib) { $("state").textContent = "akadako.js を読みこめませんでした"; return; }
+    try {
+      $("state").textContent = "つないでいます…";
+      const board = await lib.connect();
+      log(`${new Date().toISOString()} ${navigator.userAgent}`);
+      await board.fetchOpticalDistance();   // 1 回読んで、センサーを始めておく
+      const size = board.opticalDistanceSamplesSize;
+      log(`medianSize=${size} vl53l0x=${Boolean(board.vl53l0x)}`);
+      await run("A 今の読み方", () => board.fetchOpticalDistance());
+      board.opticalDistanceSamplesSize = 1;
+      board.opticalDistanceSamples = [];
+      await run("B 中央値なし", () => board.fetchOpticalDistance());
+      board.opticalDistanceSamplesSize = size;
+      board.opticalDistanceSamples = [];
+      if (board.vl53l0x && typeof board.vl53l0x.readRangeContinuousMillimeters === "function") {
+        await run("C 直接読む", async () => (await board.vl53l0x.readRangeContinuousMillimeters()) / 10);
+      } else {
+        log("C 直接読む: このライブラリでは、センサーを直接さわれませんでした");
+      }
+      $("state").textContent = "終わりました";
+    } catch (error) {
+      console.error(error);
+      $("state").textContent = `できませんでした: ${error && error.message || error}`;
+      log(`error: ${error && error.message || error}`);
+    } finally { $("go").disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>
