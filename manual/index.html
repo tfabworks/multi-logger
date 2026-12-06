@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AkaDako Multi Cloud Logger つかいかた</title>
+<title>AkaDako Multi Cloud Logger 使い方</title>
 <!--
   小学生向けの説明書の元。manual/tools/build.sh pdf で ../manual.pdf になる（A4 縦）。
   ・ふりがなは本文に {漢字|かんじ} と書く（下のスクリプトが <ruby> に直す）
@@ -245,49 +245,50 @@
 </head>
 <body>
 
-<!-- ========== 1. 表紙 ========== -->
+<!-- ========== 表紙 ========== -->
 <section class="page cover">
   <div class="cover-top">
     <div class="app">AkaDako Multi Cloud Logger(β)</div>
-    <h1>つかいかた</h1>
-    <p class="sub">センサーではかって、グラフにしよう</p>
+    <h1>{使|つか}い{方|かた}</h1>
+    <p class="sub">センサーで{測|はか}って、グラフにしよう</p>
   </div>
   <div class="cover-body">
     <div class="shot full" style="width:127mm;margin:0 auto"><img src="img/shot-graph.png" alt="アプリの画面"></div>
 
     <h3 style="margin-top:5mm">このアプリでできること</h3>
     <div class="can">
-      <div style="--c:#ef5b5b"><b>はかる</b>{温度|おんど}や{明|あか}るさなどを、S-LiNKデバイスのセンサーではかります。</div>
-      <div style="--c:#0799cf"><b>グラフにする</b>はかった{数|かず}が、そのままグラフになります。</div>
-      <div style="--c:#e0a800"><b>くらべる</b>2つか3つのセンサーを{同時|どうじ}にはかって、くらべられます。</div>
-      <div style="--c:#18a06d"><b>のこす</b>{記録|きろく}にメモや{写真|しゃしん}をつけて、のこせます。</div>
+      <div style="--c:#ef5b5b"><b>{測|はか}る</b>{温度|おんど}や{明|あか}るさなどを、S-LiNKデバイスのセンサーで{測|はか}ります。</div>
+      <div style="--c:#0799cf"><b>グラフにする</b>{測|はか}った{数|かず}が、そのままグラフになります。</div>
+      <div style="--c:#e0a800"><b>{比|くら}べる</b>いくつかのセンサーを{同時|どうじ}に{測|はか}って、{比|くら}べられます。</div>
+      <div style="--c:#18a06d"><b>{残|のこ}す</b>{記録|きろく}にメモや{写真|しゃしん}をつけて、{残|のこ}せます。</div>
     </div>
 
     <h3 style="margin-top:5mm">もくじ</h3>
     <ol class="toc">
-      <li><span class="n">1</span><span>じゅんびをしよう</span></li>
-      <li><span class="n">2</span><span>{画面|がめん}の{見|み}かた</span></li>
-      <li><span class="n">3</span><span>はかってみよう</span></li>
-      <li><span class="n">4</span><span>グラフをよく{見|み}よう</span></li>
-      <li><span class="n">5</span><span>{表|ひょう}とメモ</span></li>
-      <li><span class="n">6</span><span>{写真|しゃしん}をのこそう</span></li>
-      <li><span class="n">7</span><span>{自動|じどう}で{写真|しゃしん}をとろう</span></li>
-      <li><span class="n">8</span><span>センサーをくらべよう</span></li>
-      <li><span class="n">9</span><span>{外部|がいぶ}のデータとくらべよう</span></li>
-      <li><span class="n">10</span><span>AI にしらべてもらおう</span></li>
-      <li><span class="n">11</span><span>センサーのしゅるい</span></li>
-      <li><span class="n">12</span><span>{共有|きょうゆう}しよう</span></li>
-      <li><span class="n">13</span><span>{記録|きろく}をのこそう</span></li>
-      <li><span class="n">14</span><span>こまったときは</span></li>
-      <li><span class="n">15</span><span>（{高度|こうど}な{使|つか}い{方|かた}）プログラム{解析|かいせき}</span></li>
+      <li><span class="n">1</span><span>{準備|じゅんび}をしよう</span></li>
+      <li><span class="n">2</span><span>{測|はか}るものを{選|えら}ぼう</span></li>
+      <li><span class="n">3</span><span>{設定|せってい}をして、{始|はじ}めよう</span></li>
+      <li><span class="n">4</span><span>{測|はか}る{画面|がめん}の{見方|みかた}</span></li>
+      <li><span class="n">5</span><span>{記録|きろく}を{止|と}めよう・{残|のこ}そう</span></li>
+      <li><span class="n">6</span><span>グラフをよく{見|み}よう</span></li>
+      <li><span class="n">7</span><span>{表|ひょう}とメモ</span></li>
+      <li><span class="n">8</span><span>{写真|しゃしん}を{残|のこ}そう</span></li>
+      <li><span class="n">9</span><span>センサーを{比|くら}べよう</span></li>
+      <li><span class="n">10</span><span>これまでの{記録|きろく}</span></li>
+      <li><span class="n">11</span><span>AI に{調|しら}べてもらおう</span></li>
+      <li><span class="n">12</span><span>センサーの{種類|しゅるい}</span></li>
+      <li><span class="n">13</span><span>{測定室|そくていしつ}で{集|あつ}めよう</span></li>
+      <li><span class="n">14</span><span>リモートで{見|み}よう</span></li>
+      <li><span class="n">15</span><span>{困|こま}ったときは</span></li>
+      <li><span class="n">16</span><span>（{高度|こうど}な{使|つか}い{方|かた}）プログラム{解析|かいせき}</span></li>
     </ol>
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span></span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span></span></div>
 </section>
 
-<!-- ========== 2. じゅんび ========== -->
+<!-- ========== 1. 準備 ========== -->
 <section class="page">
-  <div class="head"><span class="no">1</span><h2>じゅんびをしよう</h2></div>
+  <div class="head"><span class="no">1</span><h2>{準備|じゅんび}をしよう</h2></div>
 
   <h3>{用意|ようい}するもの</h3>
   <p>パソコン（Chromebook など）、S-LiNKデバイス（または AkaDako ボード）、USB ケーブル</p>
@@ -295,389 +296,426 @@
   <h3>S-LiNKデバイスをつなぐ</h3>
   <ol class="steps">
     <li>S-LiNKデバイスとパソコンを、USB ケーブルでつなぎます。</li>
-    <li>ブラウザ（Chrome か Edge）で <b>https://log.699.jp/</b> をひらきます。</li>
-    <li>ボタンはおさなくても、{自動|じどう}でつながります。{画面|がめん}の{右上|みぎうえ}の「センサー」を{見|み}ます。<br>
+    <li>ブラウザ（Chrome か Edge）で <b>https://log.699.jp/</b> を{開|ひら}きます。</li>
+    <li>ボタンは{押|お}さなくても、{自動|じどう}でつながります。{画面|がめん}の{右上|みぎうえ}の「センサー」を{見|み}ます。<br>
       <div class="shot" data-crop="0.5 0.006 0.492 0.074" style="width:150mm"><img src="img/shot-start.png" alt="センサーが未接続のようす"></div>
-      <span class="small">ブラウザから「{許可|きょか}しますか」と{聞|き}かれたら、「{許可|きょか}」をえらびます（S-LiNKデバイスとカメラの2つを{聞|き}かれます）。</span>
+      <span class="small">ブラウザから「{許可|きょか}しますか」と{聞|き}かれたら、「{許可|きょか}」を{選|えら}びます。</span>
     </li>
-    <li>{丸|まる}い{印|しるし}が{緑色|みどりいろ}になって「{接続中|せつぞくちゅう}」と{出|で}たら、じゅんびができました。<br>
-      <div class="shot" data-crop="0.5 0.006 0.492 0.074" style="width:150mm"><img src="img/shot-connected.png" alt="センサーが接続中のようす"></div>
+    <li>{丸|まる}い{印|しるし}が{緑色|みどりいろ}になって「{接続中|せつぞくちゅう}」と{出|で}たら、{準備|じゅんび}ができました。<br>
+      <div class="shot" data-crop="0.5 0.006 0.492 0.074" style="width:150mm"><img src="img/shot-home.png" alt="センサーが接続中のようす"></div>
     </li>
   </ol>
 
   <h3>「センサー」の{印|しるし}の{色|いろ}</h3>
   <div class="lamps">
-    <div class="lamp"><span class="pill"><span class="btn"><span class="dot"></span>センサー<span class="st">未接続</span></span></span><br>{灰色|はいいろ}：つながっていません（おすと、もう{一度|いちど}さがします）</div>
+    <div class="lamp"><span class="pill"><span class="btn"><span class="dot"></span>センサー<span class="st">未接続</span></span></span><br>{灰色|はいいろ}：つながっていません（{押|お}すと、もう{一度|いちど}{探|さが}します）</div>
     <div class="lamp busy"><span class="pill"><span class="dot"></span>センサー<span class="st">…</span></span><br>オレンジ{色|いろ}でちかちか：つないでいるところです</div>
     <div class="lamp on"><span class="pill"><span class="dot"></span>センサー<span class="st">接続中</span></span><br>{緑色|みどりいろ}：つながりました</div>
   </div>
-  <p class="small" style="margin-top:2mm">ケーブルをぬくと「{未接続|みせつぞく}」にもどります。つなぎ{直|なお}すと、また{自動|じどう}でつながります。</p>
+  <p class="small" style="margin-top:2mm">ケーブルをぬくと「{未接続|みせつぞく}」に{戻|もど}ります。つなぎ{直|なお}すと、また{自動|じどう}でつながります。</p>
 
   <div class="box tip">
-    <span class="ttl">iPad でつかうとき</span>
-    iPad では「Scrub」というアプリでこのページをひらきます。Safari や Chrome では<span style="white-space:nowrap">S-LiNKデバイス</span>につなげません（カメラとマイクではかる「{動|うご}き」「{音量|おんりょう}」だけつかえます）。
+    <span class="ttl">iPad で{使|つか}うとき</span>
+    iPad では「Scrub」というアプリでこのページを{開|ひら}きます。Safari や Chrome では<span style="white-space:nowrap">S-LiNKデバイス</span>につなげません（カメラとマイクで{測|はか}る「{動|うご}き」「{音量|おんりょう}」だけ{使|つか}えます）。
   </div>
   <div class="box">
-    <span class="ttl">つかいかたを{見|み}たくなったら</span>
-    {右上|みぎうえ}の <span class="ui">? {使|つか}い{方|かた}</span> をおすと、この{説明書|せつめいしょ}がひらきます。
+    <span class="ttl">{使|つか}い{方|かた}を{見|み}たくなったら</span>
+    {右上|みぎうえ}の <span class="ui">? {使|つか}い{方|かた}</span> を{押|お}すと、この{説明書|せつめいしょ}が{開|ひら}きます。
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>1</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>1</span></div>
 </section>
 
-<!-- ========== 3. 画面の見かた ========== -->
+<!-- ========== 2. 測るものを選ぼう ========== -->
 <section class="page">
-  <div class="head"><span class="no">2</span><h2>{画面|がめん}の{見|み}かた</h2></div>
-  <p class="lead">{番号|ばんごう}のところに{何|なに}があるか、たしかめましょう。</p>
+  <div class="head"><span class="no">2</span><h2>{測|はか}るものを{選|えら}ぼう</h2></div>
+  <p class="lead">ページを{開|ひら}くと、いつも「{測|はか}るものを{選|えら}ぶ」の{画面|がめん}から{始|はじ}まります。</p>
+
+  <div class="shot" data-crop="0 0 1 0.62" style="width:172mm;margin:0 auto">
+    <img src="img/shot-pick.png" alt="温度と湿度を選んだようす">
+    <span class="pin" style="left:2.9%;top:26.5%">1</span>
+    <span class="pin" style="left:26.6%;top:36.8%">2</span>
+    <span class="pin" style="left:54.2%;top:55.2%">3</span>
+    <span class="pin" style="left:26.8%;top:55.5%">4</span>
+    <span class="pin" style="left:14.6%;top:90.3%">5</span>
+  </div>
+  <p class="cap">{温度|おんど}と{湿度|しつど}を{選|えら}んだところ</p>
+
+  <ol class="steps" style="margin-top:2mm">
+    <li>{測|はか}りたいものの{四角|しかく}（タイル）を{押|お}します。{選|えら}んだタイルは、わくに{色|いろ}とチェックの{印|しるし}がつきます。もう{一度|いちど}{押|お}すと、{外|はず}れます。</li>
+    <li>{同時|どうじ}に{測|はか}りたいものがあれば、{続|つづ}けて{押|お}します。6つまで{選|えら}べます。</li>
+    <li><span class="ui">{設定|せってい}へ →</span> を{押|お}します。「{設定|せってい}」のページに{進|すす}みます（つぎの{章|しょう}）。</li>
+  </ol>
+
+  <ul class="parts one" style="margin-top:1mm">
+    <li><span class="pin">1</span><b>{選|えら}んだタイル</b> … わくに{色|いろ}がつき、{右上|みぎうえ}にチェックの{印|しるし}が{出|で}ます。</li>
+    <li><span class="pin">2</span><b>{今|いま}の{数|かず}</b> … S-LiNKデバイスがつながっていると、タイルに{今|いま}の{数|かず}が{出|で}ます。{選|えら}ぶ{前|まえ}に、センサーが{動|うご}いているか{確|たし}かめられます。</li>
+    <li><span class="pin">3</span><b>プラグの{印|しるし}</b> … {別|べつ}のセンサーをつないで{使|つか}うものです（12 の{章|しょう}）。</li>
+    <li><span class="pin">4</span><b>PCカメラ・PCマイク</b> … パソコンのカメラやマイクで{測|はか}ります。{選|えら}ぶと「{使|つか}ってもいいですか」と{聞|き}かれるので、「{許可|きょか}」を{選|えら}びます。</li>
+    <li><span class="pin">5</span><b>{設定|せってい}へ →</b> … 1つ{以上|いじょう}{選|えら}ぶと、{押|お}せるようになります。</li>
+  </ul>
+
+  <div class="box tip">
+    <span class="ttl">{覚|おぼ}えておこう</span>
+    「AI {計測|けいそく}」は、1つだけで{測|はか}ります（ほかのセンサーと{一緒|いっしょ}には{選|えら}べません）。{前|まえ}に{測|はか}ったことがあると、{右下|みぎした}に <span class="ui">{前|まえ}と{同|おな}じ{組|くみ}で{始|はじ}める</span> が{出|で}ます。{押|お}すと、{前|まえ}と{同|おな}じセンサーで、すぐ{測|はか}る{画面|がめん}になります。
+  </div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>2</span></div>
+</section>
+
+<!-- ========== 3. 設定をして、始めよう ========== -->
+<section class="page">
+  <div class="head"><span class="no">3</span><h2>{設定|せってい}をして、{始|はじ}めよう</h2></div>
+  <p class="lead">「{設定|せってい}」のページで、{記録|きろく}のしかたを{決|き}めてから <span class="ui">{始|はじ}める</span> を{押|お}します。</p>
+
+  <div class="cols" style="grid-template-columns:1.12fr 1fr">
+    <div>
+      <div class="shot" data-crop="0 0.075 0.46 0.83">
+        <img src="img/shot-setup.png" alt="設定のページ">
+        <span class="pin" style="left:2.6%;top:20%">1</span>
+        <span class="pin" style="left:2.6%;top:28.2%">2</span>
+        <span class="pin" style="left:30%;top:44%">3</span>
+        <span class="pin" style="left:2.6%;top:71.6%">4</span>
+        <span class="pin" style="left:2.6%;top:79.8%">5</span>
+        <span class="pin" style="left:12.5%;top:88.2%">6</span>
+        <span class="pin" style="left:34.8%;top:88.2%">7</span>
+        <span class="pin" style="left:56.6%;top:88.2%">8</span>
+      </div>
+      <p class="cap">「カメラの{写真|しゃしん}も{残|のこ}す」にチェックを{入|い}れたところ</p>
+    </div>
+    <ul class="parts one" style="margin-top:0">
+      <li><span class="pin">1</span><b>{記録|きろく}の{周期|しゅうき}</b> … {何秒|なんびょう}ごとに{記録|きろく}するかです。0.5{秒|びょう}から10{分|ぷん}まで{選|えら}べます。</li>
+      <li><span class="pin">2</span><b>カメラの{写真|しゃしん}も{残|のこ}す</b> … チェックを{入|い}れると、{記録|きろく}している{間|あいだ}、{自動|じどう}で{写真|しゃしん}を{撮|と}ります（8 の{章|しょう}）。</li>
+      <li><span class="pin">3</span><b>カメラの{映像|えいぞう}</b> … {何|なに}が{写|うつ}るかを{確|たし}かめます。</li>
+      <li><span class="pin">4</span><b>{写真|しゃしん}の{周期|しゅうき}</b> … {何秒|なんびょう}ごとに{撮|と}るかです。</li>
+      <li><span class="pin">5</span><b>{測定室|そくていしつ}</b> … みんなの{記録|きろく}を{集|あつ}めるときに{選|えら}びます（13 の{章|しょう}）。いつもは「{使|つか}わない」のままです。</li>
+      <li><span class="pin">6</span><b>キャンセル</b> … {前|まえ}の{画面|がめん}に{戻|もど}ります。</li>
+      <li><span class="pin">7</span><b>{設定|せってい}コピー</b> … {同|おな}じ{設定|せってい}を{開|ひら}く URL をコピーします（{先生|せんせい}が{使|つか}います。13 の{章|しょう}）。</li>
+      <li><span class="pin">8</span><b>{始|はじ}める</b> … {測|はか}る{画面|がめん}に{進|すす}み、{記録|きろく}が{始|はじ}まります。</li>
+    </ul>
+  </div>
+
+  <div class="box tip">
+    <span class="ttl">「{始|はじ}める」を{押|お}すと</span>
+    {測|はか}る{画面|がめん}になり、そのまま{記録|きろく}が{始|はじ}まります。S-LiNKデバイスがまだつながっていないときは、「センサーをつなぐと、{記録|きろく}が{始|はじ}まります」と{出|で}て、つながったときに{始|はじ}まります。「AI {計測|けいそく}」だけは、{質問|しつもん}を{書|か}いてから{自分|じぶん}で <span class="ui">● {記録|きろく}を{始|はじ}める</span> を{押|お}します。
+  </div>
+  <div class="cols" style="margin-top:4mm">
+    <div class="box small" style="margin-top:0">
+      <span class="ttl">{写真|しゃしん}の{周期|しゅうき}</span>
+      10{秒|びょう}・30{秒|びょう}・1{分|ぷん}・5{分|ふん}・30{分|ぷん}・1{時間|じかん}ごと、{自動|じどう}（{大|おお}きな{変化|へんか}）から{選|えら}びます。{記録|きろく}の{周期|しゅうき}より{短|みじか}い{時間|じかん}は、{選|えら}べません。「{自動|じどう}」は、{測|はか}っている{数|かず}が{大|おお}きく{変|か}わったときに{撮|と}ります。
+    </div>
+    <div class="box warn small" style="margin-top:0">
+      <span class="ttl">{注意|ちゅうい}</span>
+      {人|ひと}の{顔|かお}や{名前|なまえ}などの{個人情報|こじんじょうほう}が{写|うつ}らないように、カメラの{位置|いち}や{向|む}きを{直|なお}してから <span class="ui">{始|はじ}める</span> を{押|お}しましょう。
+    </div>
+  </div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>3</span></div>
+</section>
+
+<!-- ========== 4. 測る画面の見方 ========== -->
+<section class="page">
+  <div class="head"><span class="no">4</span><h2>{測|はか}る{画面|がめん}の{見方|みかた}</h2></div>
+  <p class="lead">{番号|ばんごう}のところに{何|なに}があるか、{確|たし}かめましょう。</p>
 
   <div class="shot full" style="width:166mm;margin:0 auto">
-    <img src="img/shot-graph.png" alt="アプリの画面">
-    <span class="pin" style="left:1.2%;top:10.2%">1</span>
-    <span class="pin" style="left:52.9%;top:8.9%">2</span>
-    <span class="pin" style="left:63.8%;top:8.9%">3</span>
-    <span class="pin" style="left:72.5%;top:8.9%">4</span>
-    <span class="pin" style="left:78.6%;top:8.9%">5</span>
-    <span class="pin" style="left:92.2%;top:8.9%">6</span>
-    <span class="pin" style="left:1.3%;top:31%">7</span>
-    <span class="pin" style="left:1.3%;top:44.6%">8</span>
-    <span class="pin" style="left:1.3%;top:58.5%">9</span>
-    <span class="pin" style="left:22%;top:70.3%">10</span>
-    <span class="pin" style="left:1.3%;top:82.2%">11</span>
-    <span class="pin" style="left:1.3%;top:89.2%">12</span>
-    <span class="pin" style="left:8.3%;top:95.3%">13</span>
-    <span class="pin" style="left:81%;top:21%">14</span>
+    <img src="img/shot-graph.png" alt="測る画面">
+    <span class="pin" style="left:1%;top:4.4%">1</span>
+    <span class="pin" style="left:34.6%;top:8.9%">2</span>
+    <span class="pin" style="left:63.2%;top:8.9%">3</span>
+    <span class="pin" style="left:70.8%;top:8.9%">4</span>
+    <span class="pin" style="left:78.3%;top:8.9%">5</span>
+    <span class="pin" style="left:90.4%;top:8.9%">6</span>
+    <span class="pin" style="left:1.3%;top:19.5%">7</span>
+    <span class="pin" style="left:1.3%;top:32.8%">8</span>
+    <span class="pin" style="left:1.3%;top:40.6%">9</span>
+    <span class="pin" style="left:1.3%;top:46%">10</span>
+    <span class="pin" style="left:1.3%;top:70.4%">11</span>
+    <span class="pin" style="left:1.3%;top:77.5%">12</span>
+    <span class="pin" style="left:1%;top:84%">13</span>
+    <span class="pin" style="left:80%;top:18.6%">14</span>
     <span class="pin" style="left:62%;top:40%">15</span>
-    <span class="pin" style="left:54%;top:96.1%">16</span>
+    <span class="pin" style="left:54%;top:84.6%">16</span>
   </div>
 
   <ul class="parts" style="line-height:1.8">
-    <li><span class="pin">1</span><b>センサーのタブ</b><br>はかるものをえらびます。</li>
-    <li><span class="pin">2</span><b>くらべる</b><br>センサーを3つまで{同時|どうじ}にはかれます。</li>
-    <li><span class="pin">3</span><b>しらべる</b><br>AI に{記録|きろく}をしらべてもらいます。</li>
-    <li><span class="pin">4</span><b>{測定室|そくていしつ}</b><br>みんなの{記録|きろく}を1つの{画面|がめん}にあつめます。</li>
-    <li><span class="pin">5</span><b>センサー</b><br>つながっているかがわかります。</li>
-    <li><span class="pin">6</span><b>{使|つか}い{方|かた}</b><br>この{説明書|せつめいしょ}がひらきます。</li>
-    <li><span class="pin">7</span><b>{現在値|げんざいち}</b><br>いま、はかっている{数|かず}です。</li>
+    <li><span class="pin">1</span><b>← {一覧|いちらん}</b><br>{最初|さいしょ}の{画面|がめん}に{戻|もど}ります。</li>
+    <li><span class="pin">2</span><b>{記録|きろく}の{名前|なまえ}</b><br>{今|いま}{開|ひら}いている{記録|きろく}です。</li>
+    <li><span class="pin">3</span><b>{調|しら}べる</b><br>AI に{記録|きろく}を{調|しら}べてもらいます。</li>
+    <li><span class="pin">4</span><b>{測定室|そくていしつ}</b><br>{測定室|そくていしつ}に{送|おく}っているかが{分|わ}かります。</li>
+    <li><span class="pin">5</span><b>センサー</b><br>つながっているかが{分|わ}かります。</li>
+    <li><span class="pin">6</span><b>{使|つか}い{方|かた}</b><br>この{説明書|せつめいしょ}が{開|ひら}きます。</li>
+    <li><span class="pin">7</span><b>{現在値|げんざいち}</b><br>{今|いま}、{測|はか}っている{数|かず}です。</li>
     <li><span class="pin">8</span><b>{最小|さいしょう}・{平均|へいきん}・{最大|さいだい}</b><br>{記録|きろく}した{数|かず}をまとめたものです。</li>
-    <li><span class="pin">9</span><b>カメラの{映像|えいぞう}</b><br>パソコンのカメラにうつっているものです。</li>
-    <li><span class="pin">10</span><b>{写真|しゃしん}の{記録|きろく}</b><br>{自動|じどう}で{写真|しゃしん}をとるかをえらびます。</li>
-    <li><span class="pin">11</span><b>グラフ／{表|ひょう}</b><br>{見|み}かたを{切|き}りかえます。</li>
-    <li><span class="pin">12</span><b>{記録|きろく}をはじめる</b><br>おすとはじまり、もう{一度|いちど}おすと{止|と}まります。</li>
-    <li><span class="pin">13</span><b>{記録間隔|きろくかんかく}</b><br>{何秒|なんびょう}ごとに{記録|きろく}するかをえらびます。</li>
-    <li><span class="pin">14</span><b>ダウンロード・コピー・{削除|さくじょ}</b><br>{記録|きろく}をのこしたり、{消|け}したりします。</li>
-    <li><span class="pin">15</span><b>グラフ</b><br>{横|よこ}が{時刻|じこく}、たてが、はかった{数|かず}です。</li>
+    <li><span class="pin">9</span><b>＋ センサーを{足|た}す</b><br>{途中|とちゅう}から、{測|はか}るものを{足|た}せます。</li>
+    <li><span class="pin">10</span><b>リモートで{見|み}る</b><br>{別|べつ}の{端末|たんまつ}で{見|み}られるようにします。</li>
+    <li><span class="pin">11</span><b>グラフ／{表|ひょう}</b><br>{見方|みかた}を{切|き}りかえます。</li>
+    <li><span class="pin">12</span><b>{記録|きろく}を{始|はじ}める・{止|と}める</b><br>{押|お}すたびに、{始|はじ}まる・{止|と}まるが{変|か}わります。</li>
+    <li><span class="pin">13</span><b>{記録間隔|きろくかんかく}</b><br>{何秒|なんびょう}ごとに{記録|きろく}するかです。</li>
+    <li><span class="pin">14</span><b>ダウンロード・コピー・{削除|さくじょ}</b><br>{記録|きろく}を{残|のこ}したり、{消|け}したりします。</li>
+    <li><span class="pin">15</span><b>グラフ</b><br>{横|よこ}が{時刻|じこく}、たてが、{測|はか}った{数|かず}です。</li>
     <li><span class="pin">16</span><b>スクロールバー</b><br>グラフの{見|み}えるところを{動|うご}かします。</li>
   </ul>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>2</span></div>
+  <p class="small" style="margin-top:2mm">「カメラの{写真|しゃしん}も{残|のこ}す」にしたときや、「{動|うご}き」「AI {計測|けいそく}」を{選|えら}んだときは、{左|ひだり}にカメラの{映像|えいぞう}も{出|で}ます。</p>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>4</span></div>
 </section>
 
-<!-- ========== 4. はかってみよう ========== -->
+<!-- ========== 5. 記録を止めよう・残そう ========== -->
 <section class="page">
-  <div class="head"><span class="no">3</span><h2>はかってみよう</h2></div>
+  <div class="head"><span class="no">5</span><h2>{記録|きろく}を{止|と}めよう・{残|のこ}そう</h2></div>
 
   <ol class="steps">
-    <li>はかりたいセンサーのタブをおします。えらんだタブは、わくに{色|いろ}がつきます。
-      <div class="shot" data-crop="0.005 0.082 0.99 0.106"><img src="img/shot-connected.png" alt="センサーのタブ"></div>
-    </li>
-    <li>{左|ひだり}の「{現在値|げんざいち}」に、いまの{数|かず}が{出|で}ます。{記録|きろく}していなくても、1{秒|びょう}ごとに{新|あたら}しくなります。</li>
-    <li><span class="ui">● {記録|きろく}をはじめる</span> をおします。はかった{数|かず}が、グラフにかかれていきます。
-      <div class="shot full"><img src="img/shot-recording.png" alt="記録しているようす"></div>
+    <li>「{設定|せってい}」のページで <span class="ui">{始|はじ}める</span> を{押|お}すと、{記録|きろく}が{始|はじ}まります。{測|はか}った{数|かず}が、グラフにかかれていきます。
+      <div class="shot full" style="width:78%;margin-left:auto;margin-right:auto"><img src="img/shot-recording.png" alt="記録しているようす"></div>
       <p class="cap">センサーを{手|て}でにぎって、{温度|おんど}が{上|あ}がっていくところ</p>
     </li>
-    <li>おわるときは <span class="ui">■ {記録|きろく}をとめる</span> をおします。</li>
+    <li>{終|お}わるときは <span class="ui">■ {記録|きろく}を{止|と}める</span> を{押|お}します。</li>
+    <li>「{記録|きろく}を、{残|のこ}しますか？」と{聞|き}かれます。{残|のこ}すときは <span class="ui">{残|のこ}す</span>、いらないときは <span class="ui">{消|け}す</span> を{押|お}します。</li>
   </ol>
 
-  <div class="cols" style="margin-top:1mm">
+  <div class="cols wide-left" style="margin-top:1mm;align-items:center">
     <div class="box" style="margin-top:0">
-      <span class="ttl">{記録間隔|きろくかんかく}</span>
-      {何秒|なんびょう}ごとに{記録|きろく}するかを、0.5{秒|びょう}から10{分|ぷん}までの8つからえらべます。はじめは0.5{秒|びょう}です。{長|なが}い{時間|じかん}はかるときは、このページを{前|まえ}に{出|だ}したままにします。
+      <span class="ttl">{残|のこ}す・{消|け}す</span>
+      <b>{残|のこ}す</b> … {記録|きろく}は、このパソコンのブラウザの{中|なか}に{残|のこ}ります。<span class="ui">● {記録|きろく}を{始|はじ}める</span> を{押|お}すと、{続|つづ}きから{記録|きろく}できます。<br>
+      <b>{消|け}す</b> … {記録|きろく}を{消|け}して、{最初|さいしょ}の{画面|がめん}に{戻|もど}ります。すぐなら、{一覧|いちらん}の <span class="ui">{元|もと}に{戻|もど}す</span> で{戻|もど}せます。
     </div>
-    <div class="box" style="margin-top:0">
-      <span class="ttl">{最小|さいしょう}・{平均|へいきん}・{最大|さいだい}</span>
-      {記録|きろく}した{中|なか}で、いちばん{小|ちい}さい{数|かず}、ならした{数|かず}、いちばん{大|おお}きい{数|かず}です。
+    <div>
+      <div class="shot" data-crop="0.335 0.355 0.33 0.29"><img src="img/shot-keep.png" alt="記録を、残しますか？の画面"></div>
     </div>
   </div>
+
   <div class="box tip">
-    <span class="ttl">おぼえておこう</span>
-    {記録|きろく}は、センサーごとにべつべつにのこります。タブをかえても、{前|まえ}のセンサーの{記録|きろく}は{消|き}えません。
+    <span class="ttl">{覚|おぼ}えておこう</span>
+    {記録|きろく}している{途中|とちゅう}で <span class="ui">← {一覧|いちらん}</span> を{押|お}したときも、{同|おな}じことを{聞|き}かれます（<span class="ui">{記録|きろく}を{続|つづ}ける</span> を{押|お}すと、{測|はか}る{画面|がめん}のままです）。{記録|きろく}している{途中|とちゅう}でページを{閉|と}じようとすると、ブラウザが「このサイトを{離|はな}れますか」と{聞|き}きます。そのまま{閉|と}じても、そこまでの{記録|きろく}は{残|のこ}ります。
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>3</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>5</span></div>
 </section>
 
-<!-- ========== 5. グラフをよく見よう ========== -->
+<!-- ========== 6. グラフをよく見よう ========== -->
 <section class="page">
-  <div class="head"><span class="no">4</span><h2>グラフをよく{見|み}よう</h2></div>
+  <div class="head"><span class="no">6</span><h2>グラフをよく{見|み}よう</h2></div>
 
   <h3>{数|かず}を{読|よ}む</h3>
   <div class="cols wide-right">
-    <p>グラフの{上|うえ}にマウスをのせると、いちばん{近|ちか}い{記録|きろく}の{時刻|じこく}と{数|かず}が{出|で}ます。<br>タブレットでは、{指|ゆび}をおいている{間|あいだ}だけ{出|で}ます。</p>
-    <div><div class="shot" data-crop="0.232 0.262 0.752 0.575"><img src="img/shot-hover.png" alt="グラフにマウスをのせたようす"></div></div>
+    <p>グラフの{上|うえ}にマウスをのせると、{一番|いちばん}{近|ちか}い{記録|きろく}の{時刻|じこく}と{数|かず}が{出|で}ます。<br>タブレットでは、{指|ゆび}をおいている{間|あいだ}だけ{出|で}ます。</p>
+    <div><div class="shot" data-crop="0.232 0.16 0.752 0.58"><img src="img/shot-hover.png" alt="グラフにマウスをのせたようす"></div></div>
   </div>
 
   <h3>{見|み}えるところを{動|うご}かす</h3>
-  <p>グラフの{下|した}の{灰色|はいいろ}のバーをつかいます。{記録|きろく}がふえると、はじめは{新|あたら}しいほうの120{件|けん}が{見|み}えています。</p>
-  <div class="shot" data-crop="0.232 0.835 0.752 0.04" style="margin-top:1.5mm"><img src="img/shot-graph.png" alt="グラフの下のスクロールバー"></div>
+  <p>グラフの{下|した}の{灰色|はいいろ}のバーを{使|つか}います。{記録|きろく}がふえると、はじめは{新|あたら}しいほうの120{件|けん}が{見|み}えています。</p>
+  <div class="shot" data-crop="0.232 0.735 0.752 0.04" style="margin-top:1.5mm"><img src="img/shot-graph.png" alt="グラフの下のスクロールバー"></div>
   <ul class="small" style="margin:1.5mm 0 0;padding-left:6mm">
     <li>バーのまん{中|なか}を{左右|さゆう}にドラッグ … {見|み}える{時間|じかん}が{動|うご}きます。</li>
-    <li>バーの{両|りょう}はしのつまみをドラッグ … {見|み}える{長|なが}さがかわります。</li>
+    <li>バーの{両|りょう}はしのつまみをドラッグ … {見|み}える{長|なが}さが{変|か}わります。</li>
   </ul>
 
   <h3>{大|おお}きくして{見|み}る</h3>
   <div class="cols wide-right">
     <ol class="steps">
-      <li>{記録|きろく}をとめます。</li>
+      <li>{記録|きろく}を{止|と}めます。</li>
       <li>グラフの{上|うえ}を、{見|み}たいところからところまで{左右|さゆう}にドラッグします。</li>
-      <li>{灰色|はいいろ}になったら <span class="ui">この{範囲|はんい}を{拡大|かくだい}</span> をおします。</li>
+      <li>{灰色|はいいろ}になったら <span class="ui">この{範囲|はんい}を{拡大|かくだい}</span> を{押|お}します。</li>
     </ol>
     <div>
-      <div class="shot" data-crop="0.232 0.262 0.752 0.575"><img src="img/shot-select.png" alt="範囲をえらんだようす"></div>
-      <p class="cap">もとにもどすときは、{下|した}のバーのつまみを{両|りょう}はしまで{広|ひろ}げます</p>
+      <div class="shot" data-crop="0.232 0.16 0.752 0.58"><img src="img/shot-select.png" alt="範囲を選んだようす"></div>
+      <p class="cap">{元|もと}に{戻|もど}すときは、{下|した}のバーのつまみを{両|りょう}はしまで{広|ひろ}げます</p>
     </div>
   </div>
 
   <div class="box warn">
-    <span class="ttl">ちゅうい</span>
-    <span class="ui">この{範囲以外|はんいいがい}のデータを{消去|しょうきょ}</span> をおすと、えらんだところの{外|そと}の{記録|きろく}が{消|き}えます。{消|け}した{記録|きろく}は、もとにもどせません。
+    <span class="ttl">{注意|ちゅうい}</span>
+    <span class="ui">この{範囲以外|はんいいがい}のデータを{消去|しょうきょ}</span> を{押|お}すと、{選|えら}んだところの{外|そと}の{記録|きろく}が{消|き}えます。{消|け}した{記録|きろく}は、{元|もと}に{戻|もど}せません。
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>4</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>6</span></div>
 </section>
 
-<!-- ========== 6. 表とメモ ========== -->
+<!-- ========== 7. 表とメモ ========== -->
 <section class="page">
-  <div class="head"><span class="no">5</span><h2>{表|ひょう}とメモ</h2></div>
+  <div class="head"><span class="no">7</span><h2>{表|ひょう}とメモ</h2></div>
 
   <h3>{表|ひょう}で{見|み}る</h3>
-  <p><span class="ui">{表|ひょう}</span> をおすと、{記録|きろく}が{番号|ばんごう}・{時刻|じこく}・{数|かず}のならんだ{表|ひょう}になります。<span class="ui">グラフ</span> をおすと、グラフにもどります。</p>
-  <div class="shot" data-crop="0.005 0.185 0.99 0.575" style="width:172mm;margin:2mm auto 0"><img src="img/shot-table.png" alt="表で見たようす"></div>
+  <p><span class="ui">{表|ひょう}</span> を{押|お}すと、{記録|きろく}が{番号|ばんごう}・{時刻|じこく}・{数|かず}の{並|なら}んだ{表|ひょう}になります。<span class="ui">グラフ</span> を{押|お}すと、グラフに{戻|もど}ります。</p>
+  <div class="shot" data-crop="0.005 0.08 0.99 0.56" style="width:172mm;margin:2mm auto 0"><img src="img/shot-table.png" alt="表で見たようす"></div>
 
   <h3>メモを{書|か}く</h3>
-  <p>「ここで{手|て}でにぎった」「まどをあけた」など、{気|き}づいたことを{記録|きろく}につけておけます。</p>
+  <p>「ここで{手|て}でにぎった」「まどを{開|あ}けた」など、{気|き}づいたことを{記録|きろく}につけておけます。</p>
   <div class="cols wide-right" style="margin-top:2mm">
     <ol class="steps">
       <li>グラフの、メモをつけたいところをクリックします。</li>
       <li>{出|で}てきたわくに、メモを{書|か}きます。</li>
-      <li><span class="ui">{保存|ほぞん}</span> をおします。</li>
+      <li><span class="ui">{保存|ほぞん}</span> を{押|お}します。</li>
     </ol>
-    <div><div class="shot" data-crop="0.232 0.262 0.752 0.575"><img src="img/shot-memo.png" alt="グラフにメモを書くようす"></div></div>
+    <div><div class="shot" data-crop="0.232 0.16 0.752 0.58"><img src="img/shot-memo.png" alt="グラフにメモを書くようす"></div></div>
   </div>
 
   <div class="box">
-    <span class="ttl">メモのしるし</span>
-    メモのある{記録|きろく}には、グラフに{黄色|きいろ}いふきだしの{印|しるし}がつきます。マウスをのせると、{数|かず}といっしょにメモが{出|で}ます。{印|しるし}をクリックすると、メモを{見|み}たり{直|なお}したりできます。わくは、{右上|みぎうえ}の <span class="ui">✕</span> でとじます。
+    <span class="ttl">メモの{印|しるし}</span>
+    メモのある{記録|きろく}には、グラフに{黄色|きいろ}いふきだしの{印|しるし}がつきます。マウスをのせると、{数|かず}と{一緒|いっしょ}にメモが{出|で}ます。{印|しるし}をクリックすると、メモを{見|み}たり{直|なお}したりできます。わくは、{右上|みぎうえ}の <span class="ui">✕</span> で{閉|と}じます。
   </div>
   <div class="box tip">
     <span class="ttl">{表|ひょう}でも{書|か}けます</span>
-    {表|ひょう}のいちばん{右|みぎ}の「メモ」のらんをクリックして{書|か}くこともできます。{記録|きろく}しているとちゅうでも{書|か}けます。メモには{写真|しゃしん}もつけられます（つぎのページ）。
+    {表|ひょう}の{一番|いちばん}{右|みぎ}の「メモ」のらんをクリックして{書|か}くこともできます。{記録|きろく}している{途中|とちゅう}でも{書|か}けます。メモには{写真|しゃしん}もつけられます（つぎのページ）。
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>5</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>7</span></div>
 </section>
 
-<!-- ========== 7. 写真をのこそう ========== -->
+<!-- ========== 8. 写真を残そう ========== -->
 <section class="page">
-  <div class="head"><span class="no">6</span><h2>{写真|しゃしん}をのこそう</h2></div>
-  <p class="lead">{左|ひだり}に{出|で}ているカメラの{映像|えいぞう}を{写真|しゃしん}にとって、{記録|きろく}につけておけます。</p>
+  <div class="head"><span class="no">8</span><h2>{写真|しゃしん}を{残|のこ}そう</h2></div>
+  <p class="lead">「{設定|せってい}」のページで <span class="ui">カメラの{写真|しゃしん}も{残|のこ}す</span> にチェックを{入|い}れて{始|はじ}めると、{写真|しゃしん}を{記録|きろく}につけておけます。</p>
+
+  <h3>{自動|じどう}で{撮|と}る</h3>
+  <div class="shot" data-crop="0 0.075 1 0.72" style="width:96mm;margin:1mm auto">
+    <img src="img/shot-photohover.png" alt="10秒ごとに写真を撮ったようす">
+    <span class="pin" style="left:1.3%;top:61%">1</span>
+    <span class="pin" style="left:14.3%;top:54%">2</span>
+    <span class="pin" style="left:63%;top:85%">3</span>
+  </div>
+  <p class="cap">10{秒|びょう}ごとに{写真|しゃしん}を{撮|と}ったところ（{写真|しゃしん}のある{記録|きろく}に、マウスをのせています）</p>
+  <ul class="parts one" style="grid-template-columns:1fr 1fr 1fr">
+    <li><span class="pin">1</span><b>カメラの{映像|えいぞう}</b> … {撮|と}ると{白|しろ}く{光|ひか}ります。</li>
+    <li><span class="pin">2</span><b>{写真|しゃしん} ○{枚|まい}</b> … {撮|と}った{数|かず}です。</li>
+    <li><span class="pin">3</span><b>{黒|くろ}い{印|しるし}</b> … {撮|と}った{時刻|じこく}です。</li>
+  </ul>
+  <p class="small" style="margin-top:1mm">はじめの{記録|きろく}で1{枚|まい}、そのあとは「{写真|しゃしん}の{周期|しゅうき}」ごとに1{枚|まい}{撮|と}られます（2,000{枚|まい}まで）。マウスをのせると、{数|かず}の{下|した}に{写真|しゃしん}が{出|で}ます。</p>
 
   <h3>メモに{写真|しゃしん}をつける</h3>
   <div class="cols wide-right">
-    <ol class="steps">
+    <ol class="steps small">
       <li>グラフの、{写真|しゃしん}をつけたいところをクリックします。</li>
-      <li>{出|で}てきたわくの <span class="ui">{写真|しゃしん}をとる</span> をおします。わくの{上|うえ}に、とった{写真|しゃしん}の{見本|みほん}が{出|で}ます。</li>
-      <li>{下|した}にメモも{書|か}けます。<span class="ui">{保存|ほぞん}</span> をおすと、メモといっしょにのこります。</li>
+      <li>{出|で}てきたわくの <span class="ui">{写真|しゃしん}を{撮|と}る</span> を{押|お}します。わくの{上|うえ}に、{撮|と}った{写真|しゃしん}の{見本|みほん}が{出|で}ます。</li>
+      <li>{下|した}にメモも{書|か}けます。<span class="ui">{保存|ほぞん}</span> を{押|お}すと、メモと{一緒|いっしょ}に{残|のこ}ります。</li>
     </ol>
     <div>
-      <div class="shot" data-crop="0.599 0.3317 0.3854 0.3833">
-        <img src="img/shot-memophoto.png" alt="メモのわくで写真をとったようす">
-        <span class="pin" style="left:28.6%;top:23.5%">1</span>
-        <span class="pin" style="left:75.4%;top:31.7%">2</span>
-        <span class="pin" style="left:73.9%;top:43.5%">3</span>
-        <span class="pin" style="left:80.4%;top:63.5%">4</span>
-        <span class="pin" style="left:39.7%;top:78.7%">5</span>
-        <span class="pin" style="left:82.7%;top:12.2%">6</span>
-      </div>
-      <p class="cap">{手|て}でにぎったところを{写真|しゃしん}にとったようす</p>
-    </div>
-  </div>
-  <ul class="parts one two">
-    <li><span class="pin">1</span><b>{見本|みほん}</b> … {虫|むし}めがねで{大|おお}きく{見|み}られます。</li>
-    <li><span class="pin">2</span><b>とり{直|なお}す</b> … もう{一度|いちど}とります。</li>
-    <li><span class="pin">3</span><b>{写真|しゃしん}を{消|け}す</b> … つけるのをやめます。</li>
-    <li><span class="pin">4</span><b>メモ</b> … {文|ぶん}も{書|か}いておけます。</li>
-    <li><span class="pin">5</span><b>{保存|ほぞん}</b> … メモと{写真|しゃしん}をのこします。</li>
-    <li><span class="pin">6</span><b>✕</b> … のこさずに、わくをとじます。</li>
-  </ul>
-
-  <h3>{写真|しゃしん}を{見|み}る</h3>
-  <div class="cols">
-    <div>
-      <div class="shot" data-crop="0.406 0.472 0.385 0.345"><img src="img/shot-photohover.png" alt="写真のある記録にマウスをのせたようす"></div>
-      <p class="small"><b>グラフ</b> … {写真|しゃしん}をとった{時刻|じこく}は、グラフの{下|した}に{黒|くろ}い{印|しるし}がつきます。マウスをのせると、{数|かず}の{下|した}に{写真|しゃしん}が{出|で}ます。</p>
-    </div>
-    <div>
-      <div class="shot" data-crop="0.526 0.268 0.458 0.407"><img src="img/shot-phototable.png" alt="表のカメラの印にマウスをのせたようす"></div>
-      <p class="small"><b>{表|ひょう}</b> … {写真|しゃしん}のある{行|ぎょう}は、メモのらんの{右|みぎ}はしにカメラの{印|しるし}が{出|で}ます。マウスをのせると{写真|しゃしん}がうかび、おすと{大|おお}きく{見|み}られます。</p>
+      <div class="shot" data-crop="0.599 0.2 0.3854 0.3833" style="width:66mm;margin:0 auto"><img src="img/shot-memophoto.png" alt="メモのわくで写真を撮ったようす"></div>
+      <p class="cap"><span class="ui">{撮|と}り{直|なお}す</span> でもう{一度|いちど}、<span class="ui">{写真|しゃしん}を{消|け}す</span> でつけるのをやめます</p>
     </div>
   </div>
 
-  <div class="box tip">
-    <span class="ttl">おぼえておこう</span>
-    {写真|しゃしん}は、{記録|きろく}1つに1まいです。{黄色|きいろ}いふきだしの{印|しるし}は、{文字|もじ}のメモだけにつきます。わくの <span class="ui">{消|け}す</span> をおすと、メモも{写真|しゃしん}も{消|き}えます。
+  <h3>{表|ひょう}で{写真|しゃしん}を{見|み}る</h3>
+  <div class="cols wide-left" style="align-items:center">
+    <div>
+      <p class="small">{写真|しゃしん}のある{行|ぎょう}は、メモのらんの{右|みぎ}はしにカメラの{印|しるし}が{出|で}ます。マウスをのせると{写真|しゃしん}がうかび、{押|お}すと{大|おお}きく{見|み}られます。</p>
+      <p class="small" style="margin-top:1mm">{写真|しゃしん}は、{記録|きろく}1つに1{枚|まい}です。カメラを{使|つか}わない{記録|きろく}では、メモに{写真|しゃしん}をつけられません。</p>
+    </div>
+    <div>
+      <div class="shot" data-crop="0.526 0.17 0.458 0.407" style="width:62mm;margin:0 auto"><img src="img/shot-phototable.png" alt="表のカメラの印にマウスをのせたようす"></div>
+    </div>
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>6</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>8</span></div>
 </section>
 
-<!-- ========== 8. 自動で写真をとろう ========== -->
+<!-- ========== 9. センサーを比べよう ========== -->
 <section class="page">
-  <div class="head"><span class="no">7</span><h2>{自動|じどう}で{写真|しゃしん}をとろう</h2></div>
-  <p class="lead">{記録|きろく}しているあいだ、きまった{時間|じかん}ごとに、{自動|じどう}で{写真|しゃしん}をとれます。</p>
+  <div class="head"><span class="no">9</span><h2>センサーを{比|くら}べよう</h2></div>
+  <p class="lead">{最初|さいしょ}の{画面|がめん}でタイルを2つ{以上|いじょう}{選|えら}ぶと、{同時|どうじ}に{測|はか}って、グラフを{上下|じょうげ}に{並|なら}べられます。</p>
 
-  <ol class="steps">
-    <li>カメラの{映像|えいぞう}の{下|した}の <span class="ui">{写真|しゃしん}の{記録|きろく}</span> で、「10{秒|びょう}ごと」などをえらびます。</li>
-    <li>「{写真|しゃしん}の{記録|きろく}をはじめる{前|まえ}に」と{出|で}ます。カメラに{人|ひと}の{顔|かお}や{名前|なまえ}などがうつらないようにおいてから、<span class="ui">OK</span> をおします。</li>
-    <li><span class="ui">● {記録|きろく}をはじめる</span> をおします。はじめの{記録|きろく}で1まい、そのあとは、えらんだ{時間|じかん}がたつごとに1まい、{写真|しゃしん}がとられます。
-      <div class="shot" data-crop="0 0.185 1 0.7" style="width:150mm;margin:1mm auto">
-        <img src="img/shot-photohover.png" alt="10秒ごとに写真をとったようす">
-        <span class="pin" style="left:22%;top:62.7%">1</span>
-        <span class="pin" style="left:1.3%;top:47.7%">2</span>
-        <span class="pin" style="left:22%;top:39.8%">3</span>
-        <span class="pin" style="left:63%;top:81%">4</span>
-      </div>
-      <p class="cap">10{秒|びょう}ごとに{写真|しゃしん}をとったところ（{写真|しゃしん}のある{記録|きろく}に、マウスをのせています）</p>
-    </li>
-    <li>おわるときは <span class="ui">■ {記録|きろく}をとめる</span> をおします。{写真|しゃしん}も{止|と}まります。</li>
-  </ol>
-  <ul class="parts one two">
-    <li><span class="pin">1</span><b>{写真|しゃしん}の{記録|きろく}</b> … とりかたをえらびます。</li>
-    <li><span class="pin">2</span><b>カメラの{映像|えいぞう}</b> … とると{白|しろ}く{光|ひか}ります。</li>
-    <li><span class="pin">3</span><b>{写真|しゃしん} ○{枚|まい}</b> … とった{写真|しゃしん}の{数|かず}です。</li>
-    <li><span class="pin">4</span><b>{黒|くろ}い{印|しるし}</b> … {写真|しゃしん}をとった{時刻|じこく}です。</li>
+  <div class="shot full" style="width:92%;margin:0 auto">
+    <img src="img/shot-compare.png" alt="温度と湿度を比べているようす">
+    <span class="pin" style="left:1.3%;top:17.3%">1</span>
+    <span class="pin" style="left:57.4%;top:14.4%">2</span>
+  </div>
+  <p class="cap">{温度|おんど}と{湿度|しつど}を{同時|どうじ}に{測|はか}ったところ</p>
+  <ul class="parts one">
+    <li><span class="pin">1</span><b>センサーの{一覧|いちらん}</b> … {今|いま}の{数|かず}と、{最小|さいしょう}・{平均|へいきん}・{最大|さいだい}が{出|で}ます。チェックを{外|はず}すと、そのセンサーの{線|せん}が{画面|がめん}から{消|き}えます（{記録|きろく}は{続|つづ}きます）。</li>
+    <li><span class="pin">2</span><b>{並|なら}べる・{重|かさ}ねる</b> … グラフの{出|だ}し{方|かた}を{選|えら}びます。</li>
   </ul>
 
-  <div class="cols" style="margin-top:4mm">
-    <div class="box small" style="margin-top:0">
-      <span class="ttl">えらべるとりかた</span>
-      OFF（とらない）、10{秒|びょう}・30{秒|びょう}・1{分|ぷん}・5{分|ふん}・30{分|ぷん}・1{時間|じかん}ごと、{自動|じどう}（{大|おお}きな{変化|へんか}）からえらびます。{記録間隔|きろくかんかく}より{短|みじか}い{時間|じかん}は、えらべません。{写真|しゃしん}は2,000{枚|まい}までです。
-    </div>
-    <div class="box small" style="margin-top:0">
-      <span class="ttl">「{自動|じどう}（{大|おお}きな{変化|へんか}）」とは</span>
-      はかっている{数|かず}が{大|おお}きくかわったときに、{写真|しゃしん}をとります。たとえば{温度|おんど}なら、{前|まえ}の{写真|しゃしん}のときから2℃かわったときです。
-    </div>
-  </div>
-  <div class="box warn small">
-    <span class="ttl">ちゅうい</span>
-{人|ひと}の{顔|かお}や、{名前|なまえ}などの{個人情報|こじんじょうほう}がうつらないように、カメラのむきをたしかめてから{記録|きろく}をはじめましょう。{注意|ちゅうい}の{画面|がめん}で <span class="ui">やめる</span> をおすと、OFF にもどります。
-  </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>7</span></div>
-</section>
-
-<!-- ========== 9. くらべる ========== -->
-<section class="page">
-  <div class="head"><span class="no">8</span><h2>センサーをくらべよう</h2></div>
-  <p class="lead">2つか3つのセンサーを{同時|どうじ}にはかって、グラフを{上下|じょうげ}にならべます。</p>
-
-  <ol class="steps">
-    <li>1つ{目|め}のセンサーのタブをえらびます。</li>
-    <li>{右上|みぎうえ}の <span class="ui">くらべる</span> をおして、ON にします。</li>
-    <li>2つ{目|め}のセンサーのタブをおします。えらんだ2つのタブに、チェックの{印|しるし}がつきます。</li>
-    <li><span class="ui">● {記録|きろく}をはじめる</span> をおします。
-      <div class="shot full" style="width:94%;margin-left:auto;margin-right:auto"><img src="img/shot-compare.png" alt="温度と湿度をくらべているようす"></div>
-      <p class="cap">{温度|おんど}と{湿度|しつど}を{同時|どうじ}にはかったところ</p>
-    </li>
-  </ol>
-
-  <div class="cols wide-left" style="margin-top:1mm">
+  <div class="cols wide-left" style="margin-top:2mm">
     <div>
-      <h3>ならべる・{重|かさ}ねる</h3>
-      <p>グラフの{右上|みぎうえ}の <span class="ui">{並|なら}べる</span> <span class="ui">{重|かさ}ねる</span> で、{出|だ}しかたをえらべます。<span class="ui">{重|かさ}ねる</span> にすると、1まいのグラフになります。{目|め}もりの{数字|すうじ}は、{同|おな}じ{色|いろ}の{線|せん}のセンサーのものです。2つ{目|め}は{切|き}れた{線|せん}、3つ{目|め}は{点|てん}の{線|せん}です。</p>
+      <h3>{並|なら}べる・{重|かさ}ねる</h3>
+      <p><span class="ui">{重|かさ}ねる</span> にすると、1{枚|まい}のグラフになります。{目|め}もりの{数字|すうじ}は、{同|おな}じ{色|いろ}の{線|せん}のセンサーのものです。2つ{目|め}は{切|き}れた{線|せん}、3つ{目|め}は{点|てん}の{線|せん}です。</p>
     </div>
     <div>
-      <div class="shot" data-crop="0.232 0.2 0.76 0.64"><img src="img/shot-overlay.png" alt="3つを重ねて見たようす"></div>
+      <div class="shot" data-crop="0.232 0.09 0.76 0.69"><img src="img/shot-overlay.png" alt="3つを重ねて見たようす"></div>
       <p class="cap">3つを「{重|かさ}ねる」にしたところ</p>
     </div>
   </div>
 
-  <div class="box tip">
-    <span class="ttl">おぼえておこう</span>
-    タブをもう1つおすと、3つまで{同時|どうじ}にはかれます。4つ{目|め}をおすと、いちばん{先|さき}にえらんだセンサーが{外|はず}れます。チェックのついたタブをもう{一度|いちど}おすと、そのセンサーが{外|はず}れます。<span class="ui">くらべる</span> を OFF にすると、さいごにえらんだセンサーだけになります。
+  <h3>{途中|とちゅう}でセンサーを{足|た}す</h3>
+  <div class="cols wide-left">
+    <ol class="steps small">
+      <li>{左|ひだり}の <span class="ui">＋ センサーを{足|た}す</span> を{押|お}します。</li>
+      <li>{足|た}したいタイルを{押|お}して、<span class="ui">{足|た}す</span> を{押|お}します。</li>
+      <li>{測|はか}る{画面|がめん}に{戻|もど}ります。{足|た}したセンサーは、そこからの{記録|きろく}が{並|なら}びます。</li>
+    </ol>
+    <div>
+      <div class="shot" data-crop="0 0.075 1 0.62"><img src="img/shot-addsensor.png" alt="センサーを足す画面"></div>
+      <p class="cap">{測|はか}っているセンサーは、{外|はず}せません</p>
+    </div>
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>8</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>9</span></div>
 </section>
 
-<!-- ========== 10. 外部のデータとくらべよう ========== -->
+<!-- ========== 10. これまでの記録 ========== -->
 <section class="page">
-  <div class="head"><span class="no">9</span><h2>{外部|がいぶ}のデータとくらべよう</h2></div>
-  <p class="lead">タブのいちばん{右|みぎ}の「{外部|がいぶ}」で、{自分|じぶん}ではかっていないデータを1つえらんで、ならべられます。</p>
+  <div class="head"><span class="no">10</span><h2>これまでの{記録|きろく}</h2></div>
+  <p class="lead">{残|のこ}した{記録|きろく}は、{最初|さいしょ}の{画面|がめん}の{下|した}に{並|なら}びます。ページを{閉|と}じても、パソコンの{電源|でんげん}を{切|き}っても、{残|のこ}っています。</p>
 
-  <h3>データをえらぶ</h3>
-  <div class="cols wide-right">
-    <div>
-      <div class="shot" data-crop="0.345 0.13 0.31 0.74" style="width:43mm;margin:0 auto"><img src="img/shot-extpick.png" alt="外部のデータをえらぶ画面"></div>
-    </div>
-    <ol class="steps">
-      <li><span class="ui">{外部|がいぶ}</span> のタブをおします。</li>
-      <li>「{太陽|たいよう}の{高|たか}さ」「{前|まえ}の{記録|きろく}」「アメダス」から1つえらびます。
-        <ul class="small" style="margin:0;padding-left:5mm">
-          <li><b>{太陽|たいよう}の{高|たか}さ</b> … {都道府県|とどうふけん}をえらびます。{夜|よる}は0°です。</li>
-          <li><b>{前|まえ}の{記録|きろく}</b> … <span class="ui">ファイルをえらぶ</span> をおして、このアプリでダウンロードした CSV か ZIP をえらびます。</li>
-          <li><b>アメダス</b> … {気象庁|きしょうちょう}の{雨|あめ}・{風|かぜ}・{日照|にっしょう}です。{地点|ちてん}と{項目|こうもく}をえらびます。{新|あたら}しい{数|かず}は10〜20{分|ぷん}おくれます。</li>
-        </ul>
-      </li>
-      <li><span class="ui">OK</span> をおします。</li>
-    </ol>
+  <div class="shot" data-crop="0 0.44 1 0.5" style="width:172mm;margin:0 auto">
+    <img src="img/shot-list.png" alt="これまでの記録">
+    <span class="pin" style="left:1.3%;top:11.5%">1</span>
+    <span class="pin" style="left:1.6%;top:42%">2</span>
+    <span class="pin" style="left:1.6%;top:57%">3</span>
+    <span class="pin" style="left:35%;top:57%">4</span>
+    <span class="pin" style="left:65.8%;top:42%">5</span>
+    <span class="pin" style="left:62%;top:57%">6</span>
+    <span class="pin" style="left:73.6%;top:32%">7</span>
   </div>
 
-  <h3>センサーとくらべる</h3>
-  <div class="cols wide-left">
-    <ol class="steps">
-      <li>はかるセンサー（{温度|おんど}など）のタブをえらび、<span class="ui">くらべる</span> を ON にします。</li>
-      <li><span class="ui">{外部|がいぶ}</span> のタブをおして、データをえらびます。</li>
-      <li><span class="ui">● {記録|きろく}をはじめる</span> をおします。{記録|きろく}した{時刻|じこく}に{合|あ}わせて、{外部|がいぶ}のデータがグラフや{表|ひょう}にならびます。</li>
-    </ol>
-    <div>
-      <div class="shot" data-crop="0.226 0.2 0.766 0.64"><img src="img/shot-extprev.png" alt="温度と前の温度を重ねたようす"></div>
-      <p class="cap">{温度|おんど}と「{前|まえ}の{記録|きろく}」の{温度|おんど}を{重|かさ}ねたところ</p>
-    </div>
-  </div>
+  <ul class="parts one" style="margin-top:2mm">
+    <li><span class="pin">1</span><b>さっきの{続|つづ}き</b> … {最後|さいご}に{開|ひら}いていた{記録|きろく}を{開|ひら}きます。</li>
+    <li><span class="pin">2</span><b>ボタンの{列|れつ}</b> … チェックをつけた{記録|きろく}に{使|つか}います（{下|した}のかこみ）。</li>
+    <li><span class="pin">3</span><b>チェック</b> … {比|くら}べたり、{消|け}したりする{記録|きろく}を{選|えら}びます。</li>
+    <li><span class="pin">4</span><b>{記録|きろく}</b> … {押|お}すと、その{記録|きろく}の{測|はか}る{画面|がめん}が{開|ひら}きます。<span class="ui">● {記録|きろく}を{始|はじ}める</span> を{押|お}すと、{続|つづ}きから{記録|きろく}できます。</li>
+    <li><span class="pin">5</span><b>{消|け}す</b> … チェックをつけた{記録|きろく}を{消|け}します。{消|け}したすぐあとは <span class="ui">{元|もと}に{戻|もど}す</span> が{出|で}て、{押|お}すと{戻|もど}ります（ほかのことをすると、{戻|もど}せなくなります）。</li>
+    <li><span class="pin">6</span><b>{名前|なまえ}を{変|か}える</b> … {記録|きろく}に{名前|なまえ}をつけます（{自分|じぶん}や{友|とも}だちの{名前|なまえ}は{書|か}きません）。</li>
+    <li><span class="pin">7</span><b>{測定室|そくていしつ}</b> … {先生|せんせい}が{作|つく}った{測定室|そくていしつ}が{並|なら}びます（13 の{章|しょう}）。</li>
+  </ul>
 
   <div class="cols" style="margin-top:3mm">
-    <div>
-      <div class="box small" style="margin-top:0">
-        <span class="ttl">「{前|まえ}の{記録|きろく}」のそろえ{方|かた}</span>
-        <b>はじまりをそろえる</b> … {記録|きろく}をはじめてからの{時間|じかん}でそろえます。<br>
-        <b>{時刻|じこく}をそろえる</b> … {日|ひ}がちがっても、{同|おな}じ{時刻|じこく}どうしでそろえます。
-      </div>
-      <p class="small" style="margin-top:2mm">{外部|がいぶ}のデータは、あとからえらんでも、それまでの{記録|きろく}の{分|ぶん}まで{線|せん}が{出|で}ます。</p>
+    <div class="box small" style="margin-top:0">
+      <span class="ttl">チェックをつけて{使|つか}うボタン</span>
+      <b>{比|くら}べる</b> … {記録|きろく}どうしを、{並|なら}べたり{重|かさ}ねたりして{見|み}ます。<br>
+      <b>ファイルに{残|のこ}す</b> … ファイルにして、ほかの{端末|たんまつ}に{移|うつ}せます。<br>
+      <b>ファイルから{戻|もど}す</b> … そのファイルから、{記録|きろく}を{戻|もど}します。<br>
+      <b>{写真|しゃしん}だけ{消|け}す</b> … {記録|きろく}とメモの{文|ぶん}は{残|のこ}ります。
     </div>
-    <div>
-      <div class="shot" data-crop="0.226 0.2 0.766 0.64"><img src="img/shot-extsun.png" alt="太陽の高さだけを出したようす"></div>
-      <p class="cap" style="text-align:left">「{外部|がいぶ}」だけをえらぶと、{今日|きょう}の{太陽|たいよう}の{高|たか}さのグラフが{出|で}ます。{見|み}るだけで、{記録|きろく}はできません</p>
+    <div class="box small" style="margin-top:0">
+      <span class="ttl">{測|はか}る{画面|がめん}の3つのボタン</span>
+      <b>ダウンロード</b> … {記録|きろく}を CSV というファイルにします（{写真|しゃしん}があるときは ZIP）。{表計算|ひょうけいさん}ソフトで{開|ひら}けます。<br>
+      <b>コピー</b> … {表計算|ひょうけいさん}ソフトに{貼|は}り{付|つ}けられます。<br>
+      <b>{削除|さくじょ}</b> … {今|いま}{開|ひら}いている{記録|きろく}を{消|け}します。
     </div>
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>9</span></div>
+  <div class="box warn small">
+    <span class="ttl">みんなで{使|つか}うパソコンでは</span>
+    {記録|きろく}は、{測|はか}ったパソコンの{中|なか}にだけ{残|のこ}ります。{前|まえ}に{使|つか}った{人|ひと}の{記録|きろく}や{写真|しゃしん}が、つぎの{人|ひと}にも{見|み}えます。{一番|いちばん}{下|した}の「{先生用|せんせいよう}」に、<span class="ui">この{端末|たんまつ}の{記録|きろく}を{全部|ぜんぶ}{消|け}す</span> があります。
+  </div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>10</span></div>
 </section>
 
-<!-- ========== 11. AI にしらべてもらおう ========== -->
+<!-- ========== 11. AI に調べてもらおう ========== -->
 <section class="page">
-  <div class="head"><span class="no">10</span><h2>AI にしらべてもらおう</h2></div>
-  <p class="lead">{右上|みぎうえ}の「しらべる」で、{記録|きろく}のことを AI に{聞|き}けます。</p>
-  <p class="small">つかうには、S-LiNKデバイスをつないでいることと、{特別|とくべつ}な{登録|とうろく}がいります（「AI」のタブとおなじです）。{先生|せんせい}といっしょにつかいましょう。</p>
+  <div class="head"><span class="no">11</span><h2>AI に{調|しら}べてもらおう</h2></div>
+  <p class="lead">{測|はか}る{画面|がめん}の{右上|みぎうえ}の「{調|しら}べる」で、{記録|きろく}のことを AI に{聞|き}けます。</p>
+  <p class="small">{使|つか}うには、S-LiNKデバイスをつないでいることと、{特別|とくべつ}な{登録|とうろく}がいります（「AI {計測|けいそく}」と{同|おな}じです）。{先生|せんせい}と{一緒|いっしょ}に{使|つか}いましょう。</p>
 
   <div class="cols ask-cols" style="margin-top:3mm">
     <div>
       <ol class="steps">
         <li>{記録|きろく}をとります。メモを{書|か}いておくと、AI がメモのことも{考|かんが}えてくれます。</li>
-        <li><span class="ui">しらべる</span> をおします。</li>
-        <li>{下|した}のらんに{聞|き}きたいことを{書|か}いて <span class="ui">きく</span> をおします。{少|すこ}しまつと、AI の{答|こた}えが{出|で}ます。</li>
+        <li><span class="ui">{調|しら}べる</span> を{押|お}します。</li>
+        <li>{下|した}の{欄|らん}に{聞|き}きたいことを{書|か}いて <span class="ui">{聞|き}く</span> を{押|お}します。{少|すこ}し{待|ま}つと、AI の{答|こた}えが{出|で}ます。</li>
       </ol>
       <ul class="parts one">
-        <li><span class="pin">1</span><b>しらべた{記録|きろく}</b> … センサーと{時刻|じこく}、グラフです。</li>
-        <li><span class="pin">2</span><b>AI の{答|こた}え</b> … {下|した}にもつづきます。</li>
-        <li><span class="pin">3</span><b>きく</b> … {書|か}いたことを AI に{聞|き}きます。</li>
+        <li><span class="pin">1</span><b>{調|しら}べた{記録|きろく}</b> … センサーと{時刻|じこく}、グラフです。</li>
+        <li><span class="pin">2</span><b>AI の{答|こた}え</b> … {下|した}にも{続|つづ}きます。</li>
+        <li><span class="pin">3</span><b>{聞|き}く</b> … {書|か}いたことを AI に{聞|き}きます。</li>
         <li><span class="pin">4</span><b>{印刷|いんさつ}</b> … {紙|かみ}に{出|だ}します。</li>
-        <li><span class="pin">5</span><b>✕</b> … とじます。</li>
+        <li><span class="pin">5</span><b>✕</b> … {閉|と}じます。</li>
       </ul>
     </div>
     <div>
       <div class="shot" data-crop="0.2 0.01 0.6 0.98">
-        <img src="img/shot-ask.png" alt="しらべるの画面">
+        <img src="img/shot-ask.png" alt="調べるの画面">
         <span class="pin" style="left:13.5%;top:11.9%">1</span>
         <span class="pin" style="left:93.6%;top:52.5%">2</span>
         <span class="pin" style="left:2.8%;top:85.5%">3</span>
@@ -690,181 +728,190 @@
 
   <div class="cols" style="margin-top:3mm">
     <div class="box small" style="margin-top:0">
-      <span class="ttl">{聞|き}き{方|かた}のれい</span>
-      「このグラフから、どんなことが{分|わ}かる？」「どうして、とちゅうで{上|あ}がったの？」「{次|つぎ}は{何|なに}をしらべるとよい？」
+      <span class="ttl">{聞|き}き{方|かた}の{例|れい}</span>
+      「このグラフから、どんなことが{分|わ}かる？」「どうして、{途中|とちゅう}で{上|あ}がったの？」「{次|つぎ}は{何|なに}を{調|しら}べるとよい？」
     </div>
     <div class="box small" style="margin-top:0">
       <span class="ttl">もっと{聞|き}く・{紙|かみ}に{出|だ}す</span>
-      {答|こた}えを{読|よ}んで、つづけて{聞|き}くこともできます。<span class="ui">{印刷|いんさつ}</span> をおすと、グラフと{答|こた}えを{紙|かみ}に{出|だ}せます。
+      {答|こた}えを{読|よ}んで、{続|つづ}けて{聞|き}くこともできます。<span class="ui">{印刷|いんさつ}</span> を{押|お}すと、グラフと{答|こた}えを{紙|かみ}に{出|だ}せます。
     </div>
   </div>
   <div class="box warn">
-    <span class="ttl">ちゅうい</span>
-    AI の{答|こた}えは、まちがっていることもあります。{自分|じぶん}の{記録|きろく}とくらべて、たしかめましょう。
+    <span class="ttl">{注意|ちゅうい}</span>
+    AI の{答|こた}えは、{間違|まちが}っていることもあります。{自分|じぶん}の{記録|きろく}と{比|くら}べて、{確|たし}かめましょう。
   </div>
   <div class="box tip">
-    <span class="ttl">おぼえておこう</span>
-    しらべるのは、えらんでいるセンサーの{記録|きろく}の{全部|ぜんぶ}です（{画面|がめん}に{出|で}ていない、{前|まえ}の{時間|じかん}の{分|ぶん}もふくみます）。しらべるの{画面|がめん}を{出|だ}している{間|あいだ}も、はかることと{記録|きろく}はつづきます。
+    <span class="ttl">{覚|おぼ}えておこう</span>
+    {調|しら}べるのは、{開|ひら}いている{記録|きろく}の{全部|ぜんぶ}です（{画面|がめん}に{出|で}ていない、{前|まえ}の{時間|じかん}の{分|ぶん}も{含|ふく}みます）。{調|しら}べるの{画面|がめん}を{出|だ}している{間|あいだ}も、{測|はか}ることと{記録|きろく}は{続|つづ}きます。
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>10</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>11</span></div>
 </section>
 
-<!-- ========== 10. センサーのしゅるい ========== -->
+<!-- ========== 12. センサーの種類 ========== -->
 <section class="page">
-  <div class="head"><span class="no">11</span><h2>センサーのしゅるい</h2></div>
+  <div class="head"><span class="no">12</span><h2>センサーの{種類|しゅるい}</h2></div>
 
-  <table class="sensors">
-    <thead><tr><th>センサー</th><th>はかれるもの</th><th>{単位|たんい}</th></tr></thead>
+  <table class="sensors" style="line-height:1.6">
+    <thead><tr><th>タイル</th><th>{測|はか}れるもの</th><th>{単位|たんい}</th></tr></thead>
     <tbody>
       <tr><td class="name"><i style="--c:#ef5b5b"></i>{温度|おんど}</td><td>{空気|くうき}のあたたかさ</td><td class="unit">℃</td></tr>
       <tr><td class="name"><i style="--c:#f6a900"></i>{照度|しょうど}</td><td>{明|あか}るさ</td><td class="unit">lx（ルクス）</td></tr>
       <tr><td class="name"><i style="--c:#7b61d1"></i>{距離|きょり}</td><td>センサーから{物|もの}までの{長|なが}さ</td><td class="unit">cm</td></tr>
       <tr><td class="name"><i style="--c:#0799cf"></i>{湿度|しつど}</td><td>{空気|くうき}のしめりぐあい</td><td class="unit">%</td></tr>
-      <tr><td class="name"><i style="--c:#18a06d"></i>{気圧|きあつ}</td><td>{空気|くうき}がおす{力|ちから}</td><td class="unit">hPa（ヘクトパスカル）</td></tr>
+      <tr><td class="name"><i style="--c:#18a06d"></i>{気圧|きあつ}</td><td>{空気|くうき}が{押|お}す{力|ちから}</td><td class="unit">hPa（ヘクトパスカル）</td></tr>
       <tr><td class="name"><i style="--c:#7fae1b"></i>{重力|じゅうりょく}</td><td>S-LiNKデバイスにかかる{力|ちから}の{大|おお}きさ。じっとしていると{約|やく}9.8</td><td class="unit">m/s²</td></tr>
       <tr><td class="name"><i style="--c:#5a6fd8"></i>{傾|かたむ}き</td><td>S-LiNKデバイスのかたむき</td><td class="unit">°（{度|ど}）</td></tr>
-      <tr><td class="name"><i style="--c:#9b51e0"></i>{動|うご}き<span class="tag free">S-LiNKデバイスなしでOK</span></td><td>パソコンのカメラにうつったものの{動|うご}きの{大|おお}きさ</td><td class="unit">なし</td></tr>
-      <tr><td class="name"><i style="--c:#ff7043"></i>{音量|おんりょう}<span class="tag free">S-LiNKデバイスなしでOK</span></td><td>パソコンのマイクにとどいた{音|おと}の{大|おお}きさ</td><td class="unit">なし</td></tr>
-      <tr><td class="name"><i style="--c:#12b0a0"></i>{水温|すいおん}<span class="tag ext">べつのセンサー</span></td><td>{水|みず}のあたたかさ</td><td class="unit">℃</td></tr>
-      <tr><td class="name"><i style="--c:#d8489a"></i>{酸素|さんそ}<span class="tag ext">べつのセンサー</span></td><td>{空気|くうき}の{中|なか}の{酸素|さんそ}のわりあい</td><td class="unit">%</td></tr>
-      <tr><td class="name"><i style="--c:#1492c8"></i>{電流|でんりゅう}<span class="tag ext">べつのセンサー</span></td><td>{電気|でんき}の{流|なが}れる{量|りょう}</td><td class="unit">A（アンペア）</td></tr>
-      <tr><td class="name"><i style="--c:#e07d10"></i>{電圧|でんあつ}<span class="tag ext">べつのセンサー</span></td><td>{電気|でんき}をおし{出|だ}す{力|ちから}</td><td class="unit">V（ボルト）</td></tr>
-      <tr><td class="name"><i style="--c:#3a9d4e"></i>{電力|でんりょく}<span class="tag ext">べつのセンサー</span></td><td>{電気|でんき}のはたらきの{大|おお}きさ</td><td class="unit">W（ワット）</td></tr>
+      <tr><td class="name"><i style="--c:#a0705a"></i>{入力|にゅうりょく}</td><td>アナログ A1 につないだものの{大|おお}きさ（0〜100）</td><td class="unit">なし</td></tr>
+      <tr><td class="name"><i style="--c:#9b51e0"></i>{動|うご}き<span class="tag free">PCカメラ</span></td><td>パソコンのカメラに{写|うつ}ったものの{動|うご}きの{大|おお}きさ</td><td class="unit">なし</td></tr>
+      <tr><td class="name"><i style="--c:#ff7043"></i>{音量|おんりょう}<span class="tag free">PCマイク</span></td><td>パソコンのマイクにとどいた{音|おと}の{大|おお}きさ</td><td class="unit">なし</td></tr>
+      <tr><td class="name"><i style="--c:#12b0a0"></i>{水温|すいおん}<span class="tag ext">プラグの{印|しるし}</span></td><td>{水|みず}のあたたかさ</td><td class="unit">℃</td></tr>
+      <tr><td class="name"><i style="--c:#d8489a"></i>{酸素|さんそ}<span class="tag ext">プラグの{印|しるし}</span></td><td>{空気|くうき}の{中|なか}の{酸素|さんそ}のわりあい</td><td class="unit">%</td></tr>
+      <tr><td class="name"><i style="--c:#1492c8"></i>{電流|でんりゅう}<span class="tag ext">プラグの{印|しるし}</span></td><td>{電気|でんき}の{流|なが}れる{量|りょう}</td><td class="unit">A（アンペア）</td></tr>
+      <tr><td class="name"><i style="--c:#e07d10"></i>{電圧|でんあつ}<span class="tag ext">プラグの{印|しるし}</span></td><td>{電気|でんき}を{押|お}し{出|だ}す{力|ちから}</td><td class="unit">V（ボルト）</td></tr>
+      <tr><td class="name"><i style="--c:#3a9d4e"></i>{電力|でんりょく}<span class="tag ext">プラグの{印|しるし}</span></td><td>{電気|でんき}のはたらきの{大|おお}きさ</td><td class="unit">W（ワット）</td></tr>
+      <tr><td class="name"><i style="--c:#3a4654"></i>AI {計測|けいそく}<span class="tag free">PCカメラ＋AI</span></td><td>カメラの{画像|がぞう}を AI に{見|み}せて、{数|かず}で{答|こた}えてもらいます</td><td class="unit">なし</td></tr>
     </tbody>
   </table>
 
-  <div class="cols" style="margin-top:4mm">
-    <div class="box" style="margin-top:0">
-      <span class="ttl"><span class="tag free" style="margin-left:0">S-LiNKデバイスなしでOK</span> のセンサー</span>
-      パソコンのカメラやマイクをつかいます。「カメラ（マイク）をつかってもいいですか」と{聞|き}かれたら、「{許可|きょか}」をえらびます。
+  <div class="cols" style="margin-top:3mm">
+    <div class="box small" style="margin-top:0">
+      <span class="ttl"><span class="tag free" style="margin-left:0">PCカメラ</span> <span class="tag free">PCマイク</span> のタイル</span>
+      パソコンのカメラやマイクを{使|つか}います。S-LiNKデバイスがなくても{測|はか}れます。タイルを{選|えら}ぶと「カメラ（マイク）を{使|つか}ってもいいですか」と{聞|き}かれるので、「{許可|きょか}」を{選|えら}びます。
     </div>
-    <div class="box" style="margin-top:0">
-      <span class="ttl"><span class="tag ext" style="margin-left:0">べつのセンサー</span> がいるもの</span>
-      タブをおすと、つなぐセンサーの{案内|あんない}が{出|で}ます。つなぎかたは{先生|せんせい}に{聞|き}いて、つないでから <span class="ui">OK</span> をおします。
+    <div class="box small" style="margin-top:0">
+      <span class="ttl"><span class="tag ext" style="margin-left:0">プラグの{印|しるし}</span> のタイル</span>
+      {別|べつ}のセンサーを S-LiNKデバイスにつないで{使|つか}います。タイルを{押|お}すと、つなぐセンサーの{案内|あんない}が{出|で}ます。つなぎ{方|かた}は{先生|せんせい}に{聞|き}いて、つないでから <span class="ui">OK</span> を{押|お}します。
     </div>
   </div>
-  <div class="cols wide-left" style="margin-top:4mm;align-items:center">
+  <div class="cols wide-left" style="margin-top:3mm;align-items:center">
     <div class="box tip small" style="margin-top:0">
-      <span class="ttl">「AI」と「{外部|がいぶ}」のタブ</span>
-      <b>AI</b> … カメラの{画像|がぞう}を AI に{見|み}せて、{数|かず}で{答|こた}えてもらいます。{登録|とうろく}がいるので、{先生|せんせい}といっしょにつかいましょう。<br>
-      <b>{外部|がいぶ}</b> … {太陽|たいよう}の{高|たか}さや{前|まえ}の{記録|きろく}など、{自分|じぶん}ではかっていないデータを{出|だ}します（9 の{章|しょう}）。
+      <span class="ttl">「{入力|にゅうりょく}」と「AI {計測|けいそく}」</span>
+      <b>{入力|にゅうりょく}</b> … S-LiNKデバイスの「アナログ A1」につないだ{部品|ぶひん}の{数|かず}を、0 から 100 で{出|だ}します。つなぐものは{先生|せんせい}に{聞|き}きます。<br>
+      <b>AI {計測|けいそく}</b> … 「{指|ゆび}は{何本|なんぼん}？」のように、{数|かず}で{答|こた}えられる{質問|しつもん}を{書|か}きます。{登録|とうろく}がいるので、{先生|せんせい}と{一緒|いっしょ}に{使|つか}いましょう。
     </div>
     <div>
-      <div class="shot" data-crop="0.345 0.318 0.31 0.365" style="width:62mm;margin:0 auto"><img src="img/shot-water.png" alt="センサーの準備の案内"></div>
-      <p class="cap">{水温|すいおん}のタブをおしたときの{案内|あんない}</p>
+      <div class="shot" data-crop="0.345 0.318 0.31 0.365" style="width:52mm;margin:0 auto"><img src="img/shot-water.png" alt="センサーの準備の案内"></div>
+      <p class="cap">{水温|すいおん}のタイルを{押|お}したときの{案内|あんない}</p>
     </div>
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>11</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>12</span></div>
 </section>
 
-<!-- ========== 11. 共有しよう（測定室） ========== -->
+<!-- ========== 13. 測定室で集めよう ========== -->
 <section class="page">
-  <div class="head"><span class="no">12</span><h2>{共有|きょうゆう}しよう</h2></div>
-  <h3>{測定室|そくていしつ}に{参加|さんか}する（みんなの{記録|きろく}を1つの{画面|がめん}にあつめる）</h3>
+  <div class="head"><span class="no">13</span><h2>{測定室|そくていしつ}で{集|あつ}めよう</h2></div>
+  <p class="lead">{測定室|そくていしつ}は、みんなの{記録|きろく}を1つの{画面|がめん}に{集|あつ}める{場所|ばしょ}です。{先生|せんせい}が{作|つく}ります。</p>
+
+  <h3>{測定室|そくていしつ}に{送|おく}る（{児童|じどう}）</h3>
   <div class="cols wide-right">
     <div>
-      <div class="shot" data-crop="0.312 0.366 0.376 0.27"><img src="img/shot-room.png" alt="測定室の画面"></div>
+      <div class="shot" data-crop="0 0.075 0.46 0.54" style="width:62mm;margin:0 auto"><img src="img/shot-roomsetup.png" alt="設定のページで測定室を選んだようす"></div>
+      <p class="cap">「{設定|せってい}」のページで{測定室|そくていしつ}を{選|えら}んだところ</p>
     </div>
     <ol class="steps small">
-      <li>{上|うえ}の{帯|おび}の <span class="ui">{測定室|そくていしつ}</span> をおして、<span class="ui">{参加|さんか}する</span> をおします。</li>
-      <li>{先生|せんせい}に{聞|き}いた6けたの ID と、{自分|じぶん}の{端末|たんまつ}の{名前|なまえ}を{入|い}れます。</li>
-      <li>{測定室|そくていしつ}の{名前|なまえ}をたしかめて、<span class="ui">{参加|さんか}する</span> をおします。</li>
+      <li>{先生|せんせい}からもらった URL を{開|ひら}きます。「{設定|せってい}」のページが{開|ひら}き、{測定室|そくていしつ}がもう{選|えら}ばれています。</li>
+      <li><b>この{端末|たんまつ}の{名前|なまえ}</b> に、{班|はん}の{名前|なまえ}などを{書|か}きます（{必|かなら}ず{書|か}きます。{自分|じぶん}の{名前|なまえ}は{書|か}きません）。</li>
+      <li><span class="ui">{始|はじ}める</span> を{押|お}します。{記録|きろく}が、{測定室|そくていしつ}に{送|おく}られます。</li>
     </ol>
   </div>
+  <p class="small" style="margin-top:1mm">URL がないときは、{測定室|そくていしつ}のところで「ID を{入|い}れて{参加|さんか}する…」を{選|えら}び、{先生|せんせい}に{聞|き}いた6けたの ID を{入|い}れて <span class="ui">{決定|けってい}</span> を{押|お}します。{上|うえ}の{帯|おび}の <span class="ui">{測定室|そくていしつ}</span> の{丸|まる}い{印|しるし}が{緑色|みどりいろ}なら、{送|おく}れています。メモと{写真|しゃしん}も{送|おく}られます。</p>
 
-  <p class="small">いまえらんでいるセンサーの{記録|きろく}が{送|おく}られます。<span class="ui">{測定室|そくていしつ}</span> のボタンの{丸|まる}い{印|しるし}が{緑色|みどりいろ}なら、{送|おく}れています。メモと{写真|しゃしん}も{送|おく}られ、{測定室|そくていしつ}のみんなが{見|み}られます（グラフの{印|しるし}をおすと、メモのわくが{出|で}ます）。</p>
-
-  <h3>みんなのグラフを{見|み}る・くらべる</h3>
-  <ol class="steps">
-    <li><span class="ui">{測定室|そくていしつ}</span> をおして <span class="ui">{別|べつ}タブで{測定室|そくていしつ}を{表示|ひょうじ}</span> をおします。{端末|たんまつ}ごとの{今|いま}の{数|かず}と{小|ちい}さなグラフがならんだページがひらきます。{測定室|そくていしつ}のページは、{上|うえ}の{帯|おび}がオレンジ{色|いろ}です。</li>
-    <li>くらべたい{端末|たんまつ}にチェックをつけて、<span class="ui">くらべる</span> をおします。えらんだ{端末|たんまつ}のグラフが、1まいに{重|かさ}なって{出|で}ます。{左|ひだり}のチェックで、{出|だ}すセンサーや{端末|たんまつ}をえらべます。<span class="ui">{並|なら}べる</span> をおすと、{上下|じょうげ}にならびます。</li>
+  <h3 style="margin-top:3mm">{測定室|そくていしつ}を{作|つく}る・{配|くば}る（{先生|せんせい}）</h3>
+  <ol class="steps small">
+    <li>{最初|さいしょ}の{画面|がめん}の「{測定室|そくていしつ}」の <span class="ui">＋ {測定室|そくていしつ}を{作|つく}る</span> を{押|お}して、{名前|なまえ}（6{年|ねん}1{組|くみ} など）を{入|い}れます。いくつでも{作|つく}れます。「{設定|せってい}」のページの「{新|あたら}しく{作|つく}る…」でも{作|つく}れます。</li>
+    <li>{測|はか}るものを{選|えら}んで「{設定|せってい}」のページに{進|すす}み、{測定室|そくていしつ}のところで、{作|つく}った{測定室|そくていしつ}を{選|えら}びます。</li>
+    <li><span class="ui">{設定|せってい}コピー</span> を{押|お}すと、{測|はか}るもの・{周期|しゅうき}・{写真|しゃしん}・{測定室|そくていしつ}が{入|はい}った URL がコピーされます。これを{児童|じどう}に{配|くば}ります。</li>
   </ol>
-  <div class="box tip">
-    <span class="ttl">はじめた{時間|じかん}がちがうときは</span>
-    グラフの{線|せん}を{左右|さゆう}にドラッグすると、その{端末|たんまつ}のグラフだけが{左右|さゆう}に{動|うご}きます。はじめた{時間|じかん}がちがっても、{山|やま}や{谷|たに}の{場所|ばしょ}をそろえてくらべられます。
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:2mm 0 1mm">
-      <div><div class="shot" data-crop="0.25 0.225 0.735 0.565"><img src="img/shot-share-before.png" alt="3つの班のグラフを重ねたようす"></div><p class="cap">{重|かさ}ねただけのとき</p></div>
-      <div><div class="shot" data-crop="0.25 0.225 0.735 0.565"><img src="img/shot-share-after.png" alt="線をドラッグして山をそろえたようす"></div><p class="cap">{線|せん}をドラッグしてそろえたところ</p></div>
-    </div>
-    「そろえる」の <span class="ui">はじまり</span> をおすと、みんなの{記録|きろく}のはじまりがそろいます。<span class="ui">{日|ひ}と{時刻|じこく}</span> をおすと、もとにもどります。
-  </div>
+  <p class="small">{一覧|いちらん}の <span class="ui">{設定|せってい}</span> で、{測定室|そくていしつ}の ID・{公開|こうかい}・{終了|しゅうりょう}ができます。{測定室|そくていしつ}の{名前|なまえ}を{押|お}すと、{測定室|そくていしつ}のページが{開|ひら}きます。{先生|せんせい}の{端末|たんまつ}は、{測定室|そくていしつ}を{選|えら}んで{始|はじ}めたときだけ{送|おく}ります。</p>
 
-  <p class="small" style="margin-top:2mm"><b>{測定室|そくていしつ}をつくるとき（{先生|せんせい}）</b> … <span class="ui">{測定室|そくていしつ}</span> をおして <span class="ui">{作成|さくせい}する</span> をおし、{測定室|そくていしつ}の{名前|なまえ}と{端末|たんまつ}の{名前|なまえ}を{入|い}れると、6けたの ID ができます。この ID をみんなに{知|し}らせます。</p>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>12</span></div>
+  <h3 style="margin-top:3mm">みんなのグラフを{見|み}る・{比|くら}べる</h3>
+  <p class="small">{測定室|そくていしつ}のページ（{上|うえ}の{帯|おび}がオレンジ{色|いろ}）には、{端末|たんまつ}ごとの{今|いま}の{数|かず}と{小|ちい}さなグラフが{並|なら}びます。{比|くら}べたい{端末|たんまつ}にチェックをつけて <span class="ui">くらべる</span> を{押|お}すと、グラフが1{枚|まい}に{重|かさ}なります。{線|せん}を{左右|さゆう}にドラッグすると、その{端末|たんまつ}のグラフだけが{動|うご}くので、{始|はじ}めた{時間|じかん}がちがっても、{山|やま}や{谷|たに}をそろえて{比|くら}べられます。</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:1mm auto 0;width:72%">
+    <div><div class="shot" data-crop="0.232 0.215 0.752 0.52"><img src="img/shot-share-before.png" alt="3つの班のグラフを重ねたようす"></div><p class="cap">{重|かさ}ねただけのとき</p></div>
+    <div><div class="shot" data-crop="0.232 0.215 0.752 0.52"><img src="img/shot-share-after.png" alt="線をドラッグして山をそろえたようす"></div><p class="cap">{線|せん}をドラッグしてそろえたところ</p></div>
+  </div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>13</span></div>
 </section>
 
-<!-- ========== 12. 記録をのこそう ========== -->
+<!-- ========== 14. リモートで見よう ========== -->
 <section class="page">
-  <div class="head"><span class="no">13</span><h2>{記録|きろく}をのこそう</h2></div>
+  <div class="head"><span class="no">14</span><h2>リモートで{見|み}よう</h2></div>
+  <p class="lead">{測|はか}っている{記録|きろく}を、{別|べつ}の{端末|たんまつ}（スマートフォンや、ほかのパソコン）で{見|み}られるようにします。{測定室|そくていしつ}は{使|つか}いません。</p>
 
-  <p>グラフや{表|ひょう}の{右上|みぎうえ}、「データ ○{件|けん}」のとなりに、3つのボタンがあります。</p>
-  <div class="shot" data-crop="0.232 0.196 0.752 0.066" style="margin-top:1.5mm"><img src="img/shot-graph.png" alt="ダウンロード・コピー・削除のボタン"></div>
-  <ul class="parts" style="margin-top:2mm;grid-template-columns:1fr">
-    <li style="padding-left:0"><b>ダウンロード</b> … {記録|きろく}を CSV というファイルにして、パソコンにのこします。{表計算|ひょうけいさん}ソフトでひらけます。{写真|しゃしん}があるときは、CSV と{写真|しゃしん}を1つにまとめた ZIP というファイルになります。</li>
-    <li style="padding-left:0"><b>コピー</b> … {記録|きろく}をコピーします。{表計算|ひょうけいさん}ソフトに、そのままはりつけられます（{写真|しゃしん}は{入|はい}りません）。</li>
-    <li style="padding-left:0"><b>{削除|さくじょ}</b> … いまえらんでいるセンサーの{記録|きろく}を、メモも{写真|しゃしん}もぜんぶ{消|け}します。おすと「{削除|さくじょ}しますか？」と{聞|き}かれます。</li>
-  </ul>
-
-  <h3>とじても、つづきから</h3>
-  <p>ページをとじたり、パソコンの{電源|でんげん}を{切|き}ったりしても、{記録|きろく}・メモ・{写真|しゃしん}は、そのパソコンのブラウザの{中|なか}にのこっています。つぎにひらくと、{前|まえ}の{画面|がめん}にもどります。</p>
-  <div class="shot" data-crop="0 0.185 1 0.8" style="width:140mm;margin:2mm auto 0"><img src="img/shot-restore.png" alt="ひらき直して、前の記録がもどったようす"></div>
-  <p class="cap">ひらき{直|なお}したところ。{下|した}に「{前|まえ}の{記録|きろく}のつづきから{表示|ひょうじ}しています」と{出|で}ます</p>
-  <ul class="small" style="margin:1mm 0 0;padding-left:6mm">
-    <li>ひらき{直|なお}したときは、{記録|きろく}は{止|と}まっています。<span class="ui">● {記録|きろく}をはじめる</span> をおすと、つづきの{番号|ばんごう}から{記録|きろく}します。</li>
-    <li>いらなくなった{記録|きろく}は、<span class="ui">{削除|さくじょ}</span> で{消|け}します。{消|け}すまで、のこっています。</li>
-    <li>のこるのは、{記録|きろく}したパソコンの{中|なか}だけです。ほかのパソコンで{見|み}たいときは、ダウンロードしてファイルにします。</li>
-  </ul>
+  <div class="cols wide-left">
+    <ol class="steps">
+      <li>{測|はか}る{画面|がめん}の{左|ひだり}の <span class="ui">リモートで{見|み}る</span> を{押|お}します。</li>
+      <li><span class="ui">{見|み}られるようにする</span> を{押|お}します。QR コードと URL が{出|で}ます。</li>
+      <li>{別|べつ}の{端末|たんまつ}で、QR コードを{読|よ}み{取|と}るか、URL を{開|ひら}きます。{今|いま}の{数|かず}とグラフが{見|み}られます。</li>
+      <li>やめるときは、もう{一度|いちど} <span class="ui">リモートで{見|み}る</span> を{押|お}して、<span class="ui">{見|み}られるのをやめる</span> を{押|お}します。</li>
+    </ol>
+    <div>
+      <div class="shot" data-crop="0.335 0.17 0.33 0.665"><img src="img/shot-remote.png" alt="リモートで見るの画面"></div>
+      <p class="cap">QR コードと URL が{出|で}たところ</p>
+    </div>
+  </div>
 
   <div class="box warn">
-    <span class="ttl">みんなでつかうパソコンでは</span>
-    {前|まえ}につかった{人|ひと}の{記録|きろく}や{写真|しゃしん}が、つぎの{人|ひと}にも{見|み}えます。つかいおわったら、<span class="ui">{削除|さくじょ}</span> をおして{消|け}しておきましょう。
+    <span class="ttl">{注意|ちゅうい}</span>
+    URL を{知|し}っている{人|ひと}は、{誰|だれ}でも{見|み}られます。{記録|きろく}のほかに、メモと{写真|しゃしん}も{見|み}られます。URL は、{見|み}せたい{人|ひと}にだけ{教|おし}えましょう。{先生|せんせい}と{一緒|いっしょ}に{使|つか}いましょう。
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>13</span></div>
+  <div class="box">
+    <span class="ttl">{覚|おぼ}えておこう</span>
+    <ul class="small" style="margin:0;padding-left:5mm">
+      <li>{見|み}られるようにしている{間|あいだ}は、<span class="ui">リモートで{見|み}る</span> のボタンに{緑色|みどりいろ}の{印|しるし}がつきます。</li>
+      <li>{見|み}る{側|がわ}に{出|で}る{数|かず}は、5{秒|びょう}ほどおくれます。</li>
+      <li>{一覧|いちらん}に{戻|もど}っても、<span class="ui">{見|み}られるのをやめる</span> を{押|お}すまでは、{最後|さいご}の{数|かず}のまま{見|み}られます。</li>
+      <li>その{記録|きろく}を{消|け}したとき、{別|べつ}の{記録|きろく}で「リモートで{見|み}る」を{始|はじ}めたとき、{測定室|そくていしつ}に{送|おく}る{記録|きろく}を{始|はじ}めたときは、{自動|じどう}で{見|み}られなくなります。</li>
+      <li>{測定室|そくていしつ}に{送|おく}っている{記録|きろく}では、このボタンは{出|で}ません（{測定室|そくていしつ}のページで{見|み}られます）。</li>
+    </ul>
+  </div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>14</span></div>
 </section>
 
-<!-- ========== 13. こまったときは ========== -->
+<!-- ========== 15. 困ったときは ========== -->
 <section class="page">
-  <div class="head"><span class="no">14</span><h2>こまったときは</h2></div>
+  <div class="head"><span class="no">15</span><h2>{困|こま}ったときは</h2></div>
 
   <dl class="qa">
     <dt>{右上|みぎうえ}の「センサー」が「{接続中|せつぞくちゅう}」にならない</dt>
-    <dd>USB ケーブルをさし{直|なお}します。それでもだめなら、{右上|みぎうえ}の「センサー {未接続|みせつぞく}」をおします。</dd>
+    <dd>USB ケーブルをさし{直|なお}します。それでもだめなら、{右上|みぎうえ}の「センサー {未接続|みせつぞく}」を{押|お}します。</dd>
+    <dt>タイルに「センサーをつなぐと{出|で}ます」と{出|で}ている</dt>
+    <dd>S-LiNKデバイスがつながっていません。つながると、{今|いま}の{数|かず}が{出|で}ます。つながる{前|まえ}でも、タイルを{選|えら}んで{先|さき}に{進|すす}めます。</dd>
     <dt>「S-LiNKデバイスが{接続|せつぞく}されていません」と{出|で}た</dt>
-    <dd>S-LiNKデバイスをつかうときは「いいえ」をおして、ケーブルをたしかめます。ないときは「はい」をおすと、デモモードになり、にせものの{数字|すうじ}で{画面|がめん}をためせます。もどるときは{上|うえ}の「{終了|しゅうりょう}」をおします。</dd>
-    <dt>グラフが{出|で}ない・「{記録|きろく}をはじめる」がおせない</dt>
-    <dd>{右上|みぎうえ}の「センサー」は{緑色|みどりいろ}（{接続中|せつぞくちゅう}）ですか。「{記録|きろく}をはじめる」はおしましたか。</dd>
-    <dt>カメラの{映像|えいぞう}が{出|で}ない・{写真|しゃしん}がとれない</dt>
-    <dd>カメラのわくに{理由|りゆう}が{出|で}ています。カメラをつかうことを「{許可|きょか}」しているか、ほかのアプリがカメラをつかっていないかをたしかめて、わくの「もう{一度|いちど}ためす」をおします。カメラのないパソコンでは、{写真|しゃしん}はとれません。</dd>
-    <dt>「{動|うご}き」「{音量|おんりょう}」がはかれない</dt>
-    <dd>カメラやマイクをつかうことを「{許可|きょか}」しているか、たしかめます。</dd>
-    <dt>「{外部|がいぶ}のデータは{見|み}るだけです」と{出|で}て、{記録|きろく}できない</dt>
-    <dd>「{外部|がいぶ}」だけをえらんでいます。<span class="ui">くらべる</span> を ON にして、センサーのタブと「{外部|がいぶ}」のタブをえらぶと、{記録|きろく}にならびます。</dd>
-    <dt>「しらべる」をおしても、AI の{答|こた}えが{出|で}ない</dt>
-    <dd>S-LiNKデバイスをつないでいますか。{登録|とうろく}の{案内|あんない}が{出|で}たときは、{先生|せんせい}に{聞|き}きます。「しらべる{記録|きろく}がありません」と{出|で}たときは、{先|さき}に{記録|きろく}します。</dd>
-    <dt>ひらいたら、{前|まえ}の{記録|きろく}が{出|で}てきた</dt>
-    <dd>{前|まえ}の{記録|きろく}がのこっているからです。つづきから{記録|きろく}できます。いらないときは <span class="ui">{削除|さくじょ}</span> をおします。</dd>
-    <dt>「ほかのタブでも{開|ひら}いているので、このタブの{記録|きろく}は{保存|ほぞん}されません」と{出|で}た</dt>
-    <dd>このページを2つのタブでひらいています。このお{知|し}らせが{出|で}たほうのタブをとじて、{先|さき}にひらいていたタブをつかいます。</dd>
-    <dt>{長|なが}い{時間|じかん}はかっていたら、{記録|きろく}がとびとびになった</dt>
-    <dd>このページがほかのタブやウィンドウのうしろにかくれると、{記録|きろく}がおそくなります。はかっているあいだは、このページを{前|まえ}に{出|だ}したままにします。パソコンがスリープすると、{記録|きろく}は{止|と}まります。</dd>
+    <dd>S-LiNKデバイスを{使|つか}うときは「いいえ」を{押|お}して、ケーブルを{確|たし}かめます。ないときは「はい」を{押|お}すと、デモモードになり、{偽物|にせもの}の{数字|すうじ}で{画面|がめん}を{試|ため}せます。{戻|もど}るときは{上|うえ}の「{終了|しゅうりょう}」を{押|お}します。</dd>
+    <dt>「{始|はじ}める」を{押|お}しても、{記録|きろく}が{始|はじ}まらない</dt>
+    <dd>{右上|みぎうえ}の「センサー」は{緑色|みどりいろ}（{接続中|せつぞくちゅう}）ですか。つながると{始|はじ}まります。「AI {計測|けいそく}」は、{質問|しつもん}を{書|か}いてから <span class="ui">● {記録|きろく}を{始|はじ}める</span> を{押|お}します。</dd>
+    <dt>「この{端末|たんまつ}の{名前|なまえ}を{書|か}いてください」と{出|で}て、{始|はじ}められない</dt>
+    <dd>{測定室|そくていしつ}に{送|おく}るときは、{端末|たんまつ}の{名前|なまえ}がいります。{班|はん}の{名前|なまえ}などを{書|か}きます。</dd>
+    <dt>カメラの{映像|えいぞう}が{出|で}ない・「{動|うご}き」「{音量|おんりょう}」が{測|はか}れない</dt>
+    <dd>カメラやマイクを{使|つか}うことを「{許可|きょか}」しているか、ほかのアプリが{使|つか}っていないかを{確|たし}かめます。カメラのないパソコンでは、{写真|しゃしん}は{撮|と}れません。</dd>
+    <dt>メモのわくに「{写真|しゃしん}を{撮|と}る」がない</dt>
+    <dd>カメラを{使|つか}わない{記録|きろく}だからです。{写真|しゃしん}をつけたいときは、「{設定|せってい}」のページで <span class="ui">カメラの{写真|しゃしん}も{残|のこ}す</span> にチェックを{入|い}れて{始|はじ}めます。</dd>
+    <dt>「{調|しら}べる」を{押|お}しても、AI の{答|こた}えが{出|で}ない</dt>
+    <dd>S-LiNKデバイスをつないでいますか。{登録|とうろく}の{案内|あんない}が{出|で}たときは、{先生|せんせい}に{聞|き}きます。「{調|しら}べる{記録|きろく}がありません」と{出|で}たときは、{先|さき}に{記録|きろく}します。</dd>
+    <dt>「この{記録|きろく}は、ほかのタブで{開|ひら}いています」と{出|で}た</dt>
+    <dd>{同|おな}じ{記録|きろく}を2つのタブで{開|ひら}こうとしています。{先|さき}に{開|ひら}いていたタブを{使|つか}います。</dd>
+    <dt>{前|まえ}の{記録|きろく}が{見|み}つからない</dt>
+    <dd>{記録|きろく}は、{測|はか}ったパソコンの、{同|おな}じブラウザの{中|なか}にだけ{残|のこ}ります。ほかのパソコンで{見|み}たいときは、<span class="ui">ファイルに{残|のこ}す</span> でファイルにして、<span class="ui">ファイルから{戻|もど}す</span> で{戻|もど}します。</dd>
+    <dt>{長|なが}い{時間|じかん}{測|はか}っていたら、{記録|きろく}がとびとびになった</dt>
+    <dd>このページがほかのタブやウィンドウのうしろにかくれると、{記録|きろく}がおそくなります。{測|はか}っている{間|あいだ}は、このページを{前|まえ}に{出|だ}したままにします。パソコンがスリープすると、{記録|きろく}は{止|と}まります。</dd>
   </dl>
-  <p class="small" style="margin-top:2mm">それでもなおらないときは、{先生|せんせい}に{聞|き}きましょう。</p>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>14</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>15</span></div>
 </section>
 
 <!-- ========== 16. （高度な使い方）プログラム解析 ========== -->
 <section class="page adv">
-  <div class="head"><span class="no">15</span><h2>（{高度|こうど}な{使|つか}い{方|かた}）プログラム{解析|かいせき}</h2></div>
-  <p class="lead">{測定室|そくていしつ}にあつめた{記録|きろく}を、{自分|じぶん}のプログラムから{読|よ}んでつかえます（{先生|せんせい}むけ）。</p>
+  <div class="head"><span class="no">16</span><h2>（{高度|こうど}な{使|つか}い{方|かた}）プログラム{解析|かいせき}</h2></div>
+  <p class="lead">{測定室|そくていしつ}に{集|あつ}めた{記録|きろく}を、{自分|じぶん}のプログラムから{読|よ}んで{使|つか}えます（{先生|せんせい}{向|む}け）。</p>
 
   <div class="shot" data-crop="0 0 1 0.1">
     <img src="img/shot-share-json.png" alt="公開中の測定室のページの上の帯">
-    <span class="pin" style="left:91%;top:80%">1</span>
+    <span class="pin" style="left:85.6%;top:80%">1</span>
   </div>
   <ol class="steps" style="margin-top:2.5mm">
-    <li>{測定室|そくていしつ}をつくった{人|ひと}が、{測定室|そくていしつ}を「{公開|こうかい}する」にします。{測定室|そくていしつ}のページの{上|うえ}の{帯|おび}に <span class="ui">JSON</span> ボタンが{出|で}ます（{公開|こうかい}していない{間|あいだ}は{出|で}ません）。</li>
-    <li><span class="ui">JSON</span> をおすと、その{測定室|そくていしつ}の{測定|そくてい}の{結果|けっか}が、JSON という{形|かたち}（プログラムが{読|よ}みやすい{文字|もじ}のならび）で、{新|あたら}しいタブに{出|で}ます。</li>
-    <li>そのタブの URL が、{測定|そくてい}の{結果|けっか}を{返|かえ}す Web API です。この URL を{自分|じぶん}のプログラムから{読|よ}めば、{値|あたい}をつかえます（グラフを{自分|じぶん}でつくる、{値|あたい}が{大|おお}きくなったら{知|し}らせる、など）。
+    <li>{測定室|そくていしつ}を{作|つく}った{人|ひと}が、{測定室|そくていしつ}を「{公開|こうかい}する」にします（{最初|さいしょ}の{画面|がめん}の{測定室|そくていしつ}の <span class="ui">{設定|せってい}</span>）。{測定室|そくていしつ}のページの{上|うえ}の{帯|おび}に <span class="ui">JSON</span> ボタンが{出|で}ます（{公開|こうかい}していない{間|あいだ}は{出|で}ません）。</li>
+    <li><span class="ui">JSON</span> を{押|お}すと、その{測定室|そくていしつ}の{測定|そくてい}の{結果|けっか}が、JSON という{形|かたち}（プログラムが{読|よ}みやすい{文字|もじ}の{並|なら}び）で、{新|あたら}しいタブに{出|で}ます。</li>
+    <li>そのタブの URL が、{測定|そくてい}の{結果|けっか}を{返|かえ}す Web API です。この URL を{自分|じぶん}のプログラムから{読|よ}めば、{値|あたい}を{使|つか}えます（グラフを{自分|じぶん}で{作|つく}る、{値|あたい}が{大|おお}きくなったら{知|し}らせる、など）。
       <pre class="code">https://logdb.699.jp/r/（測定室の内部の ID）?format=json</pre>
     </li>
   </ol>
@@ -872,13 +919,13 @@
   <h3>JSON の{中身|なかみ}（おもなもの）</h3>
   <table class="keys">
     <tr><td><code>room</code></td><td>{測定室|そくていしつ}の{名前|なまえ}（<code>name</code>）など</td></tr>
-    <tr><td><code>devices</code></td><td>{参加|さんか}している{端末|たんまつ}のならび。{端末|たんまつ}ごとに、{下|した}のものが{入|はい}っています</td></tr>
+    <tr><td><code>devices</code></td><td>{参加|さんか}している{端末|たんまつ}の{並|なら}び。{端末|たんまつ}ごとに、{下|した}のものが{入|はい}っています</td></tr>
     <tr><td>　<code>name</code></td><td>{端末|たんまつ}の{名前|なまえ}</td></tr>
-    <tr><td>　<code>sensors</code></td><td>センサーのならび（<code>key</code>・<code>name</code>・<code>unit</code>）</td></tr>
-    <tr><td>　<code>lastValues</code></td><td>いまの{値|あたい}（{例|れい}: <code>{"temperature": 25.3, "humidity": 48.2}</code>）</td></tr>
+    <tr><td>　<code>sensors</code></td><td>センサーの{並|なら}び（<code>key</code>・<code>name</code>・<code>unit</code>）</td></tr>
+    <tr><td>　<code>lastValues</code></td><td>{今|いま}の{値|あたい}（{例|れい}: <code>{"temperature": 25.3, "humidity": 48.2}</code>）</td></tr>
     <tr><td>　<code>rowCount</code></td><td>{記録|きろく}の{数|かず}</td></tr>
-    <tr><td>　<code>startedAt</code></td><td>{記録|きろく}をはじめた{時刻|じこく}（1970{年|ねん}からのミリ{秒|びょう}）</td></tr>
-    <tr><td>　<code>summary.points</code></td><td>{記録|きろく}。<code>[番号, はじめからの時間（ミリ秒）, 値, 値, …]</code> のならびです。{値|あたい}は <code>sensors</code> の{順|じゅん}。{多|おお}いときは300{点|てん}までに{間引|まび}かれます</td></tr>
+    <tr><td>　<code>startedAt</code></td><td>{記録|きろく}を{始|はじ}めた{時刻|じこく}（1970{年|ねん}からのミリ{秒|びょう}）</td></tr>
+    <tr><td>　<code>summary.points</code></td><td>{記録|きろく}。<code>[番号, 始めからの時間（ミリ秒）, 値, 値, …]</code> の{並|なら}びです。{値|あたい}は <code>sensors</code> の{順|じゅん}。{多|おお}いときは300{点|てん}までに{間引|まび}かれます</td></tr>
   </table>
 
   <div class="cols" style="grid-template-columns:1.45fr 1fr;margin-top:1mm">
@@ -899,14 +946,14 @@ for d in data["devices"]:
     <div class="box warn" style="margin-top:3.5mm">
       <span class="ttl">{気|き}をつけること</span>
       <ul>
-        <li>つかえるのは、{測定室|そくていしつ}を{公開|こうかい}している{間|あいだ}だけです。{公開|こうかい}をやめると、{読|よ}めなくなります（エラーになります）。</li>
-        <li>{公開|こうかい}している{間|あいだ}は、URL を{知|し}っている{人|ひと}はだれでも、{測定|そくてい}の{値|あたい}・メモ・{写真|しゃしん}を{見|み}られます。</li>
+        <li>{使|つか}えるのは、{測定室|そくていしつ}を{公開|こうかい}している{間|あいだ}だけです。{公開|こうかい}をやめると、{読|よ}めなくなります（エラーになります）。</li>
+        <li>{公開|こうかい}している{間|あいだ}は、URL を{知|し}っている{人|ひと}は{誰|だれ}でも、{測定|そくてい}の{値|あたい}・メモ・{写真|しゃしん}を{見|み}られます。</li>
         <li>{端末|たんまつ}は5{秒|びょう}ごとに{値|あたい}を{送|おく}ります。プログラムから{読|よ}むのも、5{秒|びょう}に1{回|かい}くらいまでにします。</li>
-        <li>{測定室|そくていしつ}は、さいごに{値|あたい}が{送|おく}られてから4{週間|しゅうかん}で{消|き}えます。</li>
+        <li>{測定室|そくていしつ}は、{最後|さいご}に{値|あたい}が{送|おく}られてから4{週間|しゅうかん}で{消|き}えます。</li>
       </ul>
     </div>
   </div>
-  <div class="foot"><span>AkaDako Multi Cloud Logger(β) つかいかた</span><span>15</span></div>
+  <div class="foot"><span>AkaDako Multi Cloud Logger(β) 使い方</span><span>16</span></div>
 </section>
 
 <script>

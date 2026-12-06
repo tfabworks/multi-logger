@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>測定室 - AkaDako Multi Cloud Logger</title>
 <!-- 記録の保存先（IndexedDB）。手元の記録をくらべる（?local=…）・測定室の「自分の記録を足す」「自分の一覧にとりこむ」で使う。読めなくても測定室は動く -->
+<script src="v2db.js"></script>
+<!-- 記録の保存先（IndexedDB）。手元の記録をくらべる（?local=…）・測定室の「自分の記録を足す」「自分の一覧にとりこむ」で使う。読めなくても測定室は動く -->
 <style>
   /* 見た目とグラフの描き方は、手元で測定する画面（Multi Cloud Logger。../akadako-multi/index.html）にそろえている。
      カード・現在値・グラフ・表・ボタンの形は同じで、帯と背景とボタンの色だけをオレンジ系にして、
@@ -386,8 +388,8 @@
         <button id="btn-settings" class="primary-btn ghost" type="button">設定</button>
       </span>
       <button id="btn-json" class="primary-btn ghost" type="button" hidden title="この測定室のデータを JSON で開く（外部プログラムから参照する形。公開中だけ）">JSON</button>
-      <!-- 説明書（アプリと同じ manual.pdf）の「共有しよう」の章を、別のタブで開く。説明書のページが増減したら #page= の数字を直す -->
-      <a id="btn-help" class="primary-btn ghost" href="manual.pdf#page=13" target="_blank" rel="noopener" title="使い方の説明書（PDF）の「共有しよう」のページを開く">？ 使い方</a>
+      <!-- 説明書（アプリと同じ manual.pdf）の「測定室で集めよう」の章を、別のタブで開く。説明書のページが増減したら #page= の数字を直す -->
+      <a id="btn-help" class="primary-btn ghost" href="manual.pdf#page=14" target="_blank" rel="noopener" title="使い方の説明書（PDF）の「測定室で集めよう」のページを開く">？ 使い方</a>
     </div>
   </header>
 
@@ -2531,7 +2533,7 @@
   async function startLocal(recIds) {
     document.title = '記録をくらべる - AkaDako Multi Cloud Logger';
     $('room-name').textContent = '記録をくらべる';
-    $('btn-help').href = 'manual.pdf';   // 「共有しよう」のページではなく、説明書のはじめから
+    $('btn-help').href = 'manual.pdf';   // 「測定室で集めよう」のページではなく、説明書のはじめから
     $('btn-help').title = '使い方の説明書（PDF）を開く';
     $('tools').hidden = true;
     var sorry = function (text) { showView('list'); showEmpty(text); $('empty-back').hidden = false; };

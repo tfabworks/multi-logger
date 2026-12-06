@@ -53,7 +53,7 @@
     board: { boardSignedUid: async () => [1, 2, 3, 4], version: { type: 2, major: 3, minor: 1 } },
     onDisconnected() {},
     disconnect() { this.isConnected = false; },
-    analog: () => 0,
+    analog: () => 37.4 + Math.sin(seconds() / 5) * 6,
     fetchTemperature: async () => temperature(holding() ? 32.4 : 24.6) + noise(0.04),
     fetchHumidity: async () => humidity(holding() ? 71 : 47.5) + noise(0.15),
     fetchBrightness: async () => brightness(holding() ? 60 : 520) + noise(6),
@@ -78,7 +78,7 @@
   // 「しらべる」の要求は、文のはじめが「あなたは小学生に理科を教える先生です」で始まる。それ以外（AI のタブ）は数字を 1 つ答える
   const short = time => String(time || "").replace(/\.\d$/, "");   // 10:15:41.8 → 10:15:41
   function researchAnswer(text) {
-    const sum = /\n(.+?)（(.*?)）: 最小 ([-\d.]+)（.*?）、最大 ([-\d.]+)（(.*?)）、平均 [-\d.]+、はじめ ([-\d.]+)、おわり ([-\d.]+)/.exec(text);
+    const sum = /\n(.+?)（(.*?)）: 最小 ([-\d.]+)（.*?）、最大 ([-\d.]+)（(.*?)）、平均 [-\d.]+、(?:はじめ|始め) ([-\d.]+)、(?:おわり|終わり) ([-\d.]+)/.exec(text);
     if (!sum) return "記録の数が少ないので、まだよく分かりません。もう少し長く記録してみましょう。";
     const [, name, unit, , max, maxAt, first, last] = sum;
     const memos = [...((text.split("[メモ]")[1] || "").split("[")[0]).matchAll(/([\d:.]+) 「(.+?)」/g)].map(m => ({ at: short(m[1]), text: m[2] }));

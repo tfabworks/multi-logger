@@ -1,9 +1,8 @@
 name: Deploy to GitHub Pages
 
 # main の中身を、そのままいちばん上（https://log.699.jp/）に出す。
-# テスト版（v2 ブランチ）は v2/ フォルダ（https://log.699.jp/v2/）に入れて、いっしょに出す。
-# v2 ブランチに push したときは、v2 ブランチの .github/workflows/v2-deploy.yml が、このワークフローを main で動かす
-# （github-pages の環境は main からしかデプロイできないので、v2 から直接は出さない）
+# 前の版（v1 のタグ。2026-12 に v2 を本番にする前のもの）は v1/ フォルダ（https://log.699.jp/v1/）に入れて、いっしょに出す。
+# v1 の説明書（manual.pdf）も、タグの中のものが v1/ に出る
 on:
   push:
     branches: [main]
@@ -28,13 +27,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      # テスト版。取れなくても（v2 ブランチを消したあとなど）、本番の配信は止めない
-      - name: Add the test version (v2 branch) under v2/
+      # 前の版。取れなくても（タグを消したあとなど）、本番の配信は止めない
+      - name: Add the previous version (tag v1) under v1/
         uses: actions/checkout@v4
         continue-on-error: true
         with:
-          ref: v2
-          path: v2
+          ref: v1
+          path: v1
+      # v1/ の中の .git・.github は、出さない
+      - name: Drop repository metadata from v1/
+        run: rm -rf v1/.git v1/.github
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
