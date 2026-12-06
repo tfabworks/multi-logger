@@ -25,7 +25,7 @@
 <p>S-LiNKデバイスを USB でつなぎ、距離センサーの前で、手や本を <b>1 秒に 1 往復くらい</b>、近づけたり遠ざけたりしながら測ってください（10〜60 cm くらいの間）。3 通りを 10 秒ずつ、あわせて約 30 秒かかります。</p>
 <p><button id="go">つないで、測る</button> <span id="state"></span></p>
 <table>
-  <thead><tr><th>読み方</th><th>10 秒の回数</th><th>1 秒あたり</th><th>間隔の平均</th><th>間隔の最大</th><th>0.15 秒をこえた割合</th><th>値が変わった回数</th><th>値の幅（cm）</th></tr></thead>
+  <thead><tr><th>読み方</th><th>10 秒の、新しい読み取りの回数</th><th>1 秒あたり</th><th>間隔の平均</th><th>間隔の最大</th><th>0.15 秒をこえた割合</th><th>値が変わった回数</th><th>値の幅（cm）</th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
 <p class="note">A: アプリが今使っている読み方（中央値 9 回）。B: 同じ読み方で、中央値を外したもの。C: ライブラリの中のセンサーを直接読むもの（100 ミリ秒の待ちも中央値も無い）。<br>
@@ -42,38 +42,44 @@
   const lines = [];
   function log(text) { lines.push(text); $("out").value = lines.join("\n"); }
 
-  async function run(name, read) {
+  // 5 ミリ秒おきに読みに行く。ライブラリは、前に読んでから 100 ミリ秒のあいだは、すぐに前の値を返す（＝センサーまで行っていない）。
+  // そこで、返事に 3 ミリ秒より長くかかった読み取りだけを「センサーまで行った、新しい読み取り」と数える（direct のときは、全部が新しい読み取り）
+  async function run(name, read, direct) {
     $("state").textContent = `${name} を測っています…`;
-    const times = [], values = [];
-    let errors = 0;
+    const times = [], values = [], costs = [];
+    let errors = 0, calls = 0;
     const start = performance.now();
     while (performance.now() - start < DURATION) {
+      const t0 = performance.now();
       try {
         const value = await read();
-        times.push(performance.now());
-        values.push(Number(value));
+        const t1 = performance.now();
+        calls += 1;
+        if (direct || t1 - t0 > 3) { times.push(t1); values.push(Number(value)); costs.push(t1 - t0); }
       } catch (error) {
         errors += 1;
         if (errors > 20) { log(`${name}: 読めませんでした（${error && error.message || error}）`); break; }
-        await sleep(20);
       }
+      await sleep(5);
     }
-    const gaps = times.slice(1).map((t, i) => t - times[i]);
-    const mean = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 0;
-    const max = gaps.length ? Math.max(...gaps) : 0;
-    const slow = gaps.length ? gaps.filter(g => g > 150).length / gaps.length : 0;
-    const changes = values.slice(1).filter((v, i) => v !== values[i]).length;
+    const max = list => list.reduce((a, b) => Math.max(a, b), 0);
+    const min = list => list.reduce((a, b) => Math.min(a, b), Infinity);
+    const avg = list => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
+    const gaps = times.slice(1).map((t, n) => t - times[n]);
+    const mean = avg(gaps), slow = gaps.length ? gaps.filter(g => g > 150).length / gaps.length : 0;
+    const changes = values.slice(1).filter((v, n) => v !== values[n]).length;
     const finite = values.filter(Number.isFinite);
-    const span = finite.length ? Math.max(...finite) - Math.min(...finite) : 0;
+    const span = finite.length ? max(finite) - min(finite) : 0;
     const row = document.createElement("tr");
-    [name, times.length, (times.length / (DURATION / 1000)).toFixed(1), `${mean.toFixed(0)} ms`, `${max.toFixed(0)} ms`, `${(slow * 100).toFixed(0)} %`, changes, span.toFixed(1)]
+    [name, times.length, (times.length / (DURATION / 1000)).toFixed(1), `${mean.toFixed(0)} ms`, `${max(gaps).toFixed(0)} ms`, `${(slow * 100).toFixed(0)} %`, changes, span.toFixed(1)]
       .forEach(text => { const cell = document.createElement("td"); cell.textContent = text; row.append(cell); });
     $("rows").append(row);
-    log(`${name}: n=${times.length} rate=${(times.length / (DURATION / 1000)).toFixed(1)}/s mean=${mean.toFixed(0)}ms max=${max.toFixed(0)}ms over150=${(slow * 100).toFixed(0)}% changes=${changes} span=${span.toFixed(1)} errors=${errors}`);
+    log(`${name}: n=${times.length} rate=${(times.length / (DURATION / 1000)).toFixed(1)}/s mean=${mean.toFixed(0)}ms max=${max(gaps).toFixed(0)}ms over150=${(slow * 100).toFixed(0)}% changes=${changes} span=${span.toFixed(1)} readCost=${avg(costs).toFixed(0)}ms(max ${max(costs).toFixed(0)}) calls=${calls} errors=${errors}`);
     // 間隔のちらばり（50 ミリ秒きざみ）
     const bins = {};
     gaps.forEach(g => { const key = Math.min(500, Math.floor(g / 50) * 50); bins[key] = (bins[key] || 0) + 1; });
     log(`   gaps(ms:count) ${Object.keys(bins).map(Number).sort((a, b) => a - b).map(key => `${key}${key === 500 ? "+" : ""}:${bins[key]}`).join(" ")}`);
+    log(`   first values ${values.slice(0, 25).map(v => Number.isFinite(v) ? v.toFixed(1) : "?").join(" ")}`);
   }
 
   $("go").addEventListener("click", async () => {
@@ -95,7 +101,7 @@
       board.opticalDistanceSamplesSize = size;
       board.opticalDistanceSamples = [];
       if (board.vl53l0x && typeof board.vl53l0x.readRangeContinuousMillimeters === "function") {
-        await run("C 直接読む", async () => (await board.vl53l0x.readRangeContinuousMillimeters()) / 10);
+        await run("C 直接読む", async () => (await board.vl53l0x.readRangeContinuousMillimeters()) / 10, true);
       } else {
         log("C 直接読む: このライブラリでは、センサーを直接さわれませんでした");
       }
