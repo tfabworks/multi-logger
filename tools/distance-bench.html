@@ -30,8 +30,9 @@
 </table>
 <p class="note">A: アプリが今使っている読み方（中央値 9 回）。B: 同じ読み方で、中央値を外したもの。C: ライブラリの中のセンサーを直接読むもの（100 ミリ秒の待ちも中央値も無い）。<br>
 0.1 秒ごとの記録に使えるのは、「1 秒あたり」が 10 に近く、「0.15 秒をこえた割合」が小さく、「値の幅」が手の動きどおりに出ている読み方です。</p>
-<p>結果（この文字を、そのまま貼って送ってください）:</p>
+<p>結果（<b>「終わりました」と出てから</b>、「結果をコピー」を押して、貼って送ってください。さいごの行が END なら、全部そろっています）:</p>
 <textarea id="out" readonly></textarea>
+<p><button id="copy" disabled>結果をコピー</button> <span id="copied" class="note"></span></p>
 <script>
 (() => {
   "use strict";
@@ -45,20 +46,22 @@
   // 5 ミリ秒おきに読みに行く。ライブラリは、前に読んでから 100 ミリ秒のあいだは、すぐに前の値を返す（＝センサーまで行っていない）。
   // そこで、返事に 3 ミリ秒より長くかかった読み取りだけを「センサーまで行った、新しい読み取り」と数える（direct のときは、全部が新しい読み取り）
   async function run(name, read, direct) {
-    $("state").textContent = `${name} を測っています…`;
+    $("state").textContent = `${name} を測っています…（まだ終わっていません）`;
+    log(`${name}: start`);
     const times = [], values = [], costs = [];
     let errors = 0, calls = 0;
     const start = performance.now();
     while (performance.now() - start < DURATION) {
       const t0 = performance.now();
       try {
-        const value = await read();
+        const value = await Promise.race([read(), new Promise((resolve, reject) => setTimeout(() => reject(new Error("2 秒待っても返事がありません")), 2000))]);
         const t1 = performance.now();
         calls += 1;
         if (direct || t1 - t0 > 3) { times.push(t1); values.push(Number(value)); costs.push(t1 - t0); }
       } catch (error) {
         errors += 1;
-        if (errors > 20) { log(`${name}: 読めませんでした（${error && error.message || error}）`); break; }
+        if (errors === 1) log(`${name}: first error: ${error && error.message || error}`);
+        if (errors > 4) { log(`${name}: 読めませんでした（${error && error.message || error}）`); break; }
       }
       await sleep(5);
     }
@@ -82,8 +85,14 @@
     log(`   first values ${values.slice(0, 25).map(v => Number.isFinite(v) ? v.toFixed(1) : "?").join(" ")}`);
   }
 
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("out").value); $("copied").textContent = "コピーしました"; }
+    catch (error) { $("out").select(); $("copied").textContent = "コピーできませんでした。上の文字を全部えらんで、コピーしてください"; }
+  });
   $("go").addEventListener("click", async () => {
     $("go").disabled = true;
+    $("copy").disabled = true;
+    $("copied").textContent = "";
     $("rows").replaceChildren();
     lines.length = 0;
     if (!lib) { $("state").textContent = "akadako.js を読みこめませんでした"; return; }
@@ -105,7 +114,9 @@
       } else {
         log("C 直接読む: このライブラリでは、センサーを直接さわれませんでした");
       }
-      $("state").textContent = "終わりました";
+      log("END（ここまで出ていれば、全部終わっています）");
+      $("state").textContent = "終わりました。下の「結果をコピー」を押してください";
+      $("copy").disabled = false;
     } catch (error) {
       console.error(error);
       $("state").textContent = `できませんでした: ${error && error.message || error}`;

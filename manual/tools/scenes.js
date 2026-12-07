@@ -1,6 +1,6 @@
 // 説明書の画面写真を撮るための台本。URL の #scene=名前 で場面を選ぶ。
 // アプリの画面を、子どもが使うのと同じ順番でボタンを押して進める。アプリ本体（index.html）では使わない。
-// 進み方は、トップページ（測るものを選ぶ）→「設定へ →」→「設定」のページ →「始める」→ 測る画面。
+// 進み方は、トップページ（測るものを選ぶ）→「測定へ →」→「設定」のダイアログ →「始める」→ 測る画面 →「記録を始める」。
 (() => {
   "use strict";
 
@@ -92,7 +92,7 @@
     $("connectBtn").click();
     await wait(1500);
   }
-  // トップページで選んで「設定へ →」。設定のページが出る
+  // トップページで選んで「測定へ →」。「設定」のダイアログが出る
   async function toSetup(keys) {
     await ready();
     keys.forEach(key => tile(key).click());
@@ -100,17 +100,20 @@
     $("chooseGo").click();
     await wait(300);
   }
-  // 設定のページで「カメラの写真も残す」を ON にして、写真の周期を選ぶ
+  // 「設定」のダイアログで「カメラの写真も残す」を ON にして、写真の周期を選ぶ
   async function photoOn(value) {
     $("startPhotoOn").click();
     await wait(600);
     $("startPhotoMode").value = value;
   }
-  // 「始める」。にせもののデバイスは、つないでから 14〜40 秒が「手でにぎっている」あいだなので、始める直前につなぐ
+  // 「始める」で測る画面に行き、「記録を始める」を押す（「始める」だけでは、記録は始まらない）。
+  // にせもののデバイスは、つないでから 14〜40 秒が「手でにぎっている」あいだなので、始める直前につなぐ
   async function begin() {
     await connect();
     $("startOk").click();
-    await wait(500);
+    await wait(400);
+    $("recordBtn").click();
+    await wait(100);
   }
   // 60 秒ぶん記録して止める。「記録を、残しますか？」には「残す」
   async function finish() {
@@ -149,7 +152,7 @@
       blur();
     },
 
-    // 「設定」のページ（カメラの写真を残す、にしたところ）
+    // 「設定」のダイアログ（カメラの写真を残す、にしたところ）
     async setup() {
       await ready();
       await connect();
@@ -294,6 +297,8 @@
       $("chooseGo").click();
       await wait(300);
       $("startOk").click();
+      await wait(400);
+      $("recordBtn").click();
       await wait(8000);
       $("recordBtn").click();
       await wait(300);
@@ -334,7 +339,7 @@
       blur();   // リンクの枠（フォーカス）を消す
     },
 
-    // 設定のページで、測定室を選んだところ（先生が作った「6年1組」。端末の名前を書く）
+    // 「設定」のダイアログで、測定室を選んだところ（先生が作った「6年1組」。端末の名前を書く）
     async roomsetup() {
       await ready();
       await connect();

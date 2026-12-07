@@ -723,6 +723,10 @@
       font-size: .78rem;
       font-weight: 700;
     }
+    /* 横軸の切りかえ（時刻｜経過時間）。説明の行の「横軸：」のすぐ後ろに置く */
+    .x-seg { display: inline-flex; margin: 0 2px; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; vertical-align: middle; }
+    .x-seg button { min-height: 24px; padding: 1px 10px; border: 0; color: var(--muted); background: white; font: inherit; font-weight: 800; cursor: pointer; }
+    .x-seg button[aria-pressed="true"] { color: white; background: var(--blue); }
 
     .chart-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .view-toggle--mini { padding: 3px; border-radius: 12px; }
@@ -1480,7 +1484,7 @@
 
     /* ===== v2: 画面の切りかえ（一覧／選ぶ／測る） ===== */
     .v2-off { display: none !important; }
-    body[data-view="home"] .measure-only, body[data-view="choose"] .measure-only, body[data-view="setup"] .measure-only { display: none !important; }
+    body[data-view="home"] .measure-only, body[data-view="choose"] .measure-only { display: none !important; }
     .title-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .rec-name { color: white; font-size: .95rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .95; }
     .home-view, .choose-view { display: grid; gap: 16px; }
@@ -1498,10 +1502,12 @@
     .start-row select { min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; color: var(--ink); background: white; font: inherit; font-weight: 800; }
     .start-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; cursor: pointer; }
     .start-check input { width: 22px; height: 22px; accent-color: var(--blue); cursor: pointer; }
-    .setup-view { display: grid; gap: 16px; }
-    .setup-view[hidden] { display: none; }
-    .setup-card { max-width: 560px; }
-    .setup-lead { margin: 0 0 12px; font-size: 1.05rem; font-weight: 900; }
+    dialog.setup-dialog { width: min(600px, calc(100% - 24px)); max-height: calc(100vh - 24px); overflow: auto; text-align: left; }
+    .setup-body { display: grid; gap: 14px; padding: 22px 24px; }
+    .setup-body h3 { margin: 0; font-size: 1.3rem; }
+    .setup-lead { margin: 0; font-size: 1.05rem; font-weight: 900; }
+    .setup-body .start-rows { margin: 0; }
+    .setup-seg .start-check { margin-right: 10px; }
     .start-row--top { align-items: start; }
     .start-row--top > span { min-height: 44px; display: flex; align-items: center; }
     .setup-room { display: grid; gap: 8px; min-width: 0; font-weight: 800; }
@@ -1526,14 +1532,15 @@
     .remote-btn.on .ind-dot { display: inline-block; }
     .remote-btn[hidden], #remoteOff[hidden], #remoteOn[hidden], #remoteDialog .dialog-actions button[hidden] { display: none; }
     #remoteOn .lesson-url { margin-top: 10px; }
-    .setup-rules { max-width: 560px; padding: 10px 18px; border: 1px dashed var(--line); border-radius: 16px; background: rgba(255,255,255,.7); }
+    .setup-rules { padding: 10px 18px; border: 1px dashed var(--line); border-radius: 16px; background: rgba(255,255,255,.7); }
     .setup-rules[hidden], .setup-rules-note[hidden] { display: none; }
     .setup-rules > summary { cursor: pointer; color: var(--muted); font-size: .9rem; font-weight: 900; }
     .setup-rules-lead { margin: 8px 0 2px; color: var(--muted); font-size: .82rem; font-weight: 700; }
     .setup-rules .start-check { display: flex; min-height: 38px; font-size: .92rem; }
-    p.setup-rules-note { max-width: 560px; margin: 0; padding: 8px 14px; border-radius: 12px; color: var(--muted); background: rgba(255,255,255,.7); font-size: .85rem; font-weight: 800; }
+    p.setup-rules-note { margin: 0; padding: 8px 14px; border-radius: 12px; color: var(--muted); background: var(--sky); font-size: .85rem; font-weight: 800; }
     .setup-limit { margin: -4px 0 0 calc(7.5em + 12px); color: var(--muted); font-size: .8rem; font-weight: 700; }
-    .setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .setup-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 4px; }
+    .setup-actions #startCancel { margin-right: auto; }
     p.start-warn { margin: 0; padding: 10px 14px; border-radius: 12px; color: #9a5b00; background: #fff5dc; font-size: .88rem; font-weight: 800; }
     .start-photo { display: grid; gap: 10px; }
     .start-photo[hidden] { display: none; }
@@ -1619,9 +1626,11 @@
     .tile-value.live { color: var(--sensor-color); font-size: 1rem; }
     .tile-value.mark { line-height: 1; }   /* つないで使うセンサーの印（抜けているプラグの絵） */
     .tile-value.mark svg { display: block; width: 60px; height: 24px; margin-top: 2px; }
-    .tile-check { position: absolute; top: -8px; right: -8px; display: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: white; background: var(--sensor-color); font-size: .85rem; font-weight: 900; box-shadow: 0 0 0 2px white; }
+    /* 右上の四角（チェックボックスの形）: いくつも選べることが、見て分かるように、選ぶ前から出しておく */
+    .tile-check { position: absolute; top: 7px; right: 7px; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #8fa1af; border-radius: 5px; color: transparent; background: white; font-size: .85rem; font-weight: 900; line-height: 1; }
+    .tile-name { padding-right: 24px; }
     .tile[aria-pressed="true"] { border-color: var(--sensor-color); background: color-mix(in srgb, var(--sensor-color) 9%, white); }
-    .tile[aria-pressed="true"] .tile-check { display: grid; }
+    .tile[aria-pressed="true"] .tile-check { color: white; border-color: var(--sensor-color); background: var(--sensor-color); }
     .tile.locked { cursor: default; opacity: .78; }
     /* トップページの上の枠: 見出し・タイル・「自分で測っていないデータ」・ボタンを 1 つの枠にまとめる */
     .choose-back { justify-self: start; }
@@ -1823,7 +1832,7 @@
       <button id="chooseBack" class="tool-btn choose-back" type="button">← 戻る</button>
       <!-- 見出し・タイル・ボタンを 1 つの枠に入れる（下の「これまでの記録」「測定室」と同じ作り） -->
       <article class="choose-card choose-main">
-        <h2 id="chooseTitle">測るものを選ぶ</h2>
+        <h2 id="chooseTitle">測るものを選ぶ（複数可）</h2>
         <div id="chooseOwn" class="tiles"></div>
         <details id="chooseExtBox" class="choose-ext" hidden>
           <summary>自分で測っていないデータ（天気・太陽の高さ・前の記録）</summary>
@@ -1831,57 +1840,11 @@
           <div id="chooseExt" class="tiles"></div>
         </details>
         <div class="choose-actions">
-          <button id="chooseGo" class="home-new" type="button" disabled>設定へ →</button>
+          <button id="chooseGo" class="home-new" type="button" disabled>測定へ →</button>
           <span id="chooseHint" class="choose-hint"></span>
           <button id="homeSame" class="home-sub" type="button" hidden>前と同じ組で始める<small id="homeSameText"></small></button>
         </div>
       </article>
-    </section>
-
-    <!-- ===== 「設定」のページ: トップページの「設定へ」のあと（と、先生が配った URL を開いたとき）。記録の周期と、写真の記録を決める ===== -->
-    <section id="setupView" class="setup-view" hidden>
-      <div class="choose-head"><h2>設定</h2></div>
-      <article class="choose-card setup-card">
-        <p id="startLead" class="setup-lead"></p>
-        <div class="start-rows">
-          <label class="start-row"><span>記録の周期</span><select id="startInterval"></select></label>
-          <p id="startLimit" class="setup-limit"></p>
-          <label class="start-row"><span>写真の記録</span><span class="start-check"><input id="startPhotoOn" type="checkbox">カメラの写真も残す</span></label>
-          <div id="startPhotoBox" class="start-photo" hidden>
-            <div class="start-cam"><video id="startVideo" playsinline muted aria-label="カメラの映像"></video><span id="startCamNote" class="start-cam-note" hidden></span></div>
-            <p class="start-warn">顔や名前など、個人情報が写らないように、カメラの位置や向きを調整してください</p>
-            <label class="start-row"><span>写真の周期</span><select id="startPhotoMode"></select></label>
-          </div>
-          <!-- 測定室: この記録を、どの測定室に送るか（いつも「使わない」から）。選んだ測定室は、「設定コピー」の URL にも入る -->
-          <div class="start-row start-row--top"><span>測定室</span>
-            <div class="setup-room">
-              <select id="startRoomSel" aria-label="測定室"></select>
-              <div id="startRoomOpenForm" class="setup-room-line" hidden><input id="startRoomName" type="text" maxlength="40" placeholder="測定室の名前（6年1組 など）" aria-label="測定室の名前"><button id="startRoomOpenGo" class="tool-btn" type="button">作成</button></div>
-              <div id="startRoomJoinForm" class="setup-room-form" hidden>
-                <div class="setup-room-line"><input id="startRoomCode" type="text" inputmode="numeric" maxlength="7" placeholder="測定室 ID（6 桁）" autocomplete="off" aria-label="測定室 ID（6 桁の数字）"><button id="startRoomJoinGo" class="tool-btn" type="button" disabled>決定</button></div>
-                <span id="startRoomFound" class="setup-room-found"></span>
-              </div>
-              <p id="startRoomErr" class="setup-room-err" hidden></p>
-            </div>
-          </div>
-          <label id="startDevRow" class="start-row" hidden><span>この端末の名前<small class="start-must">必ず書く</small></span><input id="startDev" type="text" maxlength="30" placeholder="1 班 など" required></label>
-        </div>
-      </article>
-      <!-- 配るときの決まり: 先生が、「設定コピー」の URL に入れる（その URL で開いた端末だけに効く。鍵ではなく、授業の進め方をそろえるためのもの） -->
-      <details id="startRules" class="setup-rules">
-        <summary>配るときの決まり（先生）</summary>
-        <p class="setup-rules-lead">チェックを入れて「設定コピー」を押すと、その URL で開いた端末では、次のようになります。</p>
-        <label class="start-check"><input type="checkbox" data-rule="noai">AI の「調べる」を出さない</label>
-        <label class="start-check"><input type="checkbox" data-rule="noremote">「リモートで見る」を出さない</label>
-        <label class="start-check"><input type="checkbox" data-rule="nophoto">写真を測定室に送らない（写真は、その端末にだけ残る）</label>
-        <label class="start-check"><input type="checkbox" data-rule="lock">記録の周期・写真・測定室を変えさせない</label>
-      </details>
-      <p id="startRulesNote" class="setup-rules-note" hidden></p>
-      <div class="setup-actions">
-        <button id="startCancel" class="home-sub" type="button">キャンセル</button>
-        <button id="startCopy" class="home-sub" type="button" title="この設定の「設定」のページを開く URL をコピーする">設定コピー</button>
-        <button id="startOk" class="home-new" type="button">始める</button>
-      </div>
     </section>
 
     <!-- ===== トップページの下半分: これまでの記録と測定室 ===== -->
@@ -1903,12 +1866,12 @@
             <button id="homeDelete" class="tool-btn delete" type="button" disabled title="チェックを付けた記録を消す">消す</button>
           </div>
           <ul id="homeList" class="home-list"></ul>
-          <p id="homeEmpty" class="home-empty">まだ記録がありません。上で選んで、「設定へ」を押しましょう。</p>
+          <p id="homeEmpty" class="home-empty">まだ記録がありません。上で選んで、「測定へ」を押しましょう。</p>
         </article>
         <article class="home-card home-rooms">
           <h2>測定室</h2>
           <ul id="homeRooms" class="home-list"></ul>
-          <p id="homeRoomsEmpty" class="home-empty">みんなの記録を 1 つの画面に集めます。先生が作って、始める前の「設定」のページで選びます。</p>
+          <p id="homeRoomsEmpty" class="home-empty">みんなの記録を 1 つの画面に集めます。先生が作って、始める前の「設定」の画面で選びます。</p>
           <button id="homeRoomBtn" class="tool-btn" type="button">＋ 測定室を作る</button>
           <div id="homeRoomForm" class="home-room-form" hidden>
             <input id="homeRoomName" type="text" maxlength="40" placeholder="測定室の名前（6年1組 など）" aria-label="測定室の名前">
@@ -1962,7 +1925,7 @@
             <span id="camCount" class="cam-count" hidden></span>
             <div id="camNote" class="cam-note" hidden><span id="camNoteText"></span><button id="camRetry" type="button">もう一度試す</button></div>
           </div>
-          <!-- 写真の記録は、トップページの「設定へ」のあとの「設定」のページで決める（ここには出さない。値は、この select に入れて使う） -->
+          <!-- 写真の記録は、トップページの「測定へ」のあとの「設定」のダイアログで決める（ここには出さない。値は、この select に入れて使う） -->
           <label class="interval-row" hidden>写真の記録
             <select id="photoMode" title="記録している間、カメラの写真を記録のメモとして残します。「自動」は、値が大きく変わったときに撮ります">
               <option value="off" selected>OFF</option>
@@ -2197,6 +2160,56 @@
   </dialog>
 
   <!-- 記録を止めたとき・記録中に一覧へ戻るとき: ここまでの記録を、残すか消すか -->
+  <!-- ===== 「設定」のダイアログ: トップページの「測定へ」のあと（と、先生が配った URL を開いたとき）。記録の表示方法・記録の周期・写真の記録・測定室を決める ===== -->
+  <dialog id="setupDialog" class="setup-dialog" aria-labelledby="setupTitle">
+    <div class="setup-body">
+      <h3 id="setupTitle">設定</h3>
+      <p id="startLead" class="setup-lead"></p>
+        <div class="start-rows">
+          <div class="start-row"><span>記録の表示方法</span><span class="setup-seg" role="radiogroup" aria-label="記録の表示方法">
+            <label class="start-check"><input type="radio" name="startView" value="chart" checked>グラフ</label>
+            <label class="start-check"><input type="radio" name="startView" value="table">表</label>
+          </span></div>
+          <label class="start-row"><span>記録の周期</span><select id="startInterval"></select></label>
+          <p id="startLimit" class="setup-limit"></p>
+          <label class="start-row"><span>写真の記録</span><span class="start-check"><input id="startPhotoOn" type="checkbox">カメラの写真も残す</span></label>
+          <div id="startPhotoBox" class="start-photo" hidden>
+            <div class="start-cam"><video id="startVideo" playsinline muted aria-label="カメラの映像"></video><span id="startCamNote" class="start-cam-note" hidden></span></div>
+            <p class="start-warn">顔や名前など、個人情報が写らないように、カメラの位置や向きを調整してください</p>
+            <label class="start-row"><span>写真の周期</span><select id="startPhotoMode"></select></label>
+          </div>
+          <!-- 測定室: この記録を、どの測定室に送るか（いつも「使わない」から）。選んだ測定室は、「配布用設定コピー」の URL にも入る -->
+          <div class="start-row start-row--top"><span>測定室</span>
+            <div class="setup-room">
+              <select id="startRoomSel" aria-label="測定室"></select>
+              <div id="startRoomOpenForm" class="setup-room-line" hidden><input id="startRoomName" type="text" maxlength="40" placeholder="測定室の名前（6年1組 など）" aria-label="測定室の名前"><button id="startRoomOpenGo" class="tool-btn" type="button">作成</button></div>
+              <div id="startRoomJoinForm" class="setup-room-form" hidden>
+                <div class="setup-room-line"><input id="startRoomCode" type="text" inputmode="numeric" maxlength="7" placeholder="測定室 ID（6 桁）" autocomplete="off" aria-label="測定室 ID（6 桁の数字）"><button id="startRoomJoinGo" class="tool-btn" type="button" disabled>決定</button></div>
+                <span id="startRoomFound" class="setup-room-found"></span>
+              </div>
+              <p id="startRoomErr" class="setup-room-err" hidden></p>
+            </div>
+          </div>
+          <label id="startDevRow" class="start-row" hidden><span>この端末の名前<small class="start-must">必ず書く</small></span><input id="startDev" type="text" maxlength="30" placeholder="1 班 など" required></label>
+        </div>
+      <!-- 設定を配布する時の決まり: 先生が、「配布用設定コピー」の URL に入れる（その URL で開いた端末だけに効く。鍵ではなく、授業の進め方をそろえるためのもの） -->
+      <details id="startRules" class="setup-rules">
+        <summary>設定を配布する時の決まり（先生）</summary>
+        <p class="setup-rules-lead">チェックを入れて「配布用設定コピー」を押すと、その URL で開いた端末では、次のようになります。</p>
+        <label class="start-check"><input type="checkbox" data-rule="noai">AI の「調べる」を出さない</label>
+        <label class="start-check"><input type="checkbox" data-rule="noremote">「リモートで見る」を出さない</label>
+        <label class="start-check"><input type="checkbox" data-rule="nophoto">写真を測定室に送らない（写真は、その端末にだけ残る）</label>
+        <label class="start-check"><input type="checkbox" data-rule="lock">記録の周期・写真・測定室を変えさせない</label>
+      </details>
+      <p id="startRulesNote" class="setup-rules-note" hidden></p>
+      <div class="setup-actions">
+        <button id="startCancel" class="home-sub" type="button">キャンセル</button>
+        <button id="startCopy" class="home-sub" type="button" title="この設定の「設定」の画面を開く URL をコピーする">配布用設定コピー</button>
+        <button id="startOk" class="home-new" type="button">始める</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="keepDialog" aria-labelledby="keepTitle">
     <div class="dialog-body">
       <h3 id="keepTitle">記録を、残しますか？</h3>
@@ -2257,7 +2270,7 @@
       <div class="room-state" id="roomState"><span class="ind-dot"></span><span id="roomStateText">なし</span></div>
       <div class="room-sub" id="roomSub"></div>
       <div class="room-sub" id="roomMemoNote" hidden>記録のほか、メモと写真も測定室に送られます</div>
-      <!-- 測っているとちゅうで、この記録を測定室に送りはじめる（「設定」のページの測定室と同じ選び方） -->
+      <!-- 測っているとちゅうで、この記録を測定室に送りはじめる（「設定」のダイアログの測定室と同じ選び方） -->
       <div id="roomPick" class="room-form" hidden>
         <label><span>送る測定室</span><select id="roomPickSel"></select></label>
         <div id="roomPickNew" class="setup-room-line" hidden><input id="roomPickName" type="text" maxlength="40" placeholder="測定室の名前（6年1組 など）" aria-label="測定室の名前"><button id="roomPickCreate" class="room-btn" type="button">作成</button></div>
@@ -3316,6 +3329,28 @@
         const text = date.toLocaleTimeString("ja-JP", { hour12: false });
         return fine ? `${text}.${Math.floor(date.getMilliseconds() / 100)}` : text;
       }
+      function dayText(t) { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; }
+      // 経過時間の書き方（1時間5分・3分20秒・12秒）。stepSec: 目もりのきざみ（1 分以上なら、秒は書かない）／fine: 0.1 秒の位まで
+      function elapsedText(ms, stepSec, fine) {
+        const sign = ms < 0 ? "−" : "", tenth = Math.round(Math.abs(ms) / 100);
+        let sec = fine ? Math.floor(tenth / 10) : Math.round(Math.abs(ms) / 1000);
+        const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+        sec %= 60;
+        const secText = fine ? `${sec}.${tenth % 10}` : String(sec);
+        if (h) return `${sign}${h}時間${m ? `${m}分` : ""}`;
+        if (m) return `${sign}${m}分${(sec || (fine && tenth % 10)) && (!stepSec || stepSec < 60) ? `${secText}秒` : ""}`;
+        return `${sign}${secText}秒`;
+      }
+      // 経過時間の 0 にする時刻: この記録の、いちばんはじめの 1 件
+      function recFirstMs() {
+        let first = null;
+        activeKeys().forEach(key => {
+          const one = dataStore[key] && dataStore[key][0];
+          if (one && (first === null || one.time.getTime() < first)) first = one.time.getTime();
+        });
+        return first;
+      }
+      function elapsedFrom() { return xMode === "elapsed" ? recFirstMs() : null; }
 
       const els = {
         connectBtn: document.getElementById("connectBtn"),
@@ -3465,6 +3500,7 @@
       let board = null;
       let selectedSensor = "temperature";
       let viewMode = "chart";       // "chart" | "table"
+      let xMode = "time";           // 横軸: "time" 時刻 / "elapsed" 経過時間（記録の 1 件目から）
       let aiMode = false;           // true の間は左パネルにカメラ映像を出す
       let isRecording = false;
       let loopRunning = false;
@@ -3575,6 +3611,8 @@
 
       function showToast(message) {
         clearTimeout(toastTimer);
+        const host = [...document.querySelectorAll("dialog[open]")].filter(dialog => dialog.matches(":modal")).pop() || document.body;
+        if (els.toast.parentElement !== host) host.append(els.toast);
         els.toast.textContent = message;
         els.toast.classList.add("show");
         toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
@@ -3627,7 +3665,6 @@
         else target.textContent = text;
       }
 
-      let autoStartPending = false;   // 「設定」の「始める」で来た。読めるようになったら、記録を始める（tryAutoStart）
       function setConnectionUI(connected, text = connected ? "接続中" : "未接続") {
         els.statusText.textContent = text;
         els.statusChip.classList.toggle("connected", connected);
@@ -3637,7 +3674,6 @@
         els.connectBtn.title = connected ? text : `${text}（押すと、もう一度探します）`;
         els.connectState.textContent = connected ? "接続中" : "未接続";
         els.recordBtn.disabled = !canReadAny();
-        if (connected) tryAutoStart();
         if (!connected) {
           if (!canReadAny()) stopRecording();
           oxygenCorrectionRate = null;   // S-LiNKデバイスが変われば校正はやり直し
@@ -4151,12 +4187,25 @@
         const keys = viewKeys();
         els.chartTitle.textContent = `${activeName(keys)}の変化`;
         const label = key => `${sensors[key].name}${unitSuffix(sensors[key])}`;
-        els.chartDescription.textContent = keys.length < 2
-          ? `横軸：時刻　縦軸：${label(keys[0])}`
-          : !isOverlay() ? `横軸：時刻（共通）　縦軸：上から ${keys.map(label).join("・")}`
-          : overlayAxes(keys).length === 1 ? `横軸：時刻　縦軸：${keys.map(label).join("・")}（共通の軸）`
-          : `横軸：時刻　縦軸：${overlayAxes(keys).map((members, a) => `${OVERLAY_SIDES[a]} ${members.map(n => label(keys[n])).join("と")}`).join("・")}`;
-        if (keys.some(key => EXT_AMEDAS[key])) els.chartDescription.textContent += "　出典：気象庁（アメダス）";
+        const rest = keys.length < 2
+          ? `　縦軸：${label(keys[0])}`
+          : !isOverlay() ? `（共通）　縦軸：上から ${keys.map(label).join("・")}`
+          : overlayAxes(keys).length === 1 ? `　縦軸：${keys.map(label).join("・")}（共通の軸）`
+          : `　縦軸：${overlayAxes(keys).map((members, a) => `${OVERLAY_SIDES[a]} ${members.map(n => label(keys[n])).join("と")}`).join("・")}`;
+        // 「横軸：」の後ろは、押して切りかえる（時刻｜経過時間）
+        const seg = document.createElement("span");
+        seg.className = "x-seg";
+        seg.setAttribute("role", "group");
+        seg.setAttribute("aria-label", "横軸");
+        [["time", "時刻"], ["elapsed", "経過時間"]].forEach(([mode, text]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.x = mode;
+          button.textContent = text;
+          button.setAttribute("aria-pressed", String(xMode === mode));
+          seg.append(button);
+        });
+        els.chartDescription.replaceChildren("横軸：", seg, rest + (keys.some(key => EXT_AMEDAS[key]) ? "　出典：気象庁（アメダス）" : ""));
       }
 
       // タブを押したとき: 「比べる」が OFF なら切り替え、ON なら追加する
@@ -4486,6 +4535,11 @@
         store.touchUi();
       }
 
+      function setXMode(mode) {
+        xMode = mode === "elapsed" ? "elapsed" : "time";
+        updateHeadings();
+        refreshView();
+      }
       function refreshView() {
         syncExternal();
         if (viewMode === "table") renderTable();
@@ -4507,6 +4561,8 @@
         return {
           keys,
           fine: keys.some(key => fineTime[key]),
+          from: elapsedFrom(),   // 経過時間で出すときの 0 の時刻
+          multiDay: (() => { const data = dataStore[selectedSensor]; return data.length > 1 && data[0].time.toDateString() !== data[data.length - 1].time.toDateString(); })(),   // 日をまたぐ記録は、時刻に日付も付ける
           noteLabel: !isCompare() && sensors[selectedSensor].noteLabel || null
         };
       }
@@ -4518,7 +4574,7 @@
           cell.textContent = text;
           return cell;
         };
-        const cells = [th("番号"), th("時刻"), ...cols.keys.map(key => th(`${sensors[key].name}${unitSuffix(sensors[key])}`))];
+        const cells = [th("番号"), th(cols.from !== null ? "経過時間" : "時刻"), ...cols.keys.map(key => th(`${sensors[key].name}${unitSuffix(sensors[key])}`))];
         if (cols.noteLabel) {
           const cell = th(cols.noteLabel);
           cell.className = "note-head";
@@ -4547,7 +4603,7 @@
 
       function renderTable() {
         const cols = tableColumns();
-        const sig = `${cols.keys.join("+")}|${cols.fine}|${cols.noteLabel || ""}`;
+        const sig = `${cols.keys.join("+")}|${cols.fine}|${cols.noteLabel || ""}|${cols.from}|${cols.multiDay}`;
         const data = dataStore[selectedSensor];
         els.tableEmpty.hidden = data.length > 0;
 
@@ -4582,7 +4638,7 @@
           const no = document.createElement("td");
           const time = document.createElement("td");
           no.textContent = String(item.seq);
-          time.textContent = timeText(item.time, cols.fine);
+          time.textContent = cols.from !== null ? elapsedText(ms - cols.from, 0, cols.fine) : `${cols.multiDay ? `${dayText(ms)} ` : ""}${timeText(item.time, cols.fine)}`;
           row.append(no, time);
           cols.keys.forEach(key => {
             const cell = document.createElement("td");
@@ -4634,18 +4690,21 @@
 
       // 時刻の目もり。t0〜t1 の間の、切りのよい時刻（この端末の時計で、きざみの倍数）と、そのラベル
       const TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];   // 秒
-      function timeTicks(t0, t1, want) {
+      // from: 経過時間で数えるときの 0 の時刻（無ければ時刻）。date: その目もりの下に書く日付（左端と、日が変わった所）
+      function timeTicks(t0, t1, want, from = null) {
         const span = t1 - t0;
         if (!(span > 0)) return [];
         const stepSec = TICK_STEPS.find(sec => span / (sec * 1000) <= want) || Math.ceil(span / want / 86400000) * 86400;
-        const step = stepSec * 1000, base = new Date(t0).getTimezoneOffset() * 60000;   // この端末の時計の 0 時が基準
-        const crossesDay = new Date(t0).toDateString() !== new Date(t1).toDateString();
+        const elapsed = from !== null;
+        const step = stepSec * 1000, base = elapsed ? from : new Date(t0).getTimezoneOffset() * 60000;   // この端末の時計の 0 時が基準
         const out = [];
+        let lastDay = "";
         for (let t = Math.ceil((t0 - base) / step) * step + base; t <= t1; t += step) {
           const d = new Date(t), hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
-          const label = stepSec < 60 ? `${hm}:${String(d.getSeconds()).padStart(2, "0")}`
-            : crossesDay && d.getHours() === 0 && d.getMinutes() === 0 ? `${d.getMonth() + 1}/${d.getDate()}` : hm;   // 日をまたぐ記録は、0 時の所に日付
-          out.push({ t, label });
+          const label = elapsed ? elapsedText(t - from, stepSec) : stepSec < 60 ? `${hm}:${String(d.getSeconds()).padStart(2, "0")}` : hm;
+          const day = dayText(t), date = !elapsed && day !== lastDay ? day : "";
+          lastDay = day;
+          out.push({ t, label, date });
         }
         return out;
       }
@@ -4711,19 +4770,30 @@
         ctx.textBaseline = "top";
         // 時刻の目もりは、切りのよい時刻（10 秒ごと、1 分ごと、1 時間ごと…）に引く。ノートに写しやすく、「午後 2 時ごろが最高」と読み取れるように。
         // 記録が 1〜2 件で切りのよい時刻が入らないときは、両はしの時刻を書く
-        let xTicks = timeTicks(times[0], times[times.length - 1], width < 500 ? 4 : 6);
+        const from = elapsedFrom();
+        let xTicks = timeTicks(times[0], times[times.length - 1], width < 500 ? 4 : 6, from);
         if (xTicks.length < 2) {
-          const clock = t => new Date(t).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          xTicks = [...new Set([times[0], times[times.length - 1]])].map(t => ({ t, label: clock(t) }));
+          const clock = t => from !== null ? elapsedText(t - from, 0, true) : new Date(t).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          xTicks = [...new Set([times[0], times[times.length - 1]])].map((t, n) => ({ t, label: clock(t), date: from === null && n === 0 ? dayText(t) : "" }));
         }
-        xTicks.forEach(({ t, label }) => {
+        // 時刻の下に、日付（左端と、日が変わった所）。経過時間のときは、左下に「いつから」を書く
+        const dateFont = `${small ? 9 : 11}px system-ui, sans-serif`, tickFont = ctx.font;
+        xTicks.forEach(({ t, label, date }) => {
           const x = xOfTime(t);
           ctx.beginPath();
           ctx.moveTo(x, plotTop);
           ctx.lineTo(x, plotBottom);
           ctx.stroke();
           ctx.fillText(label, x, plotBottom + 16);   // 枠と時刻の間に「写真の帯」が入る
+          if (date) { ctx.font = dateFont; ctx.fillText(date, x, plotBottom + 31); ctx.font = tickFont; }
         });
+        if (from !== null) {
+          ctx.font = dateFont;
+          ctx.textAlign = "left";
+          ctx.fillText(`${dayText(from)} ${timeText(new Date(from), false)} から`, margin.left, plotBottom + 31);
+          ctx.textAlign = "center";
+          ctx.font = tickFont;
+        }
 
         let panels = [];
         const dataFor = key => key === selectedSensor ? data : sliceByTime(dataStore[key], times[0], times[times.length - 1]);
@@ -5190,7 +5260,8 @@
           return w;
         };
         // 時刻（線の上端。右端に近いときは線の左へ）
-        const timeLabel = timeText(primary.time, fineTime[selectedSensor]);
+        const hoverFrom = elapsedFrom();
+        const timeLabel = hoverFrom !== null ? `経過 ${elapsedText(ms - hoverFrom, 0, fineTime[selectedSensor])}` : `${dayText(ms)} ${timeText(primary.time, fineTime[selectedSensor])}`;
         ctx.font = font;
         const timeW = ctx.measureText(timeLabel).width + pad * 2;
         drawBox(timeLabel, x + 8 + timeW > g.left + g.width ? x - 8 - timeW : x + 8, g.top + 2, "rgba(58, 69, 80, .9)", "white");
@@ -6585,7 +6656,7 @@
       const memRecs = new Map();  // 保存できないときの、記録の見出しの置き場
       function uiState() {
         return {
-          overlay, view: viewMode,
+          overlay, view: viewMode, xMode,
           interval: els.intervalSelect.value, photoMode: els.photoMode.value, aiPrompt: els.aiPrompt.value,
           seq: { ...seqCounters }, fine: { ...fineTime }, hidden: [...hiddenKeys]
         };
@@ -6806,6 +6877,8 @@
         syncCamUse();
         applyRecRules();
         renderRoom(); shareLoop();   // この記録を測定室に送るか（noRoom）で、印と送信を合わせる
+        xMode = ui.xMode === "elapsed" ? "elapsed" : "time";
+        updateHeadings();
         setViewMode(ui.view);
         renderPhotoCount();
         updateSummary();
@@ -6823,7 +6896,7 @@
         const rec = {
           id: V2DB.newId("r"), name: "", createdAt: now, updatedAt: now, keys: [...keys], sensors: {},
           interval: Number(interval), startedAt: null, endedAt: null, count: 0, photoCount: 0, fine: false, source: "local",
-          ui: { interval, view: "chart", hidden: [], photoMode: String(options.photoMode || "off") }, noRoom: Boolean(options.noRoom), rules: Array.isArray(options.rules) ? [...options.rules] : [],
+          ui: { interval, view: options.view === "table" ? "table" : "chart", hidden: [], photoMode: String(options.photoMode || "off") }, noRoom: Boolean(options.noRoom), rules: Array.isArray(options.rules) ? [...options.rules] : [],
           place: { pref: place.pref, station: place.station, chosen: place.chosen }, prev: keys.includes("xPrev") ? prev : null
         };
         keys.forEach(key => { const sensor = sensors[key]; if (sensor) rec.sensors[key] = { name: sensor.name, unit: sensor.unit, decimals: sensor.decimals, color: sensor.color }; });
@@ -6944,7 +7017,7 @@
         }
       }
       // 作成者が「自身のデータ共有」を外したとき（share: false）は、測定室を管理するだけでデータは送らない
-      // 「設定」のページで測定室を「使わない」まま始めた記録（noRoom）は、測定室に入っていても送らない
+      // 「設定」のダイアログで測定室を「使わない」まま始めた記録（noRoom）は、測定室に入っていても送らない
       function recNoRoom() { return Boolean(curRec && curRec.noRoom); }
       // 先生が配った URL の決まり（noai・noremote・nophoto・lock）。その記録を開いているあいだ、効く
       function recRule(name) { return Boolean(curRec && Array.isArray(curRec.rules) && curRec.rules.includes(name)); }
@@ -7172,7 +7245,7 @@
         setIndicator(roomUi.state, tSending ? state : "off");
         if (!t) {
           roomUi.stateText.textContent = "使っていません";
-          roomUi.sub.textContent = curRec ? "この記録を測定室に送るには、下で測定室を選びます" : "測定室は、「設定」のページで選びます（作るのは、トップページか「設定」のページ）";
+          roomUi.sub.textContent = curRec ? "この記録を測定室に送るには、下で測定室を選びます" : "測定室は、「設定」の画面で選びます（作るのは、トップページか「設定」の画面）";
         } else {
           roomUi.stateText.textContent = tSending ? `「${t.name}」に送っています${owner ? "（作成者）" : ""}　端末名 ${st.name || ""}`
             : member && recNoRoom() ? `「${t.name}」（この記録は、送っていません）`
@@ -7221,7 +7294,7 @@
       }
       function roomPageUrl() { return roomPageUrlOf(st.room); }
       // ダイアログが見せている測定室。dlgRoomId があれば、この端末で作った測定室のうちの 1 つ。無ければ、いま送っている測定室
-      // ---- 測っているとちゅうで、この記録を測定室に送りはじめる（測定室のダイアログの中。「設定」のページと同じ選び方） ----
+      // ---- 測っているとちゅうで、この記録を測定室に送りはじめる（測定室のダイアログの中。「設定」のダイアログと同じ選び方） ----
       const pickUi = { box: document.getElementById("roomPick"), sel: document.getElementById("roomPickSel"), newBox: document.getElementById("roomPickNew"), name: document.getElementById("roomPickName"), create: document.getElementById("roomPickCreate"),
         joinBox: document.getElementById("roomPickJoin"), code: document.getElementById("roomPickCode"), codeGo: document.getElementById("roomPickCodeGo"), found: document.getElementById("roomPickFound"), devBox: document.getElementById("roomPickDevBox"), dev: document.getElementById("roomPickDev"), go: document.getElementById("roomPickGo") };
       let pickRoom = null, pickMode = "", pickTimer = null, pickLooked = "", pickLookedName = "";
@@ -7539,11 +7612,11 @@
       }
 
       // ===== v2: 画面の切りかえ（一覧／選ぶ／測る） ================================
-      // ページを開いたら、いつもトップページ（上に、測るものを選ぶ枠。下に、これまでの記録と測定室）。選んで「設定へ」→ 記録の周期と写真の記録を決める「設定」のページ → 測る画面、と進む。
+      // ページを開いたら、いつもトップページ（上に、測るものを選ぶ枠。下に、これまでの記録と測定室）。選んで「測定へ」→ 記録の周期と写真の記録を決める「設定」のダイアログ → 測る画面、と進む。
       // 1 ページの中で切りかえる（ページを移ると、センサーとの接続が切れるため）
       const byId = id => document.getElementById(id);
       const v2 = {
-        home: byId("homeView"), choose: byId("chooseView"), setup: byId("setupView"), homeBtn: byId("homeBtn"), recName: byId("recName"),
+        home: byId("homeView"), choose: byId("chooseView"), setup: byId("setupDialog"), homeBtn: byId("homeBtn"), recName: byId("recName"),
         homeSame: byId("homeSame"), homeSameText: byId("homeSameText"),
         homeResume: byId("homeResume"), homeResumeText: byId("homeResumeText"), homeNote: byId("homeNote"),
         homeUndo: byId("homeUndo"), homeUndoText: byId("homeUndoText"), homeUndoBtn: byId("homeUndoBtn"),
@@ -7563,10 +7636,8 @@
         document.body.dataset.view = name;
         v2.home.hidden = name !== "home";
         v2.choose.inert = false;   // 保存先を開き終わるまでは、押せないようにしてある（とちゅうで押したものが、開き終わったときに消えないように）
-        v2.choose.hidden = name === "measure" || name === "setup";   // トップページでは、選ぶ枠が一番上に出る
-        v2.setup.hidden = name !== "setup";
-        if (name !== "setup") startUi.video.srcObject = null;
-        if (name !== "measure") autoStartPending = false;
+        v2.choose.hidden = name === "measure";   // トップページでは、選ぶ枠が一番上に出る
+        if (name !== "home" && v2.setup.open) v2.setup.close();   // 「設定」のダイアログは、トップページの上にだけ出る
         if (name === "home") resetChooser("new");
         v2.recName.textContent = name === "measure" && curRec ? recTitle(curRec) : "";
         window.scrollTo(0, 0);
@@ -7769,7 +7840,7 @@
         myRoomsSave(list);
       }
       function myRoomDrop(roomId) { myRoomsSave(myRoomsLoad().filter(one => one.roomId !== roomId)); }
-      // 作る。作った端末は、まだ送らない（送るのは、「設定」のページで選んで「始める」を押したとき）
+      // 作る。作った端末は、まだ送らない（送るのは、「設定」のダイアログで選んで「始める」を押したとき）
       async function createMyRoom(name) {
         await closeRemote();
         const res = await withStream((st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/rooms`, { name: name || "測定室", share: false }, st.token));
@@ -7959,12 +8030,13 @@
         tiles[key] = { tile, name, value };
         return tile;
       }
+      function setupOpen() { return v2.setup.open; }   // 「設定」のダイアログを出しているか
       function ownPicked() { return choose.picked.filter(key => !isExt(key)); }
       function syncChooseCam() {
-        if (viewName !== "home" && viewName !== "setup") return;   // 測っている間は、syncCamUse が決める
-        const keys = viewName === "setup" ? startKeys : choose.picked;
-        const need = keys.includes("motion") || keys.includes("ai") || (viewName === "setup" && startUi.photoOn.checked);
-        if (need) ensureCam().catch(() => {});   // 使えないわけは、タイル（と「設定」のページ）に出す
+        if (viewName !== "home") return;   // 測っている間は、syncCamUse が決める
+        const keys = setupOpen() ? startKeys : choose.picked;
+        const need = keys.includes("motion") || keys.includes("ai") || (setupOpen() && startUi.photoOn.checked);
+        if (need) ensureCam().catch(() => {});   // 使えないわけは、タイル（と「設定」のダイアログ）に出す
         else releaseCam();
       }
       function renderChooser() {
@@ -7976,10 +8048,10 @@
           one.tile.setAttribute("aria-pressed", String(on));
           one.tile.classList.toggle("locked", choose.locked.has(key));
         });
-        v2.chooseTitle.textContent = choose.mode === "add" ? "センサーを足す" : "測るものを選ぶ";
+        v2.chooseTitle.textContent = choose.mode === "add" ? "センサーを足す" : "測るものを選ぶ（複数可）";
         v2.choosePlace.textContent = placeText();
         const fresh = choose.picked.filter(key => !choose.locked.has(key));
-        v2.chooseGo.textContent = choose.mode === "add" ? "足す" : "設定へ →";
+        v2.chooseGo.textContent = choose.mode === "add" ? "足す" : "測定へ →";
         v2.chooseGo.disabled = choose.mode === "add" ? !fresh.length : !own.length;
         v2.chooseHint.textContent = choose.mode === "add" ? "測っているセンサーは、外せません" : !own.length ? "測るものを 1 つ以上選んでください" : "";
       }
@@ -8039,12 +8111,13 @@
         if (!ownPicked().length) return;
         openSetup(keys);
       }
-      // 「設定へ」のあと: 記録の周期と、写真の記録（する・しない、周期）を決めてから、測る画面へ
+      // 「測定へ」のあと: 記録の周期と、写真の記録（する・しない、周期）を決めてから、測る画面へ
       const startUi = {
         lead: byId("startLead"), interval: byId("startInterval"), photoOn: byId("startPhotoOn"),
         photoBox: byId("startPhotoBox"), photoMode: byId("startPhotoMode"), video: byId("startVideo"), camNote: byId("startCamNote"), cancel: byId("startCancel"), copy: byId("startCopy"), ok: byId("startOk"), rules: byId("startRules"), rulesNote: byId("startRulesNote"),
         roomSel: byId("startRoomSel"), roomOpenForm: byId("startRoomOpenForm"), roomName: byId("startRoomName"), roomOpenGo: byId("startRoomOpenGo"),
-        roomJoinForm: byId("startRoomJoinForm"), roomCode: byId("startRoomCode"), roomJoinGo: byId("startRoomJoinGo"), roomFound: byId("startRoomFound"), roomErr: byId("startRoomErr"), devRow: byId("startDevRow"), dev: byId("startDev")
+        roomJoinForm: byId("startRoomJoinForm"), roomCode: byId("startRoomCode"), roomJoinGo: byId("startRoomJoinGo"), roomFound: byId("startRoomFound"), roomErr: byId("startRoomErr"), devRow: byId("startDevRow"), dev: byId("startDev"),
+        views: [...document.querySelectorAll('input[name="startView"]')]
       };
       let startKeys = [];
       function fillSelect(select, list, value) {
@@ -8066,13 +8139,13 @@
       }
       // 写真を ON にしたら、カメラを始めて、小さい映像を出す（ここで、カメラの許可が聞かれる）。OFF にしたら止める（「動き」・AI で使っていなければ）
       async function syncStartCam() {
-        const on = viewName === "setup" && startUi.photoOn.checked;
+        const on = setupOpen() && startUi.photoOn.checked;
         if (!on) { startUi.video.srcObject = null; syncChooseCam(); return; }
         startUi.camNote.textContent = "カメラを始めています…";
         startUi.camNote.hidden = false;
         try {
           await ensureCam();
-          if (!(viewName === "setup" && startUi.photoOn.checked)) { syncChooseCam(); return; }   // 待っている間に、やめた
+          if (!(setupOpen() && startUi.photoOn.checked)) { syncChooseCam(); return; }   // 待っている間に、やめた
           if (startUi.video.srcObject !== cam.stream) startUi.video.srcObject = cam.stream;
           await startUi.video.play().catch(error => console.warn(error));
           startUi.camNote.hidden = true;
@@ -8102,18 +8175,16 @@
         startUi.roomJoinGo.disabled = true;
         setupRoomError("");
         renderSetupRoom();
-        showView("setup");
+        startUi.views.forEach(input => { input.checked = input.value === (options.view === "table" ? "table" : "chart"); });
+        if (!v2.setup.open) v2.setup.showModal();
+        v2.setup.scrollTop = 0;
         syncChooseCam();   // 「動き」・AI 計測のカメラは、続けて使う
         syncStartCam();
       }
-      // キャンセル: トップページへ。選んでいたものは、選んだままにする
-      function closeSetup() {
-        const keep = [...startKeys];
-        showView("home");
-        choose.picked = keep;
-        renderChooser();
-      }
-      // ---- 「設定」のページの測定室 ----
+      // キャンセル（Esc も）: ダイアログを閉じる。選んでいたものは、選んだまま
+      function closeSetup() { if (v2.setup.open) v2.setup.close(); }
+      function startView() { const on = startUi.views.find(input => input.checked); return on && on.value === "table" ? "table" : "chart"; }
+      // ---- 「設定」のダイアログの測定室 ----
       // この記録を、どの測定室に送るかを選ぶ（いつも「使わない」から）。並ぶのは、この端末で作った測定室と、いま参加している測定室。
       // 参加（サーバーへの登録）は、「始める」を押したとき
       let setupRoom = null;      // 選んだ測定室 {code, name}。null は「使わない」
@@ -8197,7 +8268,7 @@
       async function pickLinkRoom(code) {
         try {
           const res = await shareApi("GET", `/rooms/code/${code}`);
-          if (viewName !== "setup") return;
+          if (!setupOpen()) return;
           setupRoom = { code, name: res.name };
           setupRoomMode = "";
           renderSetupRoom();
@@ -8234,30 +8305,18 @@
             try { await joinRoomForSend(setupRoom.code, name); }
             catch (error) { console.warn(error); setupRoomError(`測定室に参加できませんでした（${error.message}）`); return; }
           }
-          if (await createRecord(startKeys, { interval: startUi.interval.value, photoMode: startUi.photoOn.checked ? startUi.photoMode.value : "off", noRoom: !setupRoom, rules: linkRules })) {
-            autoStartPending = true;   // 「始める」で来たときは、そのまま記録を始める
-            if (!tryAutoStart() && autoStartPending) showToast("センサーをつなぐと、記録が始まります");
-          }
+          // 測る画面に行くだけ。記録は、そこで「記録」を押したときに始まる
+          await createRecord(startKeys, { interval: startUi.interval.value, view: startView(), photoMode: startUi.photoOn.checked ? startUi.photoMode.value : "off", noRoom: !setupRoom, rules: linkRules });
         } finally { startUi.ok.disabled = false; }
       }
-      // 「設定」の「始める」のあと: 読めるようになったら、記録を始める（つながっていなければ、つながったときに）。
-      // AI 計測は、プロンプトを書いてから自分で「記録」を押す
-      function tryAutoStart() {
-        if (!autoStartPending) return false;
-        if (viewName !== "measure" || !curRec || isRecording || aiMode) { autoStartPending = false; return false; }
-        if (!canReadAny()) return false;
-        autoStartPending = false;
-        startRecording();
-        return isRecording;
-      }
-      // ---- 設定コピー ----
-      // 先生が、この「設定」のページを開く URL を配る。児童が開くと、同じ設定（選んだもの・記録の周期・写真の記録）の「設定」のページが開く。
+      // ---- 配布用設定コピー ----
+      // 先生が、この「設定」のダイアログを開く URL を配る。児童が開くと、同じ設定（選んだもの・記録の周期・写真の記録）の「設定」のダイアログが開く。
       // 例: ?sensors=temp,humidity&interval=1000&photo=off （photo は off・ミリ秒・auto）
       // 測定室を選んでいれば &room=123456（6 桁の ID）も付く。開いた端末では、始めから、その測定室がえらばれている
-      const SETUP_PARAMS = ["sensors", "interval", "photo", "room", "rules"];
-      // 配るときの決まり。URL では &rules=noai,noremote,nophoto,lock。記録（rec.rules）にも入れて、開き直しても効くようにする
+      const SETUP_PARAMS = ["sensors", "interval", "photo", "room", "rules", "view"];
+      // 設定を配布する時の決まり。URL では &rules=noai,noremote,nophoto,lock。記録（rec.rules）にも入れて、開き直しても効くようにする
       const RULES = { noai: "AI の「調べる」は使いません", noremote: "「リモートで見る」は使いません", nophoto: "写真は測定室に送りません", lock: "記録の周期・写真・測定室は、先生が決めたものです" };
-      let linkRules = [];   // 先生の URL で開いたときの決まり（設定ページを出ているあいだ）
+      let linkRules = [];   // 先生の URL で開いたときの決まり（設定のダイアログを出しているあいだ）
       function pickedRules() { return [...startUi.rules.querySelectorAll("input[data-rule]")].filter(input => input.checked).map(input => input.dataset.rule); }
       function setupRules() { return linkRules.length ? linkRules : pickedRules(); }
       function renderSetupRules() {
@@ -8270,12 +8329,12 @@
       }
       function setupLink() {
         const photo = startUi.photoOn.checked ? startUi.photoMode.value : "off";
-        return `${location.origin}${location.pathname}?sensors=${startKeys.join(",")}&interval=${startUi.interval.value}&photo=${photo}${setupRoom ? `&room=${setupRoom.code}` : ""}${setupRules().length ? `&rules=${setupRules().join(",")}` : ""}`;
+        return `${location.origin}${location.pathname}?sensors=${startKeys.join(",")}&interval=${startUi.interval.value}&photo=${photo}${startView() === "table" ? "&view=table" : ""}${setupRoom ? `&room=${setupRoom.code}` : ""}${setupRules().length ? `&rules=${setupRules().join(",")}` : ""}`;
       }
       async function copySetup() {
         showToast((await writeClipboard(setupLink())) ? "URLをコピーしました" : "コピーできませんでした");
       }
-      // URL に設定が入っていたら、「設定」のページを開く。読み込み直したら、トップページから（URL から設定を外しておく）
+      // URL に設定が入っていたら、「設定」のダイアログを開く。読み込み直したら、トップページから（URL から設定を外しておく）
       function startSetupLink() {
         const raw = PAGE_PARAMS.get("sensors");
         if (raw === null) return false;
@@ -8288,12 +8347,15 @@
           showToast("この URL の設定は、開けませんでした");
           return false;
         }
+        choose.picked = [...keys];   // キャンセルしても、トップページで選ばれたままにする
+        renderChooser();
         const interval = PAGE_PARAMS.get("interval");
         const rules = [...new Set(String(PAGE_PARAMS.get("rules") || "").split(","))].filter(rule => RULES[rule]);
         openSetup(keys, {
           rules,
           interval: RECORD_INTERVALS[setupKind(keys)].some(([value]) => value === interval) ? interval : "",
-          photo: PAGE_PARAMS.get("photo") || "off"
+          photo: PAGE_PARAMS.get("photo") || "off",
+          view: PAGE_PARAMS.get("view") === "table" ? "table" : "chart"
         });
         const room = String(PAGE_PARAMS.get("room") || "");
         if (/^\d{6}$/.test(room)) pickLinkRoom(room);
@@ -8419,6 +8481,7 @@
         startUi.interval.addEventListener("change", syncStartPhoto);
         startUi.photoOn.addEventListener("change", () => { syncStartPhoto(); syncStartCam(); });
         startUi.cancel.addEventListener("click", closeSetup);
+        v2.setup.addEventListener("close", () => { startUi.video.srcObject = null; syncChooseCam(); });   // 閉じたら、設定のためのカメラは止める
         startUi.copy.addEventListener("click", copySetup);
         startUi.roomSel.addEventListener("change", pickSetupRoom);
         startUi.roomOpenGo.addEventListener("click", createSetupRoom);
@@ -8522,7 +8585,7 @@
           refreshView();
         });
       }
-      // ---- 授業用リンク（作るボタンは、2026-12 に無くした。「設定コピー」に一本化。前に配ったリンクは、まだ開ける） ----
+      // ---- 授業用リンク（作るボタンは、2026-12 に無くした。「配布用設定コピー」に一本化。前に配ったリンクは、まだ開ける） ----
       // 先生が、センサーの組・記録間隔・場所を決めたリンクを作る。児童が開くと、選ぶ画面を通らずに、測る画面が開く。
       // 行き先を指定した URL なので、「開いたら、いつもトップページ」の決まりの例外にはしない（リンクを使わずに開けば、トップページ）。
       // 「前の記録」は、リンクには入れない（データが大きいので）
@@ -8744,7 +8807,7 @@
         applyExtMeta();
         initRoom();
         registerSw();
-        if (!(await startLesson()) && !startSetupLink()) showView("home");
+        if (!(await startLesson())) { showView("home"); startSetupLink(); }   // 「設定」のダイアログは、トップページの上に出す
       }
 
       // ===== iPad 対策 ============================================================
@@ -8785,7 +8848,7 @@
         autoTimer = null;
         connectBoard(false);   // つながっているときは何もしない
       });
-      els.recordBtn.addEventListener("click", () => { autoStartPending = false; if (isRecording) stopAndAsk(); else startRecording(); });
+      els.recordBtn.addEventListener("click", () => { if (isRecording) stopAndAsk(); else startRecording(); });
       els.sensorButtons.forEach(button => button.addEventListener("click", () => requestSensor(button.dataset.sensor)));
       els.sensorDialogOk.addEventListener("click", () => {
         const sensorKey = pendingSensor, done = guideDone;
@@ -8827,6 +8890,12 @@
       els.sensorTabs.addEventListener("scroll", () => {
         requestAnimationFrame(updateTabsArrows);   // スクロール中に何度も走らせない
       }, { passive: true });
+      els.chartDescription.addEventListener("click", event => {
+        const button = event.target.closest("button[data-x]");
+        if (!button) return;
+        setXMode(button.dataset.x);
+        store.touchUi();
+      });
       els.chartViewBtn.addEventListener("click", () => setViewMode("chart"));
       els.tableViewBtn.addEventListener("click", () => setViewMode("table"));
       els.compareToggle.addEventListener("click", () => setCompareOn(!compareOn));

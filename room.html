@@ -134,6 +134,10 @@
   .chart-title-group { min-width: 0; }
   .chart-title-group h2 { margin: 0; font-size: clamp(1.15rem, 2.2vw, 1.55rem); }
   .chart-title-group p { margin: 4px 0 0; color: var(--muted); font-size: .78rem; font-weight: 700; }
+  /* 横軸の切りかえ（時刻｜経過時間）。手元の画面と同じ */
+  .x-seg { display: inline-flex; margin: 0 2px; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; vertical-align: middle; }
+  .x-seg button { min-height: 24px; padding: 1px 10px; border: 0; color: var(--muted); background: white; font: inherit; font-weight: 800; cursor: pointer; }
+  .x-seg button[aria-pressed="true"] { color: white; background: var(--green); }
   .chart-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .chart-head-right select { min-height: 34px; padding: 3px 8px; border: 2px solid var(--line); border-radius: 10px; color: var(--ink); background: white; font-size: .84rem; font-weight: 800; }
   .chart-head-right .btn { min-height: 34px; padding: 2px 11px; border-radius: 10px; font-size: .78rem; }
@@ -661,13 +665,17 @@
   function fmtTime(ms) { return new Date(ms).toLocaleTimeString('ja-JP', {hour12: false}); }
   // 時刻の目もり。t0〜t1 のあいだの、切りのよい時刻と、そのラベル。from があれば、そこからの時間（0 秒、30 秒、1 分…）で数える
   var TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];   // 秒
-  function elapsedText(ms, stepSec) {
-    var sec = Math.round(ms / 1000), sign = sec < 0 ? '−' : ''; sec = Math.abs(sec);
+  // fine: 0.1 秒の位まで
+  function elapsedText(ms, stepSec, fine) {
+    var sign = ms < 0 ? '−' : '', tenth = Math.round(Math.abs(ms) / 100);
+    var sec = fine ? Math.floor(tenth / 10) : Math.round(Math.abs(ms) / 1000);
     var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    var secText = fine ? s + '.' + (tenth % 10) : String(s);
     if (h) return sign + h + '時間' + (m ? m + '分' : '');
-    if (m) return sign + m + '分' + (s && (!stepSec || stepSec < 60) ? s + '秒' : '');
-    return sign + s + '秒';
+    if (m) return sign + m + '分' + ((s || (fine && tenth % 10)) && (!stepSec || stepSec < 60) ? secText + '秒' : '');
+    return sign + secText + '秒';
   }
+  function dayText(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function timeTicks(t0, t1, want, from) {
     var span = t1 - t0, out = [];
     if (!(span > 0)) return out;
@@ -1178,7 +1186,9 @@
     ctx.lineWidth = 1; ctx.strokeStyle = '#d9e8f1'; ctx.fillStyle = '#667b8c';
     ctx.font = (small ? 10 : 12) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     // 時刻の目もりは、切りのよい時刻に引く（手元の画面と同じ）。opts.elapsedFrom があれば、そこからの時間（はじめてから ○分）で数える
-    var withDate = Boolean(opts.dates) && !has(opts.elapsedFrom) && new Date(xMin).toDateString() !== new Date(xMax).toDateString();
+    var eachDate = opts.dates === 'each' && !has(opts.elapsedFrom);
+    var withDate = !eachDate && Boolean(opts.dates) && !has(opts.elapsedFrom) && new Date(xMin).toDateString() !== new Date(xMax).toDateString();
+    var tickFont = ctx.font, dateFont = (small ? 9 : 11) + 'px system-ui, sans-serif', lastDay = '';
     var xTicks = timeTicks(xMin, xMax, w < 500 ? 4 : 6, opts.elapsedFrom);
     if (xTicks.length < 2) xTicks = [{t: xMin, label: fmtTime(xMin)}, {t: xMax, label: fmtTime(xMax)}];
     for (var i = 0; i < xTicks.length; i++) {
@@ -1186,6 +1196,12 @@
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
       ctx.fillText(label, Math.max(half + 2, Math.min(w - half - 2, x)), bottom + (withDate ? 8 : 16));   // 右端の時刻が切れないように、枠の中へ寄せる。枠と時刻のあいだに「写真の帯」が入る
       if (withDate) { var day = new Date(t); ctx.fillText((day.getMonth() + 1) + '/' + day.getDate(), Math.max(half + 2, Math.min(w - half - 2, x)), bottom + 23); }
+      if (eachDate && dayText(t) !== lastDay) { lastDay = dayText(t); ctx.font = dateFont; ctx.fillText(lastDay, Math.max(half + 2, Math.min(w - half - 2, x)), bottom + 31); ctx.font = tickFont; }
+    }
+    if (opts.dates === 'each' && has(opts.elapsedFrom)) {
+      ctx.font = dateFont; ctx.textAlign = 'left';
+      ctx.fillText(dayText(opts.elapsedFrom) + ' ' + fmtTime(opts.elapsedFrom) + ' から', left, bottom + 31);
+      ctx.textAlign = 'center'; ctx.font = tickFont;
     }
     var maxPoints = Math.max(200, Math.floor(pw) * 2);
     var vises = series.map(function (s) { return visible(s.pts, xMin, xMax, maxPoints); });
@@ -1301,7 +1317,7 @@
       ctx.fillText(text, bl + pad, by + boxH / 2 + .5);
     };
     // 時刻（線の上端。重ねたときは、上の端に書いた名前の下。右端に近いときは線の左へ）
-    var timeLabel = opts && has(opts.elapsedFrom) ? 'はじめてから ' + elapsedText(ref[0] - opts.elapsedFrom) : timeText(ref[0], fine);
+    var timeLabel = opts && has(opts.elapsedFrom) ? '経過 ' + elapsedText(ref[0] - opts.elapsedFrom, 0, fine) : (opts && opts.dates === 'each' ? dayText(ref[0]) + ' ' : '') + timeText(ref[0], fine);
     ctx.font = font;
     var timeW = ctx.measureText(timeLabel).width + pad * 2;
     drawBox(timeLabel, x + 8 + timeW > rightEdge ? x - 8 - timeW : x + 8, g.timeY, 'rgba(58, 69, 80, .9)', 'white');
@@ -1618,7 +1634,11 @@
 
   // ===== 1 台を大きく見る（手元の画面と同じ並び） =====
   // view: 'chart'（グラフ）／'table'（表）、overlay: センサーが 2 つ以上のとき 1 枚に重ねるか、hover: マウスを乗せた時刻
-  var detail = {id: null, view: 'chart', overlay: false, hover: null};
+  var detail = {id: null, view: 'chart', overlay: false, hover: null, xMode: 'time'};   // xMode: 横軸。'time' 時刻／'elapsed' 経過時間（記録の 1 件目から）
+  function detailFrom(c) {
+    if (detail.xMode !== 'elapsed' || !c || !c.rows.length) return null;
+    return absTime(c, c.rows[0]);
+  }
   var detailScroll = makeScroll(function () { detailDraw(); });
   var detailSel = makeSelect(detailScroll, function () { detailDraw(); });
   // グラフの記録を押す → その記録にメモがあれば、メモの枠を出す（無ければ閉じる）
@@ -1777,15 +1797,24 @@
   }
   function detailHeadings(c, series, overlay) {
     $('detail-title').textContent = c.sensors.map(function (s) { return s.name; }).join('・') + 'の変化';
-    var desc;
-    if (series.length < 2) desc = '横軸：時刻　縦軸：' + (series[0] ? seriesLabel(series[0]) : '');
-    else if (!overlay) desc = '横軸：時刻（共通）　縦軸：上から ' + series.map(seriesLabel).join('・');
+    var rest;
+    if (series.length < 2) rest = '　縦軸：' + (series[0] ? seriesLabel(series[0]) : '');
+    else if (!overlay) rest = '（共通）　縦軸：上から ' + series.map(seriesLabel).join('・');
     else {
       var groups = unitGroups(series);
-      desc = groups.length === 1 ? '横軸：時刻　縦軸：' + series.map(seriesLabel).join('・') + '（共通の軸）'
-        : '横軸：時刻　縦軸：' + groups.map(function (members, a) { return OVERLAY_SIDES[a] + ' ' + members.map(function (n) { return seriesLabel(series[n]); }).join('と'); }).join('・');
+      rest = groups.length === 1 ? '　縦軸：' + series.map(seriesLabel).join('・') + '（共通の軸）'
+        : '　縦軸：' + groups.map(function (members, a) { return OVERLAY_SIDES[a] + ' ' + members.map(function (n) { return seriesLabel(series[n]); }).join('と'); }).join('・');
     }
-    $('detail-desc').textContent = desc;
+    // 「横軸：」の後ろは、押して切りかえる（時刻｜経過時間）
+    var desc = $('detail-desc'), seg = el('span', 'x-seg');
+    seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '横軸');
+    [['time', '時刻'], ['elapsed', '経過時間']].forEach(function (one) {
+      var b = el('button', '', one[1]);
+      b.type = 'button'; b.dataset.x = one[0]; b.setAttribute('aria-pressed', String(detail.xMode === one[0]));
+      seg.appendChild(b);
+    });
+    desc.textContent = '';
+    desc.appendChild(document.createTextNode('横軸：')); desc.appendChild(seg); desc.appendChild(document.createTextNode(rest));
   }
   // 左のカード: センサーが 1 つなら大きな数字と「最小・平均・最大」、2 つ以上ならセンサーごとの行
   function detailValues(c, d) {
@@ -1834,7 +1863,7 @@
     placeScroll(detailScroll, cv, overlay ? unitGroups(series).length - 1 : 0);
     var range = detailScroll.update(extentOf(series.map(function (s) { return s.pts; })));
     var marks = marksOf(c, series), id = detail.id;
-    var geo = drawChart(cv, series, {mode: overlay ? 'overlay' : 'stack', range: range, sel: detailSel.sel, hover: detail.hover, fine: isFine(c),
+    var geo = drawChart(cv, series, {mode: overlay ? 'overlay' : 'stack', range: range, sel: detailSel.sel, hover: detail.hover, fine: isFine(c), dates: 'each', elapsedFrom: detailFrom(c),
       marks: marks && marks.list, memoAt: marks ? function (t) { return marks.byTime[t] || null; } : null,
       photoFor: function (memo) { return photoOf(id, memo, function () { if (detail.id === id && detail.view === 'chart') detailDraw(); }); }});
     $('detail-empty').hidden = Boolean(geo);
@@ -1847,12 +1876,14 @@
     var wrap = $('detail-table-wrap'), thead = wrap.querySelector('thead'), tbody = wrap.querySelector('tbody');
     var fine = isFine(c);
     var memos = memoCache[detail.id];
-    var sig = [detail.id, c.session, c.resetSeq, fine, c.sensors.map(function (s) { return s.key; }).join('+'), memos ? memos.rev : ''].join('|');   // メモが変わったら作り直す
+    var from = detailFrom(c);
+    var multiDay = c.rows.length > 1 && new Date(absTime(c, c.rows[0])).toDateString() !== new Date(absTime(c, c.rows[c.rows.length - 1])).toDateString();   // 日をまたぐ記録は、時刻に日付も付ける
+    var sig = [detail.id, c.session, c.resetSeq, fine, c.sensors.map(function (s) { return s.key; }).join('+'), memos ? memos.rev : '', from, multiDay].join('|');   // メモが変わったら作り直す
     if (tableState.sig !== sig || c.rows.length < tableState.rendered) {
       tableState.sig = sig; tableState.rendered = 0;
       thead.textContent = ''; tbody.textContent = '';
       var trh = el('tr');
-      ['番号', '時刻'].concat(c.sensors.map(seriesLabel)).forEach(function (h) { var th = el('th', '', h); th.scope = 'col'; trh.appendChild(th); });
+      ['番号', from !== null ? '経過時間' : '時刻'].concat(c.sensors.map(seriesLabel)).forEach(function (h) { var th = el('th', '', h); th.scope = 'col'; trh.appendChild(th); });
       var memoHead = el('th', 'memo-col', 'メモ'); memoHead.scope = 'col'; trh.appendChild(memoHead);
       thead.appendChild(trh);
     }
@@ -1862,7 +1893,7 @@
     for (var i = tableState.rendered; i < c.rows.length; i++) {
       var r = c.rows[i], tr = el('tr');
       tr.appendChild(el('td', '', String(r[0])));
-      tr.appendChild(el('td', '', timeText(absTime(c, r), fine)));
+      tr.appendChild(el('td', '', from !== null ? elapsedText(absTime(c, r) - from, 0, fine) : (multiDay ? dayText(absTime(c, r)) + ' ' : '') + timeText(absTime(c, r), fine)));
       c.sensors.forEach(function (s, si) { var td = el('td', 'value-cell', has(r[2 + si]) ? fmtVal(r[2 + si], s) : ''); td.style.color = s.color; tr.appendChild(td); });
       var memoTd = el('td', 'memo-col'), memo = memos && memos.bySeq[r[0]];
       if (memo) {
@@ -1960,6 +1991,15 @@
   }
   function closeDetail() { closeMemoBox(); detail.id = null; showView('list'); if (room) render(); }
   $('detail-close').addEventListener('click', closeDetail);
+  $('detail-desc').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-x]');
+    if (!b) return;
+    detail.xMode = b.dataset.x === 'elapsed' ? 'elapsed' : 'time';
+    var c = detail.id && rowsCache[detail.id];
+    if (!c) return;
+    if (detail.view === 'table') { detailHeadings(c, seriesOf(c), detailCanOverlay(seriesOf(c)) && detail.overlay); detailTable(c); }
+    else detailDraw();
+  });
   $('detail-view-chart').addEventListener('click', function () { setDetailView('chart'); });
   $('detail-view-table').addEventListener('click', function () { setDetailView('table'); });
   $('detail-stack').addEventListener('click', function () { detail.overlay = false; detailDraw(); });
@@ -2319,7 +2359,7 @@
       : groups.length < 2 ? names.join('・')
       : groups.map(function (members, a) { var seen = []; members.forEach(function (n) { var t = series[n].sensorName + unitSuffix(series[n]); if (seen.indexOf(t) < 0) seen.push(t); }); return OVERLAY_SIDES[a] + ' ' + seen.join('と'); }).join('・');
     var desc = !series.length ? ''
-      : '横軸：' + (ov.align === 'start' ? 'はじめてからの時間' : '時刻') + '　縦軸：' + axisText + '　線の色：' + (one ? 'センサー' : ENTRY) + (dashed ? '　線の種類：センサー' : '')
+      : '横軸：' + (ov.align === 'start' ? '経過時間' : '時刻') + '　縦軸：' + axisText + '　線の色：' + (one ? 'センサー' : ENTRY) + (dashed ? '　線の種類：センサー' : '')
         + (series.length >= 2 && !can ? (unitGroups(series).length > 3 ? '　（単位が 4 種類以上あるので、重ねずに並べています）' : '　（画面の幅がせまいので、重ねずに並べています）') : '');
     $('ov-title').textContent = title;
     $('ov-desc').textContent = desc;
