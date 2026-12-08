@@ -287,7 +287,7 @@
       blur();
     },
 
-    // トップページの「これまでの記録」（記録が 2 つ・さっきの続き）と、測定室（2 つ作ったところ）
+    // トップページの「これまでの記録」（記録が 2 つ）と、測定室（2 つ作ったところ）
     async list() {
       await measure(["temperature"]);
       await memo(0.26, "手でにぎった");
@@ -314,7 +314,7 @@
       if (box) box.click();
       await wait(300);
       blur();
-      window.scrollTo(0, document.documentElement.scrollHeight);   // 下半分（さっきの続き・これまでの記録・測定室）を写す
+      window.scrollTo(0, document.documentElement.scrollHeight);   // 下半分（これまでの記録・測定室）を写す
     },
 
     // 「調べる」: 記録とメモを AI（mock.js のにせもの）に調べてもらったところ

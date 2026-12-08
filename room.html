@@ -308,6 +308,18 @@
   .dl-list { display: grid; gap: 8px; }
   .dl-list .btn { min-height: 44px; font-size: .9rem; }
   #ov-download { z-index: 30; }
+
+  /* マウスを乗せたときに出る説明（title のかわり。すぐ出て、字が大きい） */
+  .tip { position: fixed; left: 0; top: 0; z-index: 2147483000; max-width: min(320px, calc(100vw - 16px)); padding: 7px 12px; border-radius: 10px; color: white; background: rgba(18,42,62,.96); box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: .86rem; font-weight: 700; line-height: 1.5; text-align: left; white-space: normal; pointer-events: none; opacity: 0; transition: opacity .12s ease; }
+  .tip.show { opacity: 1; }
+
+  /* 説明モード: 「？ 使い方」→「画面の説明を見る」。押した所の説明が出る（指で使う端末のため） */
+  .tip-layer { position: fixed; inset: 0; z-index: 2147482000; cursor: help; }
+  .tip-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 16px); padding: 8px 10px 8px 18px; border-radius: 999px; color: white; background: #b45309; box-shadow: 0 8px 24px rgba(0,0,0,.3); font-size: .92rem; font-weight: 800; line-height: 1.4; cursor: default; }
+  .tip-bar button { flex: 0 0 auto; padding: 6px 16px; border: 0; border-radius: 999px; color: #122a3e; background: white; font: inherit; font-weight: 900; cursor: pointer; }
+  .tip-mark { outline: 2px dashed #f59e0b !important; outline-offset: 2px; }
+  .help-menu { position: fixed; z-index: 2147481000; display: grid; gap: 6px; padding: 8px; border-radius: 14px; background: white; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+  .help-menu button, .help-menu a { display: block; padding: 10px 16px; border: 0; border-radius: 10px; color: #122a3e; background: #eaf4fa; font: inherit; font-size: .95rem; font-weight: 800; text-align: left; text-decoration: none; cursor: pointer; }
   #toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 10px); padding: 8px 16px; border-radius: 999px; background: rgba(23,50,74,.92); color: white; font-size: .82rem; font-weight: 800; opacity: 0; transition: .2s; pointer-events: none; z-index: 40; }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -393,7 +405,7 @@
       </span>
       <button id="btn-json" class="primary-btn ghost" type="button" hidden title="この測定室のデータを JSON で開く（外部プログラムから参照する形。公開中だけ）">JSON</button>
       <!-- 説明書（アプリと同じ manual.pdf）の「測定室で集めよう」の章を、別のタブで開く。説明書のページが増減したら #page= の数字を直す -->
-      <a id="btn-help" class="primary-btn ghost" href="manual.pdf#page=14" target="_blank" rel="noopener" title="使い方の説明書（PDF）の「測定室で集めよう」のページを開く">？ 使い方</a>
+      <a id="btn-help" class="primary-btn ghost" href="manual.pdf#page=14" target="_blank" rel="noopener" title="画面の説明を見る・説明書（PDF）を開く">？ 使い方</a>
     </div>
   </header>
 
@@ -660,6 +672,157 @@
   function viewToken() { return ownerToken() || stored(MEMBER_KEY); }
 
   var toastTimer = null;
+
+  // ---- マウスを乗せたときの説明（手元の画面と同じ仕組み） ----
+  var TIPS = [
+    ['#btn-invite', '参加するための 6 けたの ID を出す'],
+    ['#btn-settings', '測定室の名前・公開・終了'],
+    ['.tile .pick', 'くらべる・リセット・退出の相手をえらぶ'],
+    ['#tiles .tile', '押すと、この端末の記録を大きく見る'],
+    ['#btn-overlay', 'えらんだ端末のグラフを、1 枚に重ねる'],
+    ['#btn-download', '全部の端末の記録を、ファイルにして保存する'],
+    ['#detail-view-chart', '記録をグラフで見る'],
+    ['#detail-view-table', '記録を数の表で見る'],
+    ['#detail-stack, #ov-stack', 'センサーごとに、グラフを分けて出す'],
+    ['#detail-overlay, #ov-over', '1 つのグラフに重ねて出す'],
+    ['.x-seg button[data-x="time"]', '記録した時刻で出す'],
+    ['.x-seg button[data-x="elapsed"]', '記録の 1 件目からの時間で出す'],
+    ['#detail-csv', 'この端末の記録を、ファイルにして保存する'],
+    ['#set-public', function (node) { return /公開する/.test(node.textContent) ? '参加していない人も、URL で見られるようにする' : ''; }],
+    ['#set-delete', '測定室を閉じる（元にもどせません）']
+  ];
+  var TIP_HOST = function () { return document.body; };
+
+  const tipBox = document.createElement("div");
+  tipBox.className = "tip";
+  tipBox.setAttribute("role", "tooltip");
+  let tipFor = null, tipTimer = null;
+  function tipFind(target) {
+    for (let node = target; node && node.nodeType === 1 && node !== document.body; node = node.parentElement) {
+      if (node.title) {   // title は、こちらの吹き出しに引っこす
+        node.dataset.tip = node.title;
+        if (!node.getAttribute("aria-label") && !node.textContent.trim()) node.setAttribute("aria-label", node.title);
+        node.removeAttribute("title");
+      }
+      if (node.dataset.tip) return [node, node.dataset.tip];
+      for (const [selector, text] of TIPS) {
+        if (!node.matches(selector)) continue;
+        const out = typeof text === "function" ? text(node) : text;
+        if (out) return [node, out];
+      }
+    }
+    return null;
+  }
+  function tipHide() {
+    clearTimeout(tipTimer);
+    tipFor = null;
+    tipBox.classList.remove("show");
+  }
+  function tipShow(node, text) {
+    if (!node.isConnected) return;
+    const host = TIP_HOST();
+    if (tipBox.parentElement !== host) host.append(tipBox);
+    tipBox.textContent = text;
+    tipBox.style.left = tipBox.style.top = "0px";
+    const r = node.getBoundingClientRect(), w = tipBox.offsetWidth, h = tipBox.offsetHeight;
+    let top = r.bottom + 8;
+    if (top + h > innerHeight - 6) top = Math.max(6, r.top - h - 8);   // 下に入らなければ、上に出す
+    tipBox.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    tipBox.style.top = `${top}px`;
+    tipBox.classList.add("show");
+  }
+  document.addEventListener("pointerover", event => {
+    if (tipMode.on || event.pointerType !== "mouse") return;   // 指で使う端末では出さない（説明モードの間は、押した所に出す）
+    const found = tipFind(event.target);
+    if (!found) { tipHide(); return; }
+    if (found[0] === tipFor) return;
+    tipHide();
+    tipFor = found[0];
+    tipTimer = setTimeout(() => { if (tipFor === found[0]) tipShow(found[0], found[1]); }, 350);
+  });
+  document.addEventListener("pointerdown", tipHide, true);
+  document.addEventListener("keydown", tipHide, true);
+  document.addEventListener("scroll", tipHide, true);
+  document.documentElement.addEventListener("pointerleave", tipHide);
+  window.addEventListener("blur", tipHide);
+
+  // ---- 説明モード ----
+  // 画面の全体に透明な板を重ねて、押した所の下にあるものの説明を出す（ボタンは動かない）。説明のある所には、点線の枠
+  const tipMode = { on: false, layer: null };
+  function tipModeMarks(on) {
+    document.querySelectorAll(".tip-mark").forEach(node => node.classList.remove("tip-mark"));
+    if (!on) return;
+    const list = new Set(document.querySelectorAll("[title], [data-tip]"));
+    TIPS.forEach(([selector]) => document.querySelectorAll(selector).forEach(node => list.add(node)));
+    list.forEach(node => {
+      if (!node.getClientRects().length) return;
+      const found = tipFind(node);
+      if (found && found[0] === node) node.classList.add("tip-mark");
+    });
+  }
+  function tipModeEnd() {
+    if (!tipMode.on) return;
+    tipMode.on = false;
+    tipMode.layer.remove();
+    tipModeMarks(false);
+    tipHide();
+  }
+  function tipModeStart() {
+    if (tipMode.on) return;
+    tipHide();
+    tipMode.on = true;
+    const layer = document.createElement("div"), bar = document.createElement("div"), text = document.createElement("span"), end = document.createElement("button");
+    layer.className = "tip-layer";
+    bar.className = "tip-bar";
+    text.textContent = "説明モード：知りたい所を押してください";
+    end.type = "button";
+    end.textContent = "終わる";
+    bar.append(text, end);
+    layer.append(bar);
+    end.addEventListener("click", event => { event.stopPropagation(); tipModeEnd(); });
+    layer.addEventListener("click", event => {
+      if (bar.contains(event.target)) return;
+      layer.style.pointerEvents = "none";   // 板の下にあるものを調べる
+      const under = document.elementFromPoint(event.clientX, event.clientY);
+      layer.style.pointerEvents = "";
+      const found = under && tipFind(under);
+      tipHide();
+      if (found) { tipFor = found[0]; tipShow(found[0], found[1]); }
+    });
+    const host = TIP_HOST();
+    host.append(layer);
+    tipMode.layer = layer;
+    if (host !== document.body) host.addEventListener("close", tipModeEnd, { once: true });   // ダイアログを閉じたら、終わる
+    tipModeMarks(true);
+  }
+  document.addEventListener("keydown", event => { if (event.key === "Escape") tipModeEnd(); });
+  // 「？ 使い方」を押すと、2 つから選ぶ: 画面の説明を見る（説明モード）／説明書（PDF）を開く
+  function helpMenu(button) {
+    const old = document.querySelector(".help-menu");
+    if (old) { old.remove(); return; }
+    const menu = document.createElement("div"), look = document.createElement("button"), book = document.createElement("a");
+    menu.className = "help-menu";
+    look.type = "button";
+    look.textContent = "画面の説明を見る";
+    book.textContent = "説明書（PDF）を開く";
+    book.href = button.href;
+    book.target = "_blank";
+    book.rel = "noopener";
+    look.addEventListener("click", () => { menu.remove(); tipModeStart(); });
+    book.addEventListener("click", () => menu.remove());
+    menu.append(look, book);
+    document.body.append(menu);
+    const r = button.getBoundingClientRect();
+    menu.style.top = `${r.bottom + 8}px`;
+    menu.style.left = `${Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.right - menu.offsetWidth))}px`;
+    const off = event => {
+      if (menu.isConnected && (menu.contains(event.target) || button.contains(event.target))) return;
+      menu.remove();
+      document.removeEventListener("pointerdown", off, true);
+    };
+    document.addEventListener("pointerdown", off, true);
+  }
+  $('btn-help').addEventListener("click", event => { event.preventDefault(); tipHide(); helpMenu($('btn-help')); });
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function fmtTime(ms) { return new Date(ms).toLocaleTimeString('ja-JP', {hour12: false}); }
@@ -2574,7 +2737,7 @@
     document.title = '記録をくらべる - AkaDako Multi Cloud Logger';
     $('room-name').textContent = '記録をくらべる';
     $('btn-help').href = 'manual.pdf';   // 「測定室で集めよう」のページではなく、説明書のはじめから
-    $('btn-help').title = '使い方の説明書（PDF）を開く';
+    $('btn-help').title = '画面の説明を見る・説明書（PDF）を開く';
     $('tools').hidden = true;
     var sorry = function (text) { showView('list'); showEmpty(text); $('empty-back').hidden = false; };
     if (!window.V2DB) { sorry('記録を読みこめませんでした。一覧にもどって、もう一度ためしてください。'); return; }

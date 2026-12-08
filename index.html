@@ -493,7 +493,7 @@
     .compare-toggle[aria-pressed="true"] { border-color: #ffd54a; background: #ffd54a; color: #3a2f00; }
     .compare-toggle[aria-pressed="true"] .state { background: #3a2f00; color: #ffd54a; }
     .compare-toggle:disabled { opacity: .7; cursor: progress; }
-    /* S-LiNK の接続のようす（スイッチではなく表示。つながると緑）。つながっている間は押しても何も起きない */
+    /* AkaDako の接続のようす（スイッチではなく表示。つながると緑）。つながっている間は押しても何も起きない */
     .connect-toggle .status-dot { margin-right: -2px; }
     .connect-toggle.connecting .status-dot { background: #ffb347; box-shadow: 0 0 0 4px rgba(255,179,71,.25); animation: connect-blink 1s ease-in-out infinite; }
     /* つながっている間・つなごうとしている間は、押すものではないので、枠も地も付けない（ボタンに見えないように） */
@@ -1371,6 +1371,25 @@
     .room-qr svg { width: 200px; height: 200px; }
     .room-err { font-size: .8rem; font-weight: 800; color: var(--red); overflow-wrap: anywhere; }
 
+
+    /* マウスを乗せたときに出る説明（title のかわり。すぐ出て、字が大きい） */
+    .tip { position: fixed; left: 0; top: 0; z-index: 2147483000; max-width: min(320px, calc(100vw - 16px)); padding: 7px 12px; border-radius: 10px; color: white; background: rgba(18,42,62,.96); box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: .86rem; font-weight: 700; line-height: 1.5; text-align: left; white-space: normal; pointer-events: none; opacity: 0; transition: opacity .12s ease; }
+    .tip.show { opacity: 1; }
+    /* 説明モード: 「？ 使い方」→「画面の説明を見る」。押した所の説明が出る（指で使う端末のため） */
+    .tip-layer { position: fixed; inset: 0; z-index: 2147482000; cursor: help; }
+    .tip-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 16px); padding: 8px 10px 8px 18px; border-radius: 999px; color: white; background: #b45309; box-shadow: 0 8px 24px rgba(0,0,0,.3); font-size: .92rem; font-weight: 800; line-height: 1.4; cursor: default; }
+    .tip-bar button { flex: 0 0 auto; padding: 6px 16px; border: 0; border-radius: 999px; color: #122a3e; background: white; font: inherit; font-weight: 900; cursor: pointer; }
+    .tip-bar.at-top { top: 10px; bottom: auto; }   /* ダイアログの上では、下のボタンを隠さないように上に出す */
+    .tip-mark { outline: 2px dashed #f59e0b !important; outline-offset: 2px; }
+    .help-menu { position: fixed; z-index: 2147481000; display: grid; gap: 6px; padding: 8px; border-radius: 14px; background: white; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+    .help-menu button, .help-menu a { display: block; padding: 10px 16px; border: 0; border-radius: 10px; color: #122a3e; background: #eaf4fa; font: inherit; font-size: .95rem; font-weight: 800; text-align: left; text-decoration: none; cursor: pointer; }
+    .setup-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .setup-help { padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 999px; color: var(--blue-dark); background: white; font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
+    /* カメラの切りかえ（前面・背面など）。カメラが 2 つ以上あるときだけ出す */
+    .cam-switch { position: absolute; left: 6px; top: 6px; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; color: white; background: rgba(13,27,38,.7); cursor: pointer; }
+    .cam-switch[hidden] { display: none; }
+    .cam-switch svg { width: 20px; height: 20px; }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -1489,7 +1508,7 @@
     .rec-name { color: white; font-size: .95rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .95; }
     .home-view, .choose-view { display: grid; gap: 16px; }
     .home-view[hidden], .choose-view[hidden] { display: none; }
-    /* トップページでは「戻る」は要らない。センサーを足す画面では、「前と同じ組」は要らない */
+    /* トップページでは「戻る」は要らない。センサーを足す画面では、「前と同じ選択・設定で新しく測る」は要らない */
     body[data-view="home"] #chooseBack, body[data-view="choose"] #homeSame { display: none; }
     .home-sub[hidden] { display: none; }
     .choose-view[inert] { opacity: .6; }
@@ -1559,18 +1578,6 @@
       border: 2px solid var(--line); border-radius: 17px; color: var(--ink); background: white; font: inherit; font-weight: 900; cursor: pointer; text-align: left;
     }
     .home-sub small { color: var(--muted); font-size: .76rem; font-weight: 700; }
-    .home-resume {
-      display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; width: 100%; padding: 16px 20px; border: 2px solid var(--blue); border-radius: 20px;
-      color: var(--ink); background: var(--sky); font: inherit; text-align: left; cursor: pointer; box-shadow: var(--shadow);
-    }
-    .home-resume[hidden] { display: none; }
-    .home-resume b { color: var(--blue-dark); font-size: 1.2rem; font-weight: 900; }
-    .home-resume span { font-weight: 800; }
-    .home-resume .go { margin-left: auto; color: var(--blue-dark); font-weight: 900; }
-    /* 続きがあるときは、続きを目立たせる（緑） */
-    .home-resume { border-color: #0e8058; color: white; background: var(--green); box-shadow: 0 4px 0 #0e8058; padding: 18px 22px; }
-    .home-resume b { color: white; font-size: 1.35rem; }
-    .home-resume .go { color: white; font-size: 1.1rem; }
     .home-cols { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 26vw, 360px); gap: 16px; align-items: start; }
     .home-card, .choose-card { padding: 18px; min-width: 0; }
     .home-card h2, .choose-card h3 { margin: 0; font-size: 1.15rem; }
@@ -1678,7 +1685,7 @@
     <header class="hero">
       <div class="title-wrap">
         <!-- 測る画面・選ぶ画面から、トップページ（一覧）に戻る -->
-        <button id="homeBtn" class="compare-toggle home-btn measure-only" type="button" title="記録を止めて、一覧に戻る">← 一覧</button>
+        <button id="homeBtn" class="compare-toggle home-btn measure-only" type="button" title="トップページに戻る（記録している間は、止めるかを聞きます）">← 一覧</button>
         <h1>AkaDako Multi Cloud Logger(β)</h1>
         <span id="recName" class="rec-name measure-only"></span>
       </div>
@@ -1688,11 +1695,11 @@
         <!-- 今出ているデータから分かることを AI にきく（結果はダイアログに出て、そのまま印刷できる） -->
         <button id="askBtn" class="compare-toggle ask-btn measure-only" type="button" title="今出ているデータから分かることを、AIに調べてもらう"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>調べる</button>
         <!-- 測定室（共有）の入口。丸い印は、データを送れているか（緑）・送れていないか（橙） -->
-        <button id="shareBtn" class="compare-toggle share-toggle ind measure-only" type="button" title="測定室を作成する・測定室に参加して、みんなの測定データを見る（作成者は URL で公開できる）">
+        <button id="shareBtn" class="compare-toggle share-toggle ind measure-only" type="button" title="この記録を測定室に送る・測定室を作る">
           <span class="ind-dot" aria-hidden="true"></span>
           <span id="shareLabel">測定室</span>
         </button>
-        <!-- センサー（S-LiNKデバイス）の接続のようす。USB でつなぐと自動で接続するので、スイッチではなく「表示」。
+        <!-- センサー（AkaDakoデバイス）の接続のようす。USB でつなぐと自動で接続するので、スイッチではなく「表示」。
              となりのボタン（比べる・調べる・使い方）と見分けられるように、つながっている間・つなごうとしている間は枠も地も付けない平らな表示にする。
              つながっていないときだけ押せる（もう一度探す）ので、そのときだけボタンの形にする。印の色: 灰=未接続 / 橙=接続しています… / 緑=接続中 -->
         <button id="connectBtn" class="compare-toggle connect-toggle" type="button" aria-live="polite" aria-label="センサー 未接続" title="未接続（押すと、もう一度探します）"><span class="status-dot"></span>センサー<span id="connectState" class="state">未接続</span></button>
@@ -1702,7 +1709,7 @@
           <button id="demoExit" class="chip-exit" type="button" hidden title="デモモードを終了して通常の画面に戻る">終了</button>
         </div>
         <!-- 小学生向けの説明書（manual.pdf。元は manual/index.html）を別のタブで開く -->
-        <a id="helpBtn" class="compare-toggle help-link" href="manual.pdf" target="_blank" rel="noopener" title="使い方の説明書（PDF）を開く"><span class="help-mark" aria-hidden="true">?</span>使い方</a>
+        <a id="helpBtn" class="compare-toggle help-link" href="manual.pdf" target="_blank" rel="noopener" title="画面の説明を見る・説明書（PDF）を開く"><span class="help-mark" aria-hidden="true">?</span>使い方</a>
       </div>
     </header>
 
@@ -1842,14 +1849,13 @@
         <div class="choose-actions">
           <button id="chooseGo" class="home-new" type="button" disabled>測定へ →</button>
           <span id="chooseHint" class="choose-hint"></span>
-          <button id="homeSame" class="home-sub" type="button" hidden>前と同じ組で始める<small id="homeSameText"></small></button>
+          <button id="homeSame" class="home-sub" type="button" hidden>前と同じ選択・設定で新しく測る<small id="homeSameText"></small></button>
         </div>
       </article>
     </section>
 
     <!-- ===== トップページの下半分: これまでの記録と測定室 ===== -->
     <section id="homeView" class="home-view">
-      <button id="homeResume" class="home-resume" type="button" hidden><b id="homeResumeTitle">さっきの続き</b><span id="homeResumeText"></span><span class="go">開く →</span></button>
       <div class="home-cols">
         <article class="home-card">
           <div class="home-card-head">
@@ -1863,7 +1869,7 @@
             <button id="homeImport" class="tool-btn" type="button" title="「ファイルに残す」で作ったファイルから、記録を戻す">ファイルから戻す</button>
             <input id="homeImportInput" type="file" accept=".zip,.csv,application/zip,text/csv" hidden>
             <button id="homeDelPhotos" class="tool-btn" type="button" disabled title="チェックを付けた記録の、写真だけを消す（記録とメモの文は残る）">写真だけ消す</button>
-            <button id="homeDelete" class="tool-btn delete" type="button" disabled title="チェックを付けた記録を消す">消す</button>
+            <button id="homeDelete" class="tool-btn delete" type="button" disabled title="チェックを付けた記録を消す（すぐなら「元に戻す」で戻せる）">消す</button>
           </div>
           <ul id="homeList" class="home-list"></ul>
           <p id="homeEmpty" class="home-empty">まだ記録がありません。上で選んで、「測定へ」を押しましょう。</p>
@@ -1902,7 +1908,7 @@
           </div>
           <div id="valueBox" class="value-box">
             <span id="currentValue" class="value">--</span><span id="currentUnit" class="unit">℃</span>
-            <div id="readingMeta" class="reading-meta">S-LiNKデバイスを接続すると測定できます</div>
+            <div id="readingMeta" class="reading-meta">AkaDakoデバイスを接続すると測定できます</div>
           </div>
           <div id="aiPanel" class="ai-panel" hidden>
             <p id="aiStatus" class="ai-status"></p>
@@ -1922,6 +1928,7 @@
         <div id="camPanel" class="cam-panel">
           <div id="camView" class="cam-view">
             <video id="camVideo" class="cam-video" playsinline muted aria-label="カメラの映像"></video>
+            <button class="cam-switch" type="button" hidden aria-label="カメラを切りかえる" title="カメラを切りかえる（前面・背面など）。選んだカメラは、この端末が覚える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button>
             <span id="camCount" class="cam-count" hidden></span>
             <div id="camNote" class="cam-note" hidden><span id="camNoteText"></span><button id="camRetry" type="button">もう一度試す</button></div>
           </div>
@@ -2003,7 +2010,7 @@
         <div id="canvasWrap" class="canvas-wrap">
           <canvas id="chartCanvas" aria-label="センサー値の折れ線グラフ"></canvas>
           <div id="emptyState" class="empty-state">
-            <div class="empty-bubble">S-LiNKデバイスを接続して「記録を始める」を押すと、ここにグラフが描かれます。</div>
+            <div class="empty-bubble">AkaDakoデバイスを接続して「記録を始める」を押すと、ここにグラフが描かれます。</div>
           </div>
           <!-- グラフの上をドラッグして選んだ範囲に出すボタン -->
           <div id="selBox" class="sel-box" hidden>
@@ -2163,7 +2170,7 @@
   <!-- ===== 「設定」のダイアログ: トップページの「測定へ」のあと（と、先生が配った URL を開いたとき）。記録の表示方法・記録の周期・写真の記録・測定室を決める ===== -->
   <dialog id="setupDialog" class="setup-dialog" aria-labelledby="setupTitle">
     <div class="setup-body">
-      <h3 id="setupTitle">設定</h3>
+      <div class="setup-head"><h3 id="setupTitle">設定</h3><button id="startHelp" class="setup-help" type="button">？ 説明</button></div>
       <p id="startLead" class="setup-lead"></p>
         <div class="start-rows">
           <div class="start-row"><span>記録の表示方法</span><span class="setup-seg" role="radiogroup" aria-label="記録の表示方法">
@@ -2174,7 +2181,7 @@
           <p id="startLimit" class="setup-limit"></p>
           <label class="start-row"><span>写真の記録</span><span class="start-check"><input id="startPhotoOn" type="checkbox">カメラの写真も残す</span></label>
           <div id="startPhotoBox" class="start-photo" hidden>
-            <div class="start-cam"><video id="startVideo" playsinline muted aria-label="カメラの映像"></video><span id="startCamNote" class="start-cam-note" hidden></span></div>
+            <div class="start-cam"><video id="startVideo" playsinline muted aria-label="カメラの映像"></video><button class="cam-switch" type="button" hidden aria-label="カメラを切りかえる" title="カメラを切りかえる（前面・背面など）。選んだカメラは、この端末が覚える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button><span id="startCamNote" class="start-cam-note" hidden></span></div>
             <p class="start-warn">顔や名前など、個人情報が写らないように、カメラの位置や向きを調整してください</p>
             <label class="start-row"><span>写真の周期</span><select id="startPhotoMode"></select></label>
           </div>
@@ -2204,7 +2211,7 @@
       <p id="startRulesNote" class="setup-rules-note" hidden></p>
       <div class="setup-actions">
         <button id="startCancel" class="home-sub" type="button">キャンセル</button>
-        <button id="startCopy" class="home-sub" type="button" title="この設定の「設定」の画面を開く URL をコピーする">配布用設定コピー</button>
+        <button id="startCopy" class="home-sub" type="button" title="この設定で始められる URL をコピーする（児童に配る）">配布用設定コピー</button>
         <button id="startOk" class="home-new" type="button">始める</button>
       </div>
     </div>
@@ -2254,7 +2261,7 @@
   <dialog id="demoDialog" aria-labelledby="demoDialogTitle">
     <div class="dialog-body">
       <div class="dialog-icon" aria-hidden="true">?</div>
-      <h3 id="demoDialogTitle">S-LiNKデバイスが接続されていません</h3>
+      <h3 id="demoDialogTitle">AkaDakoデバイスが接続されていません</h3>
       <p>デモモード（偽物の数字）に切り替えますか？<span id="demoDialogNote"></span></p>
       <div class="dialog-actions">
         <button id="demoDialogCancel" class="dialog-cancel" type="button">いいえ</button>
@@ -2324,12 +2331,12 @@
     <div class="room-foot"><button id="roomDialogClose" class="room-btn" type="button">閉じる</button></div>
   </dialog>
 
-  <!-- iPad の Safari/Chrome には Web MIDI が無く S-LiNK につなげないので、Scratch専用ブラウザ「Scrub」で開いてもらう -->
+  <!-- iPad の Safari/Chrome には Web MIDI が無く AkaDako につなげないので、Scratch専用ブラウザ「Scrub」で開いてもらう -->
   <dialog id="scrubDialog" aria-labelledby="scrubDialogTitle">
     <div class="dialog-body">
       <div class="dialog-icon" aria-hidden="true">!</div>
       <h3 id="scrubDialogTitle">iPad では「Scrub」で開いてください</h3>
-      <p>この画面は Safari や Chrome では S-LiNK につなげません。Scratch専用ブラウザ「Scrub」で開くと使えます。</p>
+      <p>この画面は Safari や Chrome では AkaDako につなげません。Scratch専用ブラウザ「Scrub」で開くと使えます。</p>
       <div class="scrub-actions">
         <a id="scrubLaunch" class="dialog-close scrub-launch" href="#">Scrub で開く</a>
         <a class="scrub-store" href="https://apps.apple.com/jp/app/scrub/id1569777095" target="_blank" rel="noopener noreferrer">Scrub をインストール（App Store）</a>
@@ -2350,7 +2357,7 @@
       // （中身は akadako.js と同一のバンドル）。どちらでも動くように両方を見る。
       const SLINK = window.SLINK || window.AkaDako;
 
-      // ?mode=demo でS-LiNKデバイスの代わりに乱数の値を流す（見た目を確かめる用。s-link-logger の demo=1 と同じ仕組み）
+      // ?mode=demo でAkaDakoデバイスの代わりに乱数の値を流す（見た目を確かめる用。s-link-logger の demo=1 と同じ仕組み）
       const PAGE_PARAMS = new URLSearchParams(location.search);
       const DEMO = PAGE_PARAMS.get("mode") === "demo";
 
@@ -2411,7 +2418,7 @@
 
       // generation: 許可ダイアログを待っている間に別のセンサーへ切り替わったかを見分けるための世代番号
       const mic = { stream: null, audio: null, analyser: null, data: null, pending: null, generation: 0 };
-      const cam = { stream: null, video: null, ctx: null, prev: null, value: 0, sampling: false, startedAt: 0, updatedAt: 0, frame: 0, pending: null, generation: 0 };
+      const cam = { stream: null, video: null, ctx: null, prev: null, value: 0, sampling: false, startedAt: 0, updatedAt: 0, frame: 0, pending: null, generation: 0, inputs: [] };   // inputs: この端末のカメラの一覧（切りかえのボタンを出すか）
 
       // http:// で開くと navigator.mediaDevices ごと消えるので、非対応と区別して案内する
       function assertMediaAvailable(deviceName) {
@@ -2512,6 +2519,45 @@
         mic.stream = mic.audio = mic.analyser = mic.data = null;
       }
 
+      // ---- カメラの切りかえ ----
+      // iPad などは、何も指定しないと前面のカメラになる。切りかえのボタンで選んだカメラを、この端末（localStorage）が覚える。
+      // 向きの分かる端末（タブレット・スマートフォン）は前面／背面を入れかえ、分からない端末（パソコン）は、つないであるカメラを順に回す
+      const CAM_KEY = "akadako-multi:cam";
+      function camPref() {
+        try {
+          const pref = JSON.parse(localStorage.getItem(CAM_KEY) || "{}");
+          return pref.deviceId ? { deviceId: { ideal: pref.deviceId } } : pref.facing ? { facingMode: { ideal: pref.facing } } : {};
+        } catch (error) { return {}; }
+      }
+      function renderCamSwitch() {
+        const show = Boolean(cam.stream) && cam.inputs.length > 1;
+        document.querySelectorAll(".cam-switch").forEach(button => { button.hidden = !show; });
+      }
+      async function camListUp() {
+        try { cam.inputs = (await navigator.mediaDevices.enumerateDevices()).filter(one => one.kind === "videoinput" && one.deviceId); } catch (error) { cam.inputs = []; }
+        renderCamSwitch();
+      }
+      function switchCam() {
+        if (!cam.stream) return;
+        const track = cam.stream.getVideoTracks()[0], now = track ? track.getSettings() : {};
+        let pref;
+        if (now.facingMode === "user" || now.facingMode === "environment") pref = { facing: now.facingMode === "user" ? "environment" : "user" };
+        else {
+          const ids = cam.inputs.map(one => one.deviceId);
+          if (ids.length < 2) return;
+          pref = { deviceId: ids[(ids.indexOf(now.deviceId) + 1) % ids.length] };
+        }
+        try { localStorage.setItem(CAM_KEY, JSON.stringify(pref)); } catch (error) { /* 覚えられなくても、切りかえはする */ }
+        // 前のカメラを止めてから、新しいカメラを始める（iPad は、2 つ同時には使えない）
+        releaseCam();
+        els.camVideo.srcObject = null;
+        startUi.video.srcObject = null;
+        if (viewName === "measure") syncCamUse();
+        else if (setupOpen()) syncStartCam();
+        else syncChooseCam();
+      }
+      document.addEventListener("click", event => { if (event.target.closest(".cam-switch")) switchCam(); });
+
       async function ensureCam() {
         if (cam.stream) return;
         await ensureMedia(cam, setupCam);
@@ -2523,7 +2569,7 @@
         let stream;
         try {
           // 「動き」は 160×120 に縮めて使うが、AIに送る画像は細かいほうが数えやすいので少し大きめに頼む
-          stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } } });
+          stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, ...camPref() } });
         } catch (error) {
           console.warn(error);
           throw new SensorNoticeError(mediaErrorMessage(error, "カメラ"));
@@ -2547,6 +2593,7 @@
           throw new SensorNoticeError("カメラの映像を始められませんでした。もう一度押してください");
         }
         cam.stream = stream;
+        camListUp();
         cam.video = els.motionVideo;
         cam.ctx = canvas.getContext("2d", { willReadFrequently: true });
       }
@@ -2611,6 +2658,7 @@
         cam.stream.getTracks().forEach(track => track.stop());
         if (cam.video) cam.video.srcObject = null;
         cam.stream = cam.video = cam.ctx = cam.prev = null;
+        renderCamSwitch();
         cam.value = 0;
         cam.updatedAt = 0;
       }
@@ -2904,7 +2952,7 @@
       // ===== AI計測（AkaDako 生成AI） ==============================================
       // Scratch の「生成AI(β)」ブロック（tfabworks/xcx-g2s の askGenerativeAI）と同じサーバーを使う。
       // - リクエストは Bedrock Converse 形式の content（画像 + テキスト）に board 情報と locale を足したもの
-      // - サーバーは「本物のS-LiNKデバイスがつながっているか」を署名付きUIDで、「利用資格」を
+      // - サーバーは「本物のAkaDakoデバイスがつながっているか」を署名付きUIDで、「利用資格」を
       //   AkaDako Cloud Plus のアクセスコード Cookie で確かめる。Cookie は xcratch.699.jp のものなので、
       //   このアプリを 699.jp 配下（log.699.jp）で配信して同一サイトにしている
       // - 応答は { content: "回答" | null, error: { content, type } | 文字列 | null }
@@ -2946,15 +2994,15 @@
         return dataUrl.slice(prefix.length);
       }
 
-      // S-LiNKデバイスの署名付きUID。challenge は現在時刻(UNIX秒)の8バイト big-endian（xcx-g2s と同じ）
+      // AkaDakoデバイスの署名付きUID。challenge は現在時刻(UNIX秒)の8バイト big-endian（xcx-g2s と同じ）
       async function getAiBoardInfo() {
         const now = Date.now();
         if (aiBoardInfo && aiBoardInfo.board === board && now - aiBoardInfo.at < AI_BOARD_INFO_TTL_MS) {
           return aiBoardInfo.info;
         }
-        const raw = board && board.board;   // AkaDako ラッパーが持つ生のS-LiNKデバイス（xcx-g2s の AkaDakoBoard）
+        const raw = board && board.board;   // AkaDako ラッパーが持つ生のAkaDakoデバイス（xcx-g2s の AkaDakoBoard）
         if (!raw || typeof raw.boardSignedUid !== "function") {
-          throw new AiNoticeError("このakadako.jsではAI計測に必要なS-LiNKデバイス情報を取れません", {
+          throw new AiNoticeError("このakadako.jsではAI計測に必要なAkaDakoデバイス情報を取れません", {
             kind: "board",
             detail: [`board.board: ${raw ? typeof raw : "なし"}`]
           });
@@ -2993,7 +3041,7 @@
           board: await getAiBoardInfo(),
           locale: "ja"
         };
-        const boardLine = `S-LiNKデバイス情報: version=${body.board.version} uid=${body.board.uid ? `${body.board.uid.length}文字` : "なし"}`;
+        const boardLine = `AkaDakoデバイス情報: version=${body.board.version} uid=${body.board.uid ? `${body.board.uid.length}文字` : "なし"}`;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
         let response;
@@ -3116,7 +3164,7 @@
       }
 
       // valueSize: 桁数が多い項目は現在値の文字を小さくする / statsStack: 最小・平均・最大を縦積みにする
-      // needsBoard: false のセンサーはS-LiNKなしで測れる
+      // needsBoard: false のセンサーはAkaDakoなしで測れる
       const sensors = {
         temperature: {
           name: "温度",
@@ -3609,6 +3657,190 @@
         updateTabsArrows();
       }
 
+
+      // ---- マウスを乗せたときの説明 ----
+      // 書くのは「押すと何が起きるか」と「取り返しがつくか」。名前で分かるボタン（キャンセル・閉じる・OK・保存）には付けない
+      const TIPS = [
+        [".tile", tile => {
+          const key = tile.dataset.key, sensor = sensors[key] || {};
+          if (tile.classList.contains("locked")) return "いま測っているセンサー（外せません）";
+          if (key === "ai") return "カメラの映像を AI が見て、数にする。これ 1 つだけで測る";
+          if (isExt(key)) return "自分では測らないデータを、グラフに重ねて出す";
+          if (tile.querySelector(".tile-value.mark")) return "別のセンサーをつないで使う。押すと、つなぎ方が出る";
+          if (sensor.needsBoard === false) return `パソコンの${key === "volume" ? "マイク" : "カメラ"}で測る。AkaDakoデバイスは要らない`;
+          return "押すと選ぶ。もう一度押すと外れる（6 つまで）";
+        }],
+        ["#chooseGo", () => choose.mode === "add" ? "" : "記録の周期などを決める画面に進む（記録は、まだ始まらない）"],
+        ["summary", node => node.closest("#startRules") ? "配った URL で開いた端末の、できることを決める"
+          : node.closest("#chooseView") ? "気象庁の天気や、前の記録を、グラフに重ねて出す" : ""],
+        ["#homeList .home-open", "この記録を開く。「記録を始める」で、続きから測れる"],
+        ["#homeList .home-check", "比べる・ファイルに残す・消す記録を選ぶ"],
+        [".home-rename", "記録に名前を付ける（人の名前は書かない）"],
+        ["#homeUndoBtn", "いま消した記録を戻す（ほかのことをすると、戻せなくなる）"],
+        ["#homeRoomBtn", "みんなの記録を 1 つの画面に集める場所を作る（先生）"],
+        ["#homeRooms .home-open", "測定室のページを開く"],
+        ["#homeClear", "この端末の記録・メモ・写真を全部消す（元に戻せない）"],
+        // 「設定」のダイアログ
+        [".start-row", row => row.querySelector('input[name="startView"]') ? "測る画面を、グラフと表のどちらで出すか。あとで切りかえられる"
+          : row.querySelector("#startInterval") ? "何秒ごとに 1 件記録するか。短いほど細かいが、測れる時間は短くなる"
+          : row.querySelector("#startPhotoOn") ? "記録している間、パソコンのカメラで写真を撮って、記録に付ける"
+          : row.querySelector("#startPhotoMode") ? "何秒ごとに撮るか。「自動」は、値が大きく変わったときに撮る"
+          : row.querySelector("#startDev") ? "測定室で、どの班の記録か分かる名前（人の名前は書かない）"
+          : row.querySelector("#startRoomSel") ? "記録を測定室に送って、みんなで見る。ふだんは「使わない」" : ""],
+        ["#startOk", "測る画面に進む。記録は「記録を始める」を押すまで始まらない"],
+        // 測る画面
+        [".compare-row .name", node => node.querySelector("input") ? "チェックを外すと、このセンサーの線を隠す（記録は続く）" : ""],
+        ["#addSensorBtn", "いまの記録に、測るものを足す（足したら、外せない）"],
+        ["#chartViewBtn", "記録をグラフで見る"],
+        ["#tableViewBtn", "記録を数の表で見る。メモも書ける"],
+        ["#recordBtn", () => isRecording ? "記録を止める。残すか消すかを聞きます" : "記録を始める。もう一度押すと止まる"],
+        ["#intervalSelect", "何秒ごとに 1 件記録するか（記録している間は、変えられない）"],
+        ['.x-seg button[data-x="time"]', "記録した時刻で出す"],
+        ['.x-seg button[data-x="elapsed"]', "記録の 1 件目からの時間で出す"],
+        ["#layoutStack", "センサーごとに、グラフを分けて出す"],
+        ["#layoutOverlay", "1 つのグラフに重ねて出す（目もりは左右に分かれる）"],
+        ["#sampleCount", "記録した件数（1 つの記録は 10,000 件まで）"],
+        ["#chartScroll", "まん中をドラッグ：見える所を動かす／両はしをドラッグ：見える長さを変える"],
+        ["#selZoom", "選んだ所だけを大きく見る（記録は消えない）"],
+        ["#selTrim", "選んだ所だけを残して、外の記録を消す（元に戻せない）"],
+        ["#memoCam", "いまのカメラの映像を、このメモに付ける"],
+        ["#memoDelete", "このメモを消す（記録は残る）"],
+        ["#calibrateBtn", "いまの空気を 20.9% として合わせ直す（外の空気の中で押す）"],
+        ["#remoteStart", "URL を知っている人が、この記録を見られるようになる"]
+      ];
+      const TIP_HOST = () => [...document.querySelectorAll("dialog[open]")].filter(dialog => dialog.matches(":modal")).pop() || document.body;   // 開いているダイアログの上に出す
+
+      const tipBox = document.createElement("div");
+      tipBox.className = "tip";
+      tipBox.setAttribute("role", "tooltip");
+      let tipFor = null, tipTimer = null;
+      function tipFind(target) {
+        for (let node = target; node && node.nodeType === 1 && node !== document.body; node = node.parentElement) {
+          if (node.title) {   // title は、こちらの吹き出しに引っこす
+            node.dataset.tip = node.title;
+            if (!node.getAttribute("aria-label") && !node.textContent.trim()) node.setAttribute("aria-label", node.title);
+            node.removeAttribute("title");
+          }
+          if (node.dataset.tip) return [node, node.dataset.tip];
+          for (const [selector, text] of TIPS) {
+            if (!node.matches(selector)) continue;
+            const out = typeof text === "function" ? text(node) : text;
+            if (out) return [node, out];
+          }
+        }
+        return null;
+      }
+      function tipHide() {
+        clearTimeout(tipTimer);
+        tipFor = null;
+        tipBox.classList.remove("show");
+      }
+      function tipShow(node, text) {
+        if (!node.isConnected) return;
+        const host = TIP_HOST();
+        if (tipBox.parentElement !== host) host.append(tipBox);
+        tipBox.textContent = text;
+        tipBox.style.left = tipBox.style.top = "0px";
+        const r = node.getBoundingClientRect(), w = tipBox.offsetWidth, h = tipBox.offsetHeight;
+        let top = r.bottom + 8;
+        if (top + h > innerHeight - 6) top = Math.max(6, r.top - h - 8);   // 下に入らなければ、上に出す
+        tipBox.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+        tipBox.style.top = `${top}px`;
+        tipBox.classList.add("show");
+      }
+      document.addEventListener("pointerover", event => {
+        if (tipMode.on || event.pointerType !== "mouse") return;   // 指で使う端末では出さない（説明モードの間は、押した所に出す）
+        const found = tipFind(event.target);
+        if (!found) { tipHide(); return; }
+        if (found[0] === tipFor) return;
+        tipHide();
+        tipFor = found[0];
+        tipTimer = setTimeout(() => { if (tipFor === found[0]) tipShow(found[0], found[1]); }, 350);
+      });
+      document.addEventListener("pointerdown", tipHide, true);
+      document.addEventListener("keydown", tipHide, true);
+      document.addEventListener("scroll", tipHide, true);
+      document.documentElement.addEventListener("pointerleave", tipHide);
+      window.addEventListener("blur", tipHide);
+
+      // ---- 説明モード ----
+      // 画面の全体に透明な板を重ねて、押した所の下にあるものの説明を出す（ボタンは動かない）。説明のある所には、点線の枠
+      const tipMode = { on: false, layer: null };
+      function tipModeMarks(on) {
+        document.querySelectorAll(".tip-mark").forEach(node => node.classList.remove("tip-mark"));
+        if (!on) return;
+        const list = new Set(document.querySelectorAll("[title], [data-tip]"));
+        TIPS.forEach(([selector]) => document.querySelectorAll(selector).forEach(node => list.add(node)));
+        list.forEach(node => {
+          if (!node.getClientRects().length) return;
+          const found = tipFind(node);
+          if (found && found[0] === node) node.classList.add("tip-mark");
+        });
+      }
+      function tipModeEnd() {
+        if (!tipMode.on) return;
+        tipMode.on = false;
+        tipMode.layer.remove();
+        tipModeMarks(false);
+        tipHide();
+      }
+      function tipModeStart() {
+        if (tipMode.on) return;
+        tipHide();
+        tipMode.on = true;
+        const layer = document.createElement("div"), bar = document.createElement("div"), text = document.createElement("span"), end = document.createElement("button");
+        layer.className = "tip-layer";
+        bar.className = "tip-bar";
+        text.textContent = "説明モード：知りたい所を押してください";
+        end.type = "button";
+        end.textContent = "終わる";
+        bar.append(text, end);
+        layer.append(bar);
+        end.addEventListener("click", event => { event.stopPropagation(); tipModeEnd(); });
+        layer.addEventListener("click", event => {
+          if (bar.contains(event.target)) return;
+          layer.style.pointerEvents = "none";   // 板の下にあるものを調べる
+          const under = document.elementFromPoint(event.clientX, event.clientY);
+          layer.style.pointerEvents = "";
+          const found = under && tipFind(under);
+          tipHide();
+          if (found) { tipFor = found[0]; tipShow(found[0], found[1]); }
+        });
+        const host = TIP_HOST();
+        bar.classList.toggle("at-top", host !== document.body);
+        host.append(layer);
+        tipMode.layer = layer;
+        if (host !== document.body) host.addEventListener("close", tipModeEnd, { once: true });   // ダイアログを閉じたら、終わる
+        tipModeMarks(true);
+      }
+      document.addEventListener("keydown", event => { if (event.key === "Escape") tipModeEnd(); });
+      // 「？ 使い方」を押すと、2 つから選ぶ: 画面の説明を見る（説明モード）／説明書（PDF）を開く
+      function helpMenu(button) {
+        const old = document.querySelector(".help-menu");
+        if (old) { old.remove(); return; }
+        const menu = document.createElement("div"), look = document.createElement("button"), book = document.createElement("a");
+        menu.className = "help-menu";
+        look.type = "button";
+        look.textContent = "画面の説明を見る";
+        book.textContent = "説明書（PDF）を開く";
+        book.href = button.href;
+        book.target = "_blank";
+        book.rel = "noopener";
+        look.addEventListener("click", () => { menu.remove(); tipModeStart(); });
+        book.addEventListener("click", () => menu.remove());
+        menu.append(look, book);
+        document.body.append(menu);
+        const r = button.getBoundingClientRect();
+        menu.style.top = `${r.bottom + 8}px`;
+        menu.style.left = `${Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.right - menu.offsetWidth))}px`;
+        const off = event => {
+          if (menu.isConnected && (menu.contains(event.target) || button.contains(event.target))) return;
+          menu.remove();
+          document.removeEventListener("pointerdown", off, true);
+        };
+        document.addEventListener("pointerdown", off, true);
+      }
+      document.getElementById("helpBtn").addEventListener("click", event => { event.preventDefault(); tipHide(); helpMenu(document.getElementById("helpBtn")); });
       function showToast(message) {
         clearTimeout(toastTimer);
         const host = [...document.querySelectorAll("dialog[open]")].filter(dialog => dialog.matches(":modal")).pop() || document.body;
@@ -3641,7 +3873,7 @@
         return Boolean(board && board.isConnected);
       }
 
-      // マイク・カメラのセンサーはS-LiNKなしでも測れる
+      // マイク・カメラのセンサーはAkaDakoなしでも測れる
       function canRead(sensorKey = selectedSensor) {
         if (DEMO) return true;
         return sensors[sensorKey].needsBoard === false ? true : isConnected();
@@ -3650,12 +3882,12 @@
       function waitingMessage() {
         if (selectedSensor === "ai") {
           return canRead() ? "プロンプトを入力して「記録を始める」を押してください"
-            : "AIで計測するにはS-LiNKデバイスを接続してください";
+            : "AIで計測するにはAkaDakoデバイスを接続してください";
         }
         if (canRead()) return "測定しています…";
         return selectedSensor === "volume" ? "マイクの使用を許可してください"
           : selectedSensor === "motion" ? "カメラの使用を許可してください"
-          : "S-LiNKデバイスを接続すると測定できます";
+          : "AkaDakoデバイスを接続すると測定できます";
       }
 
       // 測定の状況は、センサー表示では現在値の下、AI表示では映像の下に出す
@@ -3676,8 +3908,8 @@
         els.recordBtn.disabled = !canReadAny();
         if (!connected) {
           if (!canReadAny()) stopRecording();
-          oxygenCorrectionRate = null;   // S-LiNKデバイスが変われば校正はやり直し
-          aiBoardInfo = null;            // 署名付きUIDもS-LiNKデバイスごとに取り直す
+          oxygenCorrectionRate = null;   // AkaDakoデバイスが変われば校正はやり直し
+          aiBoardInfo = null;            // 署名付きUIDもAkaDakoデバイスごとに取り直す
           setReadingMeta(waitingMessage());
         } else if (aiMode) {
           setReadingMeta(waitingMessage());
@@ -3688,7 +3920,7 @@
 
       // ===== Chromebook 対策 =====================================================
       // akadako.js は MIDIポート名を /STEAM BOX/ /MidiDako/ /S-LINK/ の3つで絞り込む。
-      // ChromeOS ではポート名の付き方が macOS と違うため、S-LiNKデバイスが挿さっていても
+      // ChromeOS ではポート名の付き方が macOS と違うため、AkaDakoデバイスが挿さっていても
       // この絞り込みに落ちて "no available MIDIPort for the filters" になることがある。
       // そこで失敗したら、ポート名だけを偽装した MIDIAccess を渡して一度だけ再挑戦する。
       const BOARD_NAME_HINT = /s.?link|akadako|mididako|steam.?box|dako/i;
@@ -3705,7 +3937,7 @@
         };
       }
 
-      // S-LiNKデバイスらしいポートを選ぶ。名前で当たらなければ、仮想ポートを除いて1つだけ残る場合はそれを使う
+      // AkaDakoデバイスらしいポートを選ぶ。名前で当たらなければ、仮想ポートを除いて1つだけ残る場合はそれを使う
       // （akadako.js もフィルタ未指定なら先頭のポートをそのまま使う実装になっている）
       function pickBoardPorts(ports) {
         if (!ports) return null;
@@ -3760,7 +3992,7 @@
           lastMidiPorts = await listMidiPorts().catch(() => null);
           const pair = pickBoardPorts(lastMidiPorts);
           if (!pair) throw error;
-          console.info(`[接続] ポート名「${pair.input.name}」が絞り込みに一致しないため、S-LiNKとみなして再試行します`);
+          console.info(`[接続] ポート名「${pair.input.name}」が絞り込みに一致しないため、AkaDakoとみなして再試行します`);
           return connectWithAlias(pair.input, pair.output);
         }
       }
@@ -3778,7 +4010,7 @@
         if (!ports) {
           lines.push("このブラウザは Web MIDI を使えません（または許可されませんでした）。");
         } else if (!ports.inputs.length && !ports.outputs.length) {
-          lines.push("MIDIポートが1つも見つかりません。S-LiNKデバイスのUSBケーブルを挿し直してください。");
+          lines.push("MIDIポートが1つも見つかりません。AkaDakoデバイスのUSBケーブルを挿し直してください。");
         } else {
           lines.push("このブラウザが見つけたMIDIポート:");
           const show = (list, tag) => list.forEach(port =>
@@ -3842,7 +4074,7 @@
           setConnectionUI(false, "接続できませんでした");
           showToast(/MIDI Access/.test(String(error))
             ? "Web MIDIを使えませんでした。ブラウザの設定を確認してください"
-            : "S-LiNKデバイスが見つかりませんでした。下の「接続できないときの情報」をご覧ください");
+            : "AkaDakoデバイスが見つかりませんでした。下の「接続できないときの情報」をご覧ください");
           const ports = lastMidiPorts || await listMidiPorts().catch(() => null);
           showMidiDiag(error, ports);
           // MIDI ポートが1つも無い＝デバイスが手元に無い（かケーブルが抜けている）ときだけデモを勧める。
@@ -3856,7 +4088,7 @@
       }
 
       // ===== 自動接続 ============================================================
-      // 「接続する」という操作をなくし、S-LiNK が USB でつながっていれば自動で接続する。
+      // 「接続する」という操作をなくし、AkaDako が USB でつながっていれば自動で接続する。
       // - ページを開いたときに Web MIDI の許可をもらう（初回だけブラウザが聞く。断られたら何もしない）
       // - それ以降は MIDI ポートの一覧を見張り、新しいポートが現れたら接続を試す
       //   （statechange が来ない環境＝Scrub の WebMIDIKit などのために、数秒ごとにも見る）
@@ -3940,7 +4172,7 @@
 
       // 記録間隔の選択肢。初期値は0.5秒（HTML の selected）。10秒より長い間隔は、何時間もかけてゆっくり変わるものを測るとき用。
       // AI表示中は 5秒より長いものだけに入れ替える（初期値は5秒）。
-      // 音量はマイクの値を読むだけで速いので、0.1秒も選べる（S-LiNKデバイスのセンサーは MIDI の往復があるので 0.5秒まで）
+      // 音量はマイクの値を読むだけで速いので、0.1秒も選べる（AkaDakoデバイスのセンサーは MIDI の往復があるので 0.5秒まで）
       const LONG_INTERVALS = [["10000", "10秒"], ["30000", "30秒"], ["60000", "1分"], ["600000", "10分"]];
       const RECORD_INTERVALS = {
         sensor: [["500", "0.5秒"], ["1000", "1秒"], ["2000", "2秒"], ["5000", "5秒"], ...LONG_INTERVALS],
@@ -4463,7 +4695,7 @@
           const notice = error instanceof SensorNoticeError;
           if (!notice) console.error(error);
           const message = notice ? error.message
-            : error && error.name === "NotSupportedError" ? `このS-LiNKデバイスでは${sensor.name}を測れません`
+            : error && error.name === "NotSupportedError" ? `このAkaDakoデバイスでは${sensor.name}を測れません`
             : "センサー値を取得できませんでした";
           if (key === selectedSensor) {
             setReadingMeta(message, error instanceof AiNoticeError ? error.html : null);
@@ -5643,7 +5875,7 @@
       }
 
       // ===== デモ（?mode=demo） ======================================================
-      // S-LiNKデバイスの代わりに、目盛りの範囲の中をゆっくり揺れながら動く乱数を流す（s-link-logger と同じ式）
+      // AkaDakoデバイスの代わりに、目盛りの範囲の中をゆっくり揺れながら動く乱数を流す（s-link-logger と同じ式）
       const DEMO_RANGES = {
         temperature: [-10, 50], brightness: [0, 2000], distance: [0, 200], humidity: [0, 100], pressure: [950, 1050],
         gravity: [0, 20], tilt: [-90, 90], analogA1: [0, 100], motion: [0, 100], volume: [0, 100], waterTemperature: [0, 100], oxygen: [0, 30],
@@ -5676,7 +5908,7 @@
         els.connectBtn.hidden = true;
         els.recordBtn.disabled = false;
         els.readingMeta.textContent = waitingMessage();
-        els.notice.textContent = "※ デモモードです。S-LiNKデバイスの代わりに乱数の値を表示しています。上の「終了」を押すか、URL の mode=demo を外すと通常の画面に戻ります。";
+        els.notice.textContent = "※ デモモードです。AkaDakoデバイスの代わりに乱数の値を表示しています。上の「終了」を押すか、URL の mode=demo を外すと通常の画面に戻ります。";
         ensureReadingLoop();
       }
 
@@ -5689,7 +5921,7 @@
         location.href = url.href;
       }
       // タブを押したときにデモモードを勧めるかどうか。
-      // - S-LiNK がいらない「動き」「音量」では勧めない
+      // - AkaDako がいらない「動き」「音量」では勧めない
       // - 1回聞いたら、ページを開き直すまで聞かない（これから挿すつもりの人のじゃまをしない）
       // - 接続を試している間（挿した直後・ページを開いた直後）は勧めない
       let demoOffered = false;
@@ -6054,7 +6286,7 @@
       }
 
       // ===== 調べる（今出ているデータから分かることを AI にきく） ====================
-      // AI 計測と同じ生成 AI（askGenerativeAI）を使うので、S-LiNKデバイスの接続とアクセスコードの登録が要る。
+      // AI 計測と同じ生成 AI（askGenerativeAI）を使うので、AkaDakoデバイスの接続とアクセスコードの登録が要る。
       // 送るのは、グラフの画像と、データを文にしたもの（センサーごとの最小・最大・平均、間引いた値の表、メモ）。
       // 調べるのは、選んでいるセンサーの記録の全部（グラフをスクロールして画面に出ていない、前の時間の分もふくむ）。
       // ダイアログを出している間も、測定と記録は止めない（調べるのは、開いたときの記録）
@@ -6177,8 +6409,8 @@
         ask.talk.push(turn);
         renderAsk();
         try {
-          if (DEMO) throw new AiNoticeError("デモモードでは、AI で調べられません。S-LiNKデバイスをつないで開き直してください");
-          if (!isConnected()) throw new AiNoticeError("AI で調べるには、S-LiNKデバイスをつないでください");
+          if (DEMO) throw new AiNoticeError("デモモードでは、AI で調べられません。AkaDakoデバイスをつないで開き直してください");
+          if (!isConnected()) throw new AiNoticeError("AI で調べるには、AkaDakoデバイスをつないでください");
           const prompt = askPrompt(question);
           ask.talk.pop();   // askPrompt は、答えの出たやりとりだけを見る（念のため、いまの分を外してから作る）
           ask.talk.push(turn);
@@ -6902,7 +7134,7 @@
         keys.forEach(key => { const sensor = sensors[key]; if (sensor) rec.sensors[key] = { name: sensor.name, unit: sensor.unit, decimals: sensor.decimals, color: sensor.color }; });
         if (DEMO) rec.demo = true;
         await recPut(rec);
-        if (storeReady) V2DB.metaPut("lastSet", { keys: [...keys], interval, at: now }).catch(() => {});
+        if (storeReady) V2DB.metaPut("lastSet", { keys: [...keys], interval, view: rec.ui.view, photo: rec.ui.photoMode, rules: rec.rules, at: now }).catch(() => {});
         return openRecord(rec.id);
       }
       // 記録のとちゅうで、センサーを足す（外すことはできない。画面から消すのは、左の一覧のチェックで）
@@ -7618,7 +7850,7 @@
       const v2 = {
         home: byId("homeView"), choose: byId("chooseView"), setup: byId("setupDialog"), homeBtn: byId("homeBtn"), recName: byId("recName"),
         homeSame: byId("homeSame"), homeSameText: byId("homeSameText"),
-        homeResume: byId("homeResume"), homeResumeText: byId("homeResumeText"), homeNote: byId("homeNote"),
+        homeNote: byId("homeNote"),
         homeUndo: byId("homeUndo"), homeUndoText: byId("homeUndoText"), homeUndoBtn: byId("homeUndoBtn"),
         homeCompare: byId("homeCompare"), homeExport: byId("homeExport"), homeImport: byId("homeImport"), homeImportInput: byId("homeImportInput"),
         homeDelPhotos: byId("homeDelPhotos"), homeDelete: byId("homeDelete"), homeList: byId("homeList"), homeEmpty: byId("homeEmpty"), homeClear: byId("homeClear"),
@@ -7712,26 +7944,16 @@
         v2.homeClear.disabled = !recs.length;
         v2.homeNote.textContent = storeReady ? "記録は、この端末にだけ残ります" : "このブラウザでは記録を保存できません（ページを閉じると消えます）";
         v2.homeList.replaceChildren(...recs.map(homeRow));
-        let last = null, lastSet = null;
-        if (storeReady) {
-          try { [last, lastSet] = await Promise.all([V2DB.metaGet("last"), V2DB.metaGet("lastSet")]); } catch (error) { /* 読めなければ出さない */ }
-        }
-        // さっきの続き: 一覧の一番上に大きく出す（ふたを閉じた・タブを閉じた、のあとで、記録が 2 つに割れないように）
-        const lastRec = last && recs.find(rec => rec.id === last.id);
-        v2.homeResume.hidden = !lastRec;
-        v2.home.classList.toggle("has-resume", Boolean(lastRec));
-        if (lastRec) {
-          // 今日の記録なら「さっきの続き」、前の日の記録なら「前の続き」
-          const sameDay = new Date(lastRec.updatedAt || lastRec.createdAt).toDateString() === new Date().toDateString();
-          byId("homeResumeTitle").textContent = sameDay ? "さっきの続き" : "前の続き";
-          v2.homeResume.dataset.id = lastRec.id;
-          v2.homeResumeText.textContent = `${recTitle(lastRec)}　${recSubText(lastRec)}`;
+        let lastSet = null;
+        if (storeReady && SHOW_SAME) {
+          try { lastSet = await V2DB.metaGet("lastSet"); } catch (error) { /* 読めなければ出さない */ }
         }
         const sameKeys = lastSet && Array.isArray(lastSet.keys) ? lastSet.keys.filter(key => sensors[key]) : [];
         v2.homeSame.hidden = !sameKeys.length;
         if (sameKeys.length) {
           v2.homeSame.dataset.keys = sameKeys.join(",");
           v2.homeSame.dataset.interval = String(lastSet.interval || "");
+          sameSet = { view: lastSet.view, photo: lastSet.photo, rules: Array.isArray(lastSet.rules) ? lastSet.rules : [] };
           v2.homeSameText.textContent = sameKeys.map(key => sensors[key].name).join("・");
         }
         syncHomeTools();
@@ -7958,7 +8180,7 @@
             set.type = "button";
             set.className = "tool-btn";
             set.textContent = "設定";
-            set.title = "公開・QR コード・終了";
+            set.title = "測定室の ID・公開・終了";
             set.addEventListener("click", () => openRoomDialog(one.roomId));
             setBtn = set;
           }
@@ -8156,6 +8378,9 @@
       }
       function setupKind(keys) { return keys[0] === "ai" ? "ai" : keys.length === 1 && keys[0] === "volume" ? "volume" : "sensor"; }
       // options: 先生が配った URL から開いたときの、周期と写真（無ければ、いつもの初めの値）
+      // 「前と同じ選択・設定で新しく測る」は、いったん出さない（2026-12-09。トップページの情報が多すぎるため）。true にすると、また出る
+      const SHOW_SAME = false;
+      let sameSet = { view: "chart", photo: "off", rules: [] };   // 「前と同じ選択・設定で新しく測る」で入れる、前の設定
       function openSetup(keys, options = {}) {
         startKeys = keys;
         startUi.lead.textContent = keys.map(key => key === "ai" ? "AI 計測" : sensors[key].name).join("・");
@@ -8481,6 +8706,7 @@
         startUi.interval.addEventListener("change", syncStartPhoto);
         startUi.photoOn.addEventListener("change", () => { syncStartPhoto(); syncStartCam(); });
         startUi.cancel.addEventListener("click", closeSetup);
+        byId("startHelp").addEventListener("click", tipModeStart);   // ダイアログの中でも、説明モードに入れる
         v2.setup.addEventListener("close", () => { startUi.video.srcObject = null; syncChooseCam(); });   // 閉じたら、設定のためのカメラは止める
         startUi.copy.addEventListener("click", copySetup);
         startUi.roomSel.addEventListener("change", pickSetupRoom);
@@ -8506,9 +8732,12 @@
         window.addEventListener("beforeunload", event => { if (isRecording) { event.preventDefault(); event.returnValue = ""; } });
         v2.homeSame.addEventListener("click", () => {
           const keys = String(v2.homeSame.dataset.keys || "").split(",").filter(key => sensors[key]);
-          if (keys.length) createRecord(keys, { interval: v2.homeSame.dataset.interval });
+          if (!keys.length) return;
+          // 前の設定（表示方法・周期・写真・配るときの決まり）を入れた「設定」のダイアログを出す。測定室は、いつもどおり「使わない」から
+          choose.picked = [...keys];
+          renderChooser();
+          openSetup(keys, { interval: v2.homeSame.dataset.interval, view: sameSet.view, photo: sameSet.photo, rules: sameSet.rules });
         });
-        v2.homeResume.addEventListener("click", () => openRecord(v2.homeResume.dataset.id));
         v2.homeList.addEventListener("change", event => {
           const row = event.target.closest(".home-row");
           if (!row || event.target.type !== "checkbox") return;
@@ -8811,7 +9040,7 @@
       }
 
       // ===== iPad 対策 ============================================================
-      // iPad の Safari/Chrome には Web MIDI が無く S-LiNK につなげない。Scratch専用ブラウザ「Scrub」
+      // iPad の Safari/Chrome には Web MIDI が無く AkaDako につなげない。Scratch専用ブラウザ「Scrub」
       // （UA に "Scrub" を含み、WebMIDIKit で Web MIDI を提供）で開き直してもらう。判定は 699.jp/d/scrub と同じ。
       // iPadOS 13 以降の Safari は UA が Mac と同じなので「Macintosh かつタッチ対応」も iPad とみなす。
       // 動作確認用に ?preview=ipad を付けると PC でも案内が出る。
@@ -8833,7 +9062,7 @@
         url.searchParams.delete("preview");
         // Scrub は scrub://openUrl?<URL> の「?」以降をそのまま開くURLとして受け取る
         els.scrubLaunch.href = `scrub://openUrl?${encodeURI(url.href)}`;
-        els.notice.textContent = "※ iPad では Scratch専用ブラウザ「Scrub」で開くと S-LiNK に接続できます。Safari や Chrome ではカメラ・マイクの項目だけ測れます。";
+        els.notice.textContent = "※ iPad では Scratch専用ブラウザ「Scrub」で開くと AkaDako に接続できます。Safari や Chrome ではカメラ・マイクの項目だけ測れます。";
         if (typeof els.scrubDialog.showModal === "function") els.scrubDialog.showModal();
         else els.scrubDialog.setAttribute("open", "");
       }
