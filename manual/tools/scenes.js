@@ -115,13 +115,11 @@
     $("recordBtn").click();
     await wait(100);
   }
-  // 60 秒ぶん記録して止める。「記録を、残しますか？」には「残す」
+  // 60 秒ぶん記録して止める（残すかは、測る画面を出るときに聞かれる）
   async function finish() {
     await wait(60000);
     $("recordBtn").click();
-    await wait(300);
-    if ($("keepDialog").open) $("keepOk").click();
-    await wait(500);
+    await wait(3000);   // 「記録を止めました」が消えるまで
   }
   // 選んで → 設定 → 始める → 60 秒 → 止めて残す
   async function measure(keys, setup) {
@@ -130,8 +128,11 @@
     await begin();
     await finish();
   }
+  // 一覧に戻る。「記録を、残しますか？」には「残す」
   async function goHome() {
     $("homeBtn").click();
+    await wait(300);
+    if ($("keepDialog").open) $("keepOk").click();
     await wait(600);
   }
 
@@ -180,12 +181,14 @@
       leaveChart();
     },
 
-    // 「記録を止める」を押したところ（残すか、消すか）
+    // 記録を止めてから「← 一覧」を押したところ（残すか、消すか）
     async keep() {
       await toSetup(["temperature"]);
       await begin();
       await wait(60000);
       $("recordBtn").click();
+      await wait(300);
+      $("homeBtn").click();
       await wait(300);
       blur();
     },

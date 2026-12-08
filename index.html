@@ -1685,7 +1685,7 @@
     <header class="hero">
       <div class="title-wrap">
         <!-- 測る画面・選ぶ画面から、トップページ（一覧）に戻る -->
-        <button id="homeBtn" class="compare-toggle home-btn measure-only" type="button" title="トップページに戻る（記録している間は、止めるかを聞きます）">← 一覧</button>
+        <button id="homeBtn" class="compare-toggle home-btn measure-only" type="button" title="トップページに戻る（記録したときは、残すかを聞きます）">← 一覧</button>
         <h1>AkaDako Multi Cloud Logger(β)</h1>
         <span id="recName" class="rec-name measure-only"></span>
       </div>
@@ -1954,8 +1954,8 @@
           <button id="recordBtn" class="record-btn" type="button" disabled>● 記録を始める</button>
           <label class="interval-row">記録の周期
             <select id="intervalSelect" data-kind="sensor">
-              <option value="500" selected>0.5秒</option>
-              <option value="1000">1秒</option>
+              <option value="500">0.5秒</option>
+              <option value="1000" selected>1秒</option>
               <option value="2000">2秒</option>
               <option value="5000">5秒</option>
               <option value="10000">10秒</option>
@@ -3693,7 +3693,7 @@
         ["#addSensorBtn", "いまの記録に、測るものを足す（足したら、外せない）"],
         ["#chartViewBtn", "記録をグラフで見る"],
         ["#tableViewBtn", "記録を数の表で見る。メモも書ける"],
-        ["#recordBtn", () => isRecording ? "記録を止める。残すか消すかを聞きます" : "記録を始める。もう一度押すと止まる"],
+        ["#recordBtn", () => isRecording ? "記録を止める。止めたあとも、グラフや表を見られます" : "記録を始める。もう一度押すと止まる"],
         ["#intervalSelect", "何秒ごとに 1 件記録するか（記録している間は、変えられない）"],
         ['.x-seg button[data-x="time"]', "記録した時刻で出す"],
         ['.x-seg button[data-x="elapsed"]', "記録の 1 件目からの時間で出す"],
@@ -4179,6 +4179,7 @@
         volume: [["100", "0.1秒"], ["500", "0.5秒"], ["1000", "1秒"], ["2000", "2秒"], ["5000", "5秒"], ...LONG_INTERVALS],
         ai: [["5000", "5秒"], ...LONG_INTERVALS]
       };
+      const DEFAULT_INTERVAL = "1000";   // 記録の周期の、初めの値（1 秒。2026-12-09 に 0.5 秒から変えた）。一覧に無い組（AI 計測）は、一番短いもの
       let savedInterval = null;
 
       function intervalKind() {
@@ -4575,6 +4576,7 @@
           return;
         }
         isRecording = true;
+        recordedHere = true;   // この画面で記録した。出るときに、残すかを聞く
         aiSucceededSinceStart = false;
         nextSaveAt = -Infinity;   // 次の周期ですぐ1件目を記録する（2 件目は、そこから 1 回ぶんあと）
         lastPhotoAt = 0;          // 写真の記録も 1 件目から
@@ -7048,6 +7050,7 @@
       }
       // 今の記録を閉じる（保存して、手ばなす）。一覧に戻るとき・ほかの記録を開く前に
       function leaveRecord() {
+        recordedHere = false;
         if (!curRec) return;
         stopRecording();
         persistExternal();
@@ -7124,7 +7127,7 @@
         keys = keys.filter(key => !isExt(key));   // 自分で測っていないデータは、いったん無し（前と同じ組・授業用リンクに入っていても、足さない）
         if (!keys.length) return false;
         const now = Date.now();
-        const interval = String(options.interval || els.intervalSelect.value || "1000");
+        const interval = String(options.interval || DEFAULT_INTERVAL);
         const rec = {
           id: V2DB.newId("r"), name: "", createdAt: now, updatedAt: now, keys: [...keys], sensors: {},
           interval: Number(interval), startedAt: null, endedAt: null, count: 0, photoCount: 0, fine: false, source: "local",
@@ -8384,7 +8387,7 @@
       function openSetup(keys, options = {}) {
         startKeys = keys;
         startUi.lead.textContent = keys.map(key => key === "ai" ? "AI 計測" : sensors[key].name).join("・");
-        fillSelect(startUi.interval, RECORD_INTERVALS[setupKind(keys)], String(options.interval || els.intervalSelect.value));
+        fillSelect(startUi.interval, RECORD_INTERVALS[setupKind(keys)], String(options.interval || DEFAULT_INTERVAL));   // いつも 1 秒から（前の記録の周期は、持ちこさない）
         const photo = String(options.photo || "off");
         startUi.photoOn.checked = photo !== "off";
         startUi.photoMode.replaceChildren();   // 前に選んだ周期は、持ちこさない
@@ -8659,11 +8662,13 @@
       // ここまでの記録を、残すか消すかを聞く。答えは "keep"・"delete"・"back"（記録を続ける。canBack のときだけ。Esc も）
       const keepUi = { dialog: byId("keepDialog"), text: byId("keepText"), back: byId("keepBack"), del: byId("keepDelete"), ok: byId("keepOk") };
       let keepDone = null;
+      let recordedHere = false;   // 今の記録を開いてから、記録を始めたか（見ただけの記録では、出るときに聞かない）
       function recCountNow() { return Math.max(0, ...activeKeys().filter(key => !isExt(key)).map(key => (dataStore[key] || []).length)); }
       function askKeep(canBack) {
         if (keepDone) return Promise.resolve("back");   // もう聞いている
         keepUi.text.textContent = `${recCountNow().toLocaleString("ja-JP")}件の記録があります。消しても、すぐなら、一覧の「元に戻す」で戻せます。`;
         keepUi.back.hidden = !canBack;
+        keepUi.back.textContent = isRecording ? "記録を続ける" : "もどる";
         return new Promise(resolve => {
           keepDone = answer => {
             keepDone = null;
@@ -8673,24 +8678,22 @@
           keepUi.dialog.showModal();
         });
       }
-      // 「記録を止める」: 止めてから、残すか消すかを聞く
-      async function stopAndAsk() {
+      // 「記録を止める」: 止めるだけ。グラフや表は、そのまま見られる。残すか消すかは、測る画面を出るとき（goHome）に聞く（2026-12-09 に、止めた直後に聞くのをやめた）
+      function stopAndStay() {
         stopRecording();
-        if (!curRec || !recCountNow()) return;
-        if ((await askKeep(false)) === "delete") await deleteThisRecord();
-        else showToast("記録を、残しました");
+        if (curRec && recCountNow()) showToast("記録を止めました");
       }
-      // 一覧に戻る（記録は止めて、保存する）。記録中なら、残すか消すかを聞く
+      // 一覧に戻る（記録は止めて、保存する）。この画面で記録したときは、残すか消すかを聞く
       async function goHome() {
-        if (isRecording && recCountNow()) {
+        if (recordedHere && recCountNow()) {
           const answer = await askKeep(true);
           if (answer === "back") return;
           if (answer === "delete") { await deleteThisRecord(); return; }
         }
-        const wasRecording = isRecording;
+        const asked = recordedHere && recCountNow() > 0;
         leaveRecord();
         showView("home");
-        if (wasRecording) showToast("記録を止めて、残しました");
+        if (asked) showToast("記録を、残しました");
       }
       function initV2() {
         const camPanel = byId("camPanel");
@@ -9077,7 +9080,7 @@
         autoTimer = null;
         connectBoard(false);   // つながっているときは何もしない
       });
-      els.recordBtn.addEventListener("click", () => { if (isRecording) stopAndAsk(); else startRecording(); });
+      els.recordBtn.addEventListener("click", () => { if (isRecording) stopAndStay(); else startRecording(); });
       els.sensorButtons.forEach(button => button.addEventListener("click", () => requestSensor(button.dataset.sensor)));
       els.sensorDialogOk.addEventListener("click", () => {
         const sensorKey = pendingSensor, done = guideDone;
