@@ -1709,7 +1709,7 @@
           <button id="demoExit" class="chip-exit" type="button" hidden title="デモモードを終了して通常の画面に戻る">終了</button>
         </div>
         <!-- 小学生向けの説明書（manual.pdf。元は manual/index.html）を別のタブで開く -->
-        <a id="helpBtn" class="compare-toggle help-link" href="manual.pdf" target="_blank" rel="noopener" title="画面の説明を見る・説明書（PDF）を開く"><span class="help-mark" aria-hidden="true">?</span>使い方</a>
+        <a id="helpBtn" class="compare-toggle help-link" href="manual.pdf" target="_blank" rel="noopener" title="説明書（PDF）を開く"><span class="help-mark" aria-hidden="true">?</span>使い方</a>
       </div>
     </header>
 
@@ -2170,7 +2170,7 @@
   <!-- ===== 「設定」のダイアログ: トップページの「測定へ」のあと（と、先生が配った URL を開いたとき）。記録の表示方法・記録の周期・写真の記録・測定室を決める ===== -->
   <dialog id="setupDialog" class="setup-dialog" aria-labelledby="setupTitle">
     <div class="setup-body">
-      <div class="setup-head"><h3 id="setupTitle">設定</h3><button id="startHelp" class="setup-help" type="button">？ 説明</button></div>
+      <div class="setup-head"><h3 id="setupTitle">設定</h3><button id="startHelp" class="setup-help" type="button" hidden>？ 説明</button></div>
       <p id="startLead" class="setup-lead"></p>
         <div class="start-rows">
           <div class="start-row"><span>記録の表示方法</span><span class="setup-seg" role="radiogroup" aria-label="記録の表示方法">
@@ -3814,7 +3814,9 @@
         tipModeMarks(true);
       }
       document.addEventListener("keydown", event => { if (event.key === "Escape") tipModeEnd(); });
-      // 「？ 使い方」を押すと、2 つから選ぶ: 画面の説明を見る（説明モード）／説明書（PDF）を開く
+      // 説明モードの入口は、指で使う端末（iPad など。マウスを乗せられない）だけに出す。マウスのある端末は、乗せれば説明が出る
+      const TOUCH_ONLY = () => matchMedia("(hover: none)").matches;
+      // 指で使う端末では、「？ 使い方」を押すと、2 つから選ぶ: 画面の説明を見る（説明モード）／説明書（PDF）を開く。ほかの端末では、説明書がそのまま開く
       function helpMenu(button) {
         const old = document.querySelector(".help-menu");
         if (old) { old.remove(); return; }
@@ -3840,7 +3842,16 @@
         };
         document.addEventListener("pointerdown", off, true);
       }
-      document.getElementById("helpBtn").addEventListener("click", event => { event.preventDefault(); tipHide(); helpMenu(document.getElementById("helpBtn")); });
+      document.getElementById("helpBtn").addEventListener("click", event => {
+        tipHide();
+        if (!TOUCH_ONLY()) return;   // 説明書（PDF）が、そのまま開く
+        event.preventDefault();
+        helpMenu(document.getElementById("helpBtn"));
+      });
+      if (TOUCH_ONLY()) {
+        document.getElementById("helpBtn").title = "画面の説明を見る・説明書（PDF）を開く";
+        document.getElementById("startHelp").hidden = false;
+      }
       function showToast(message) {
         clearTimeout(toastTimer);
         const host = [...document.querySelectorAll("dialog[open]")].filter(dialog => dialog.matches(":modal")).pop() || document.body;

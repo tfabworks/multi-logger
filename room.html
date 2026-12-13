@@ -405,7 +405,7 @@
       </span>
       <button id="btn-json" class="primary-btn ghost" type="button" hidden title="この測定室のデータを JSON で開く（外部プログラムから参照する形。公開中だけ）">JSON</button>
       <!-- 説明書（アプリと同じ manual.pdf）の「測定室で集めよう」の章を、別のタブで開く。説明書のページが増減したら #page= の数字を直す -->
-      <a id="btn-help" class="primary-btn ghost" href="manual.pdf#page=14" target="_blank" rel="noopener" title="画面の説明を見る・説明書（PDF）を開く">？ 使い方</a>
+      <a id="btn-help" class="primary-btn ghost" href="manual.pdf#page=14" target="_blank" rel="noopener" title="説明書（PDF）を開く">？ 使い方</a>
     </div>
   </header>
 
@@ -796,7 +796,9 @@
     tipModeMarks(true);
   }
   document.addEventListener("keydown", event => { if (event.key === "Escape") tipModeEnd(); });
-  // 「？ 使い方」を押すと、2 つから選ぶ: 画面の説明を見る（説明モード）／説明書（PDF）を開く
+  // 説明モードの入口は、指で使う端末（iPad など。マウスを乗せられない）だけに出す。マウスのある端末は、乗せれば説明が出る
+  const TOUCH_ONLY = () => matchMedia("(hover: none)").matches;
+  // 指で使う端末では、「？ 使い方」を押すと、2 つから選ぶ: 画面の説明を見る（説明モード）／説明書（PDF）を開く。ほかの端末では、説明書がそのまま開く
   function helpMenu(button) {
     const old = document.querySelector(".help-menu");
     if (old) { old.remove(); return; }
@@ -822,7 +824,13 @@
     };
     document.addEventListener("pointerdown", off, true);
   }
-  $('btn-help').addEventListener("click", event => { event.preventDefault(); tipHide(); helpMenu($('btn-help')); });
+  $('btn-help').addEventListener("click", event => {
+    tipHide();
+    if (!TOUCH_ONLY()) return;   // 説明書（PDF）が、そのまま開く
+    event.preventDefault();
+    helpMenu($('btn-help'));
+  });
+  if (TOUCH_ONLY()) $('btn-help').title = '画面の説明を見る・説明書（PDF）を開く';
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function fmtTime(ms) { return new Date(ms).toLocaleTimeString('ja-JP', {hour12: false}); }
@@ -2737,7 +2745,6 @@
     document.title = '記録をくらべる - AkaDako Multi Cloud Logger';
     $('room-name').textContent = '記録をくらべる';
     $('btn-help').href = 'manual.pdf';   // 「測定室で集めよう」のページではなく、説明書のはじめから
-    $('btn-help').title = '画面の説明を見る・説明書（PDF）を開く';
     $('tools').hidden = true;
     var sorry = function (text) { showView('list'); showEmpty(text); $('empty-back').hidden = false; };
     if (!window.V2DB) { sorry('記録を読みこめませんでした。一覧にもどって、もう一度ためしてください。'); return; }
