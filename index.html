@@ -2521,7 +2521,7 @@
 
       // ---- カメラの切りかえ ----
       // iPad などは、何も指定しないと前面のカメラになる。切りかえのボタンで選んだカメラを、この端末（localStorage）が覚える。
-      // 向きの分かる端末（タブレット・スマートフォン）は前面／背面を入れかえ、分からない端末（パソコン）は、つないであるカメラを順に回す
+      // 向きの分かる端末（タブレット・スマートフォン）は前面／背面を入れかえ、分からない端末（パソコン）や、カメラが 3 つ以上ある端末は、つないであるカメラを順に回す
       const CAM_KEY = "akadako-multi:cam";
       function camPref() {
         try {
@@ -2540,10 +2540,12 @@
       function switchCam() {
         if (!cam.stream) return;
         const track = cam.stream.getVideoTracks()[0], now = track ? track.getSettings() : {};
+        const ids = cam.inputs.map(one => one.deviceId);
         let pref;
-        if (now.facingMode === "user" || now.facingMode === "environment") pref = { facing: now.facingMode === "user" ? "environment" : "user" };
+        // カメラが 3 つ以上あるときは、向きが分かっても順に回す（内蔵が前面・背面の 2 つある Chromebook に、
+        // 向きを名乗らない外付けのカメラをつないだとき、前面／背面の入れかえだけでは外付けに回ってこない）
+        if ((now.facingMode === "user" || now.facingMode === "environment") && ids.length < 3) pref = { facing: now.facingMode === "user" ? "environment" : "user" };
         else {
-          const ids = cam.inputs.map(one => one.deviceId);
           if (ids.length < 2) return;
           pref = { deviceId: ids[(ids.indexOf(now.deviceId) + 1) % ids.length] };
         }
@@ -2557,6 +2559,8 @@
         else syncChooseCam();
       }
       document.addEventListener("click", event => { if (event.target.closest(".cam-switch")) switchCam(); });
+      // カメラを使っている間に、外付けのカメラを抜きさししたら、一覧を取り直す
+      if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", () => { if (cam.stream) camListUp(); });
 
       async function ensureCam() {
         if (cam.stream) return;
