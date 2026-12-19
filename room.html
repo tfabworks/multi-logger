@@ -303,7 +303,9 @@
   body.local .hero { background: linear-gradient(135deg, #0877c9 0%, #00a5d8 100%); }
   body.local .empty-bubble { background: rgba(232,247,255,.94); border-color: #8dc6e6; }
   /* 測定室だけのもの（札・最終更新・開室中・測定室 ID・設定・JSON）は出さない */
-  body.local .room-mark, body.local #meta, body.local #status, body.local #owner-tools, body.local #btn-json, body.local #ov-crumb { display: none !important; }
+  .share-qr { width: min(240px, 70%); margin: 4px auto 10px; }
+  .share-qr svg { display: block; width: 100%; height: auto; }
+  body.local #ov-share, body.local .room-mark, body.local #meta, body.local #status, body.local #owner-tools, body.local #btn-json, body.local #ov-crumb { display: none !important; }
   a.primary-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
   /* ---- 小さな窓（測定室 ID・ダウンロード・設定） ---- */
@@ -450,6 +452,8 @@
       <h2 id="detail-name"></h2>
       <span id="detail-badge" class="badge" hidden>作成</span>
       <span id="detail-seen" class="seen"></span>
+      <span class="gap"></span>
+      <button id="detail-share" class="btn" type="button" title="いまの見方（センサー・並べ方・見ている範囲）を入れた URL を作る">この画面を共有</button>
     </div>
     <div class="dashboard">
       <aside class="side-card">
@@ -509,6 +513,7 @@
       <h2 id="ov-crumb">くらべる</h2>
       <span class="gap"></span>
       <!-- 学習支援アプリなどに出すため: いまのグラフを、色と名前の見出しつきの 1 枚の画像（PNG）にする／紙に出す -->
+      <button id="ov-share" class="btn" type="button" title="いまの見方（えらんだ端末・線・そろえ方・見ている範囲）を入れた URL を作る">この画面を共有</button>
       <button id="ov-save-image" class="btn" type="button" title="いまのグラフを、1 枚の画像（PNG）にして保存する">画像でのこす</button>
       <button id="ov-print" class="btn" type="button" title="いまのグラフを印刷する">印刷</button>
     </div>
@@ -565,6 +570,20 @@
   </section>
 </div>
 
+<!-- この画面を共有: いまの見方を入れた URL -->
+<div id="ov-share-win" class="ov" hidden>
+  <div class="win">
+    <div class="win-head"><span>この画面を共有</span><span class="gap"></span><button id="share-close" class="btn" type="button">とじる</button></div>
+    <div class="win-body">
+      <div class="hint">この URL を開くと、いまと同じ見方（えらんだ端末・線・並べ方・見ている範囲）で始まります。データは、開いたときの新しいものです。</div>
+      <div class="field">この画面の URL
+        <div class="url"><input type="text" id="share-url" readonly><button id="share-copy" class="btn primary" type="button">コピー</button></div>
+      </div>
+      <div id="share-qr" class="share-qr" hidden></div>
+      <div class="hint" id="share-note"></div>
+    </div>
+  </div>
+</div>
 <div id="ov-invite" class="ov" hidden>
   <div class="win">
     <div class="win-head"><span>測定室 ID</span><span class="gap"></span><button id="invite-close" class="btn" type="button">とじる</button></div>
@@ -671,6 +690,15 @@
 
   // #owner=...（作成者）や #member=...（参加中の端末）で開かれたら、その資格をこのブラウザに保存する（URL からは消す）
   // 非公開の測定室は、どちらかの資格がないと見られない
+  // 「この画面を共有」の URL（#view=…）で開かれたら、その見方を覚えておいて、端末の一覧が読めたら出す
+  function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64d(s) { return decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))); }
+  var pendingView = null;
+  (function () {
+    var m = /[#&]view=([^&]+)/.exec(location.hash || '');
+    if (!m) return;
+    try { pendingView = JSON.parse(b64d(m[1])); } catch (e) { pendingView = null; }
+  })();
   var hashTokens = {};
   (function () {
     [['owner', OWNER_KEY], ['member', MEMBER_KEY]].forEach(function (p) {
@@ -941,6 +969,7 @@
       room = data.room; devices = data.devices;
       devices.forEach(function (d) { markDir(d.sensors); });
       render();
+      if (pendingView) applyShared();
       if (!$('ov-detail').hidden) detailRefresh();
       if (!$('ov-overlay').hidden) overlayRefresh();
     } catch (e) {
@@ -3166,6 +3195,96 @@
     try { await fn(); await load(); if (done) toast(done); } catch (e) { toast(e.message); }
   }
   $('btn-invite').addEventListener('click', function () { $('invite-code').textContent = fmtCode(room.code); $('invite-url').value = room.url; $('invite-url-box').hidden = !room.public; $('ov-invite').hidden = false; });
+  // ===== この画面を共有（いまの見方を URL に入れる。データの写しではない） =====
+  function viewOf(sc) { return sc.view.span === null && sc.view.end === null ? null : [sc.view.span, sc.view.end]; }
+  function shareState() {
+    if (!$('ov-overlay').hidden) {
+      var ids = ov.ids.filter(function (id) { return !isLocalId(id); });   // 足した自分の記録は、この端末にしか無いので入れない
+      var st = {m: 'c', ids: ids, vis: {}, lay: ov.layout, al: ov.align, off: {}, r: viewOf(ovScroll)};
+      ids.forEach(function (id) {
+        var c = ovCacheOf(id);
+        st.vis[id] = c ? keysOf(c).filter(function (k) { return ov.vis[vk(id, k)]; }) : [];
+        if (ov.offsets[id]) st.off[id] = Math.round(ov.offsets[id] * 10) / 10;
+      });
+      return st;
+    }
+    if (!$('ov-detail').hidden && detail.id) {
+      return {m: 'd', id: detail.id, v: detail.view, o: detail.overlay ? 1 : 0, x: detail.xMode,
+        hid: Object.keys(detail.hidden).filter(function (k) { return detail.hidden[k]; }), r: viewOf(detailScroll)};
+    }
+    return null;
+  }
+  function openShare() {
+    var st = shareState();
+    if (!st) return;
+    $('share-url').value = location.href.split('#')[0] + '#view=' + b64e(JSON.stringify(st));
+    var extra = !$('ov-overlay').hidden && ov.ids.some(isLocalId);
+    $('share-note').textContent = (room && room.public ? 'この測定室は公開中なので、この URL を知っている人は、だれでも見られます。' : 'この測定室は公開していないので、参加している人だけが開けます。')
+      + (extra ? '「自分の記録を足す」で足した記録は、入りません。' : '');
+    $('ov-share-win').hidden = false;
+    // QR コード（ライブラリは、押されたときだけ読みこむ。読めなければ、URL だけ出す）
+    var url = $('share-url').value, box = $('share-qr');
+    box.hidden = true; box.textContent = '';
+    loadQr().then(function () {
+      if ($('share-url').value !== url) return;
+      var qr = window.qrcode(0, 'L');
+      qr.addData(url); qr.make();
+      box.innerHTML = qr.createSvgTag({cellSize: 4, margin: 2, scalable: true});
+      box.hidden = false;
+    }).catch(function () {});
+  }
+  var qrLoading = null;
+  function loadQr() {
+    if (window.qrcode) return Promise.resolve();
+    if (!qrLoading) qrLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'qrcode.js';
+      s.onload = resolve;
+      s.onerror = function () { qrLoading = null; reject(new Error('qrcode.js')); };
+      document.head.appendChild(s);
+    });
+    return qrLoading;
+  }
+  async function applyShared() {
+    var st = pendingView;
+    pendingView = null;
+    if (!st) return;
+    try {
+      if (st.m === 'd' && byId(st.id)) {
+        detail.overlay = Boolean(st.o); detail.xMode = st.x === 'elapsed' ? 'elapsed' : 'time';
+        await openDetail(st.id);
+        (st.hid || []).forEach(function (k) { detail.hidden[k] = true; });
+        if (st.r) detailScroll.view = {span: st.r[0], end: st.r[1]};
+        var c = rowsCache[st.id];
+        if (c) { delete c._marks; detailValues(c, byId(st.id)); }
+        setDetailView(st.v === 'table' ? 'table' : 'chart');
+        toast('共有された画面を開きました');
+      } else if (st.m === 'c') {
+        var want = (st.ids || []).filter(function (id) { return byId(id); });
+        if (!want.length) return;
+        Object.keys(picked).forEach(function (id) { delete picked[id]; });
+        want.forEach(function (id) { picked[id] = true; });
+        updateSelection();
+        var ids = pickedIds();
+        ov.extra = []; ov.visFor = ids.join(); ov.vis = {}; ov.saved = {}; ov.inited = {}; ov.offsets = {}; ov.autoAlign = false;
+        ids.forEach(function (id) {
+          ov.inited[id] = true;
+          ((st.vis || {})[id] || []).forEach(function (k) { ov.vis[vk(id, k)] = true; });
+          ov.offsets[id] = Number((st.off || {})[id]) || 0;
+        });
+        ov.layout = st.lay === 'stack' ? 'stack' : 'overlay';
+        ov.align = st.al === 'time' || st.al === 'day' || st.al === 'start' ? st.al : null;
+        await openOverlay();
+        if (st.r) { ovScroll.view = {span: st.r[0], end: st.r[1]}; overlayDraw(); }
+        toast('共有された画面を開きました');
+      }
+    } catch (e) { /* 読めない URL なら、ふつうに一覧から始める */ }
+  }
+  $('detail-share').addEventListener('click', openShare);
+  $('ov-share').addEventListener('click', openShare);
+  $('share-close').addEventListener('click', function () { $('ov-share-win').hidden = true; });
+  $('ov-share-win').addEventListener('click', function (e) { if (e.target === $('ov-share-win')) $('ov-share-win').hidden = true; });
+  $('share-copy').addEventListener('click', async function () { try { await navigator.clipboard.writeText($('share-url').value); toast('URL をコピーしました'); } catch (e) { $('share-url').select(); } });
   $('invite-close').addEventListener('click', function () { $('ov-invite').hidden = true; });
   $('invite-copy').addEventListener('click', async function () { try { await navigator.clipboard.writeText($('invite-url').value); toast('URL をコピーしました'); } catch (e) { $('invite-url').select(); } });
   function renderPublicSetting() { $('set-public-text').textContent = room.public ? '公開中' : '非公開'; $('set-public').textContent = room.public ? '公開を停止する' : '公開する'; }
