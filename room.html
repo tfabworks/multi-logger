@@ -113,6 +113,19 @@
   .compare-row .val { font-size: 1.3rem; font-weight: 950; letter-spacing: -.03em; color: var(--row-color); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .compare-row .val small { margin-left: 3px; font-size: .72rem; color: var(--ink); }
   .compare-row .stats { grid-column: 1 / -1; margin-top: 2px; font-size: .66rem; font-weight: 700; color: var(--muted); word-break: keep-all; }
+  /* センサーの行（3 つの画面で同じ並び: チェック → 線の見本 → 名前 → いまの値、下に最小・平均・最大） */
+  .compare-row label.name { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .compare-row label.name input { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--row-color); cursor: pointer; }
+  .compare-row label.name span { overflow: hidden; text-overflow: ellipsis; }
+  .compare-row .row-line { flex: 0 0 auto; width: 26px; height: 8px; color: var(--row-color); }
+  .compare-row.is-hidden .row-line { visibility: hidden; }
+  .compare-row.is-hidden .val, .compare-row.is-hidden .stats { opacity: .45; }
+  .compact .compare-row { padding-top: 4px; padding-bottom: 4px; }
+  .compact .compare-row .stats { display: none; }
+  .compact .compare-row .val { font-size: 1.05rem; }
+  .rec-body .compare-row { background: white; }
+  .compact .rec-body .compare-row { padding-top: 1px; padding-bottom: 1px; }
+  .compact .rec-body > div:first-child { gap: 2px; }
   .tile .compare-row { padding: 4px 10px; }
   .tile .compare-row .val { font-size: 1.15rem; }
 
@@ -230,7 +243,8 @@
   .rec-group.open .chev { transform: rotate(90deg); }
   .rec-group.open .sum { visibility: hidden; }
   .rec-group.off .name { color: var(--muted); }
-  .rec-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 0 8px 8px 36px; }
+  .rec-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 0 8px 8px 12px; }
+  .rec-body > div:first-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .rec-group:not(.open) .rec-body { display: none; }
   .kind-box { margin-bottom: 4px; padding: 4px 10px 6px; border-radius: 12px; background: #f3f8fb; }
   .kind-title { margin: 6px 2px 3px; color: var(--muted); font-size: .78rem; font-weight: 900; }
@@ -243,7 +257,7 @@
   .rec-sensor:not(.on) .sname { color: var(--muted); }
   .rec-sensor .val { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .rec-sensor.on .val { color: var(--ink); }
-  .rec-body .ctl { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; margin: 5px 0 0 -26px; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--muted); font-size: .74rem; font-weight: 800; }
+  .rec-body .ctl { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; margin: 5px 0 0 0; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--muted); font-size: .74rem; font-weight: 800; }
   .rec-body .ctl label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
   .rec-body .ctl input[type="radio"] { margin: 0; accent-color: var(--row-color); }
   .rec-body .ctl input[type="number"] { width: 82px; padding: 3px 6px; border: 2px solid var(--line); border-radius: 8px; color: var(--ink); background: white; font-size: .8rem; font-weight: 800; }
@@ -1015,6 +1029,23 @@
     row.appendChild(val);
     return row;
   }
+  // センサーの行（端末 1 台の画面と「くらべる」で同じもの）。チェック → 線の見本 → 名前 → いまの値、下に最小・平均・最大
+  var ROW_LINE = '<svg class="row-line" viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+  function sensorRow(s, color) {
+    var row = el('div', 'compare-row'); row.style.setProperty('--row-color', color); row.dataset.key = s.key;
+    var name = el('label', 'name'), cb = el('input'); cb.type = 'checkbox'; cb.checked = true; cb.setAttribute('aria-label', s.name + 'をグラフに出す');
+    name.title = 'チェックを外すと、このセンサーの線を隠す';
+    var holder = el('span'); holder.innerHTML = ROW_LINE;
+    var line = holder.firstChild;
+    name.appendChild(cb); name.appendChild(line); name.appendChild(el('span', '', s.name));
+    var val = el('span', 'val'), num = el('strong', '', '--');
+    val.appendChild(num); if (s.unit) val.appendChild(el('small', '', s.unit));
+    var stats = el('span', 'stats');
+    row.appendChild(name); row.appendChild(val); row.appendChild(stats);
+    return {row: row, cb: cb, line: line, num: num, stats: stats};
+  }
+  function rowDash(line, dash) { line.querySelector('line').setAttribute('stroke-dasharray', dash && dash.length ? dash.map(function (v) { return Math.max(0.5, v * 0.5); }).join(' ') : ''); }
+  function statsText(st, s) { return s.dir ? (st ? '' : '記録なし') : st ? '最小 ' + fmtVal(st.min, s) + s.unit + '　平均 ' + fmtVal(st.avg, s) + s.unit + '　最大 ' + fmtVal(st.max, s) + s.unit : '記録なし'; }
   function updateTile(t, d) {
     t.querySelector('.name').textContent = d.name;
     var badge = t.querySelector('.badge');
@@ -1805,7 +1836,7 @@
 
   // ===== 1 台を大きく見る（手元の画面と同じ並び） =====
   // view: 'chart'（グラフ）／'table'（表）、overlay: センサーが 2 つ以上のとき 1 枚に重ねるか、hover: マウスを乗せた時刻
-  var detail = {id: null, view: 'chart', overlay: false, hover: null, xMode: 'time'};   // xMode: 横軸。'time' 時刻／'elapsed' 経過時間（記録の 1 件目から）
+  var detail = {id: null, view: 'chart', overlay: false, hover: null, xMode: 'time', hidden: {}};   // xMode: 横軸。'time' 時刻／'elapsed' 経過時間（記録の 1 件目から）
   function detailFrom(c) {
     if (detail.xMode !== 'elapsed' || !c || !c.rows.length) return null;
     return absTime(c, c.rows[0]);
@@ -1821,7 +1852,7 @@
     if (!open) { box.hidden = true; return; }
     var memos = memoCache[detail.id], memo = memos && memos.bySeq[open.seq];
     if (!memo || !c || !g || detail.view !== 'chart' || open.t < g.xMin || open.t > g.xMax) { box.hidden = !memo ? (closeMemoBox(), true) : true; return; }
-    var series = seriesOf(c), main = series.length - 1, panel = null;
+    var series = detailSeries(c), main = series.length - 1, panel = null;
     g.panels.forEach(function (pn) { if (pn.si === main) panel = pn; });
     var s = series[main];
     $('memo-title').textContent = timeText(open.t, isFine(c)) + '　' + s.name + ' ' + fmtVal(open.v, s) + (s.unit ? ' ' + s.unit : '') + ' のメモ';
@@ -1844,7 +1875,7 @@
   detailSel.onTap = function (e, canvas) {
     var c = detail.id && rowsCache[detail.id], t = hoverTime(canvas, e), g = canvas._geo;
     if (!c || t === null || !g) { closeMemoBox(); return; }
-    var series = seriesOf(c), marks = marksOf(c, series);
+    var series = detailSeries(c), marks = marksOf(c, series);
     var item = series.length ? nearest(series[series.length - 1].pts, t, g.xMin, g.xMax) : null;
     var memo = item && marks ? marks.byTime[item[0]] : null;
     if (!memo) { closeMemoBox(); return; }
@@ -1945,6 +1976,11 @@
     c._seriesLen = c.rows.length; c._seriesAt = c.startedAt;
     return c._series;
   }
+  // 端末 1 台の画面に出す線（左の行でチェックを外したセンサーは出さない。最後の 1 本は残す）
+  function detailSeries(c) {
+    var all = seriesOf(c), shown = all.filter(function (s) { return !detail.hidden[s.key]; });
+    return shown.length ? shown : all.slice(0, 1);
+  }
   function statsOf(c) {
     if (c._stats && c._statsLen === c.rows.length) return c._stats;
     c._stats = c.sensors.map(function (s, si) {
@@ -2012,19 +2048,38 @@
       box.appendChild(ms);
       return;
     }
-    var rows = el('div', 'compare-rows');
+    var rows = el('div', 'compare-rows' + (c.sensors.length > 3 ? ' compact' : ''));
     c.sensors.forEach(function (s, si) {
-      var row = valueRow(s.name, s.color, fmtVal(last[s.key], s), s.unit), st = stats[si];
-      row.appendChild(el('div', 'stats', s.dir ? (st ? '' : '記録なし') : st ? '最小 ' + fmtVal(st.min, s) + s.unit + '　平均 ' + fmtVal(st.avg, s) + s.unit + '　最大 ' + fmtVal(st.max, s) + s.unit : '記録なし'));
-      rows.appendChild(row);
+      var r = sensorRow(s, s.color), off = Boolean(detail.hidden[s.key]);
+      r.num.textContent = fmtVal(last[s.key], s);
+      r.stats.textContent = statsText(stats[si], s);
+      r.cb.checked = !off; r.row.classList.toggle('is-hidden', off);
+      r.cb.addEventListener('change', function () {
+        if (!r.cb.checked && detailSeries(c).length <= 1) { r.cb.checked = true; toast('最後の 1 本は、消せません'); return; }
+        detail.hidden[s.key] = !r.cb.checked;
+        delete c._marks;
+        detailValues(c, d);
+        if (detail.view === 'table') detailHeadings(c, detailSeries(c), detailCanOverlay(detailSeries(c)) && detail.overlay); else detailDraw();
+      });
+      rows.appendChild(r.row);
     });
     box.appendChild(rows);
+    detailRowLines(c);
+  }
+  // 行の線の見本: 重ねたときは、グラフと同じ実線・破線・点線
+  function detailRowLines(c) {
+    var series = detailSeries(c), overlay = series.length > 1 && detailCanOverlay(series) && detail.overlay;
+    Array.prototype.forEach.call($('detail-values').querySelectorAll('.compare-row'), function (row) {
+      var s = null; series.forEach(function (x) { if (x.key === row.dataset.key) s = x; });
+      rowDash(row.querySelector('.row-line'), s && s.dir ? [0.5, 7] : overlay && s ? s.dash : []);   // 風向は点で描くので、見本も点
+    });
   }
   function detailDraw() {
     var c = detail.id && rowsCache[detail.id];
     if (!c) return;
-    var series = seriesOf(c);
+    var series = detailSeries(c);
     var can = detailCanOverlay(series), overlay = can && detail.overlay;
+    detailRowLines(c);
     $('detail-layout').hidden = !(can && detail.view === 'chart');
     setPressed($('detail-stack'), !overlay); setPressed($('detail-overlay'), overlay);
     detailHeadings(c, series, overlay);
@@ -2128,7 +2183,7 @@
     detailDraw();
   }
   async function openDetail(id) {
-    detail.id = id; detail.hover = null; detail.memo = null;
+    detail.id = id; detail.hover = null; detail.memo = null; detail.hidden = {};
     detailScroll.reset();
     detailSel.sel = null;
     tableState.sig = '';
@@ -2168,7 +2223,7 @@
     detail.xMode = b.dataset.x === 'elapsed' ? 'elapsed' : 'time';
     var c = detail.id && rowsCache[detail.id];
     if (!c) return;
-    if (detail.view === 'table') { detailHeadings(c, seriesOf(c), detailCanOverlay(seriesOf(c)) && detail.overlay); detailTable(c); }
+    if (detail.view === 'table') { detailHeadings(c, detailSeries(c), detailCanOverlay(detailSeries(c)) && detail.overlay); detailTable(c); }
     else detailDraw();
   });
   $('detail-view-chart').addEventListener('click', function () { setDetailView('chart'); });
@@ -2342,14 +2397,10 @@
     r.sig = sig; r.items = {}; r.sensors.textContent = '';
     if (!c) return;
     c.sensors.forEach(function (s) {
-      var row = el('label', 'rec-sensor'), cb = el('input'); cb.type = 'checkbox';
-      cb.addEventListener('change', function () { ov.vis[vk(id, s.key)] = cb.checked; overlayDraw(); });
-      var holder = el('span'); holder.innerHTML = LINE_SVG;
-      var line = holder.firstChild, val = el('span', 'val');
-      row.appendChild(cb); row.appendChild(line); row.appendChild(el('span', 'sname', s.name)); row.appendChild(val);
-      row.title = s.name + unitSuffix(s);
-      r.sensors.appendChild(row);
-      r.items[s.key] = {row: row, cb: cb, line: line, val: val};
+      var it = sensorRow(s, COLORS[ov.ids.indexOf(id) % COLORS.length]);
+      it.cb.addEventListener('change', function () { ov.vis[vk(id, s.key)] = it.cb.checked; overlayDraw(); });
+      r.sensors.appendChild(it.row);
+      r.items[s.key] = it;
     });
   }
   async function overlayRefresh(rebuild) {
@@ -2472,6 +2523,11 @@
       svg.style.opacity = state === 'false' ? '.3' : '';
     });
     $('ov-kinds-box').hidden = ov.union.length < 2;
+    // 行が 4 つ以上になったら、最小・平均・最大はしまう（手元の測る画面と同じ決まり）
+    var rowCount = 0; ov.caches.forEach(function (c) { if (c) rowCount += c.sensors.length; });
+    $('ov-legend').classList.toggle('compact', rowCount > 3);
+    // 見出しは、ほかの画面と同じ言い方（いまの値のある測定室だけ。手元の記録どうしは、いまの値が無い）
+    $('ov-label').textContent = LOCAL || !ov.union.length ? '出す線をえらぶ' : (ov.union.length > 3 ? ov.union.length + ' つ' : ov.union.map(function (u) { return u.name; }).join('・')) + '　の現在値';
     $('ov-entries-title').textContent = ov.ids.length > 1 ? ENTRY + 'ごと' : '';
     $('ov-sensors').hidden = true;   // 見出しの右の印は出さない（同じ操作を、左の一覧の「センサー」のチェックにまとめた）
     ov.ids.forEach(function (id, i) {
@@ -2492,10 +2548,12 @@
           var it = r.items[s.key], on = Boolean(ov.vis[vk(id, s.key)]);
           if (!it) return;
           it.cb.checked = on;
-          it.row.classList.toggle('on', on);
-          setDash(it.line, on ? dashOf(s.key) : []);
-          if (one) it.row.style.setProperty('--line-color', s.color); else it.row.style.removeProperty('--line-color');
-          it.val.textContent = d ? fmtVal(d.lastValues[s.key], s) + (s.unit || '') : '';
+          it.row.classList.toggle('is-hidden', !on);
+          rowDash(it.line, on ? dashOf(s.key) : []);
+          it.row.style.setProperty('--row-color', one ? s.color : color);   // 記録が 1 つだけなら、端末 1 台の画面と同じく、センサーの色
+          it.num.textContent = d ? fmtVal(d.lastValues[s.key], s) : '';
+          it.num.parentNode.hidden = !d;   // 手元の記録には、いまの値が無い
+          it.stats.textContent = statsText(statsOf(c)[c.sensors.indexOf(s)], s);
         });
         r.rb.checked = ov.moving === id;
         r.box.classList.toggle('moving', ov.moving === id && !one);

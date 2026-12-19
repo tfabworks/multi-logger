@@ -1659,6 +1659,9 @@
     .compare-row .name { display: flex; align-items: center; gap: 6px; cursor: pointer; }
     .compare-row .name input { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--row-color); cursor: pointer; }
     .compare-row .name span { overflow: hidden; text-overflow: ellipsis; }
+    /* 線の見本（重ねたときの実線・破線・点線が、どの行か分かるように）。3 つの画面で同じ並び: チェック → 線の見本 → 名前 → いまの値 */
+    .compare-row .row-line { flex: 0 0 auto; width: 26px; height: 8px; color: var(--row-color); }
+    .compare-row.is-hidden .row-line { visibility: hidden; }
     .compare-row.is-hidden .val, .compare-row.is-hidden .stats { opacity: .45; }
     /* センサーが 4 つ以上: 最小・平均・最大はしまって、1 行ずつにつめる（読めなかったわけ＝ .warn は出す） */
     .compare-rows.compact { gap: 4px; }
@@ -3594,6 +3597,7 @@
         overlay = Boolean(on);
         store.touchUi();
         renderLayoutToggle();
+        renderCompareList();
         updateHeadings();
         if (viewMode === "chart") drawChart();
       }
@@ -4535,7 +4539,7 @@
             row.dataset.sensor = key;
             row.style.setProperty("--row-color", sensor.color);
             // チェックを外すと、その線を画面から消す（記録は続ける）
-            row.innerHTML = '<label class="name"><input type="checkbox" class="row-show" checked><span></span></label><span class="val"><strong>--</strong><small></small></span><span class="stats"></span>';
+            row.innerHTML = '<label class="name"><input type="checkbox" class="row-show" checked><svg class="row-line" viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span></span></label><span class="val"><strong>--</strong><small></small></span><span class="stats"></span>';
             row.querySelector(".name span").textContent = sensor.name;
             row.querySelector(".row-show").setAttribute("aria-label", `${sensor.name}をグラフに出す`);
             row.querySelector("small").textContent = sensor.unit || "";
@@ -4548,6 +4552,8 @@
           const sensor = sensors[key], data = dataStore[key], value = latestValues[key];
           row.querySelector(".row-show").checked = !hiddenKeys.has(key);
           row.classList.toggle("is-hidden", hiddenKeys.has(key));
+          const lineAt = viewKeys().indexOf(key), dash = isOverlay() && lineAt >= 0 ? OVERLAY_DASHES[lineAt] || [] : [];
+          row.querySelector(".row-line line").setAttribute("stroke-dasharray", dash.map(v => Math.max(0.5, v * 0.5)).join(" "));
           row.querySelector(".name span").textContent = sensor.name;
           row.querySelector("strong").textContent = typeof value === "number" ? formatValue(value, sensor) : "--";
           const stats = row.querySelector(".stats");
