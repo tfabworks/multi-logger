@@ -1919,7 +1919,8 @@
     };
     var headers = {}, tok = viewToken();
     if (tok) headers.authorization = 'Bearer ' + tok;
-    fetch(API + '/rooms/' + ROOM_ID + '/devices/' + deviceId + '/memos/' + memo.seq + '/photo', {headers: headers})
+    // 写真の番号を URL に付ける: 記録を始め直すと、同じ番号（seq）に別の写真が入る。付けないと、ブラウザが覚えていた前の写真（1 時間は覚える）が出る
+    fetch(API + '/rooms/' + ROOM_ID + '/devices/' + deviceId + '/memos/' + memo.seq + '/photo?p=' + encodeURIComponent(memo.photo), {headers: headers})
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.blob(); })
       .then(function (blob) {
         p.url = URL.createObjectURL(blob);
@@ -2911,7 +2912,7 @@
         var memo = memos && memos.bySeq[r[0]];
         if (!memo || !first) return;
         if (memo.text) first.memo = memo.text;
-        if (memo.photo) photoRows.push({row: first, seq: r[0]});
+        if (memo.photo) photoRows.push({row: first, seq: r[0], photo: memo.photo});
       });
       rec.count = Math.max.apply(null, [0].concat(Object.keys(counts).map(function (k) { return counts[k]; })));
       // 写真（資格を付けて 1 枚ずつ読む。3 枚ずつ並行）
@@ -2921,7 +2922,7 @@
         while (next < photoRows.length) {
           var job = photoRows[next++];
           try {
-            var res = await fetch(API + '/rooms/' + ROOM_ID + '/devices/' + id + '/memos/' + job.seq + '/photo', {headers: headers});
+            var res = await fetch(API + '/rooms/' + ROOM_ID + '/devices/' + id + '/memos/' + job.seq + '/photo?p=' + encodeURIComponent(job.photo), {headers: headers});
             if (!res.ok) throw new Error('HTTP ' + res.status);
             var blob = await res.blob(), photoId = DB.newId('p');
             await DB.photoPut({id: photoId, rec: recId, blob: blob});
