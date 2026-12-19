@@ -9,10 +9,10 @@
 <!-- 記録の保存先（IndexedDB）。手元の記録をくらべる（?local=…）・測定室の「自分の記録を足す」「自分の一覧にとりこむ」で使う。読めなくても測定室は動く -->
 <style>
   /* 見た目とグラフの描き方は、手元で測定する画面（Multi Cloud Logger。../akadako-multi/index.html）にそろえている。
-     カード・現在値・グラフ・表・ボタンの形は同じで、帯と背景とボタンの色だけをオレンジ系にして、
+     カード・現在値・グラフ・表・ボタンの形は同じで、帯と背景とボタンの色だけを緑系にして、
      「いま見ているのは測定室」だと一目で分かるようにしている（手元の画面は青）。帯の左には「測定室」の札も出す */
   :root {
-    --accent: #c9560c; --accent-dark: #9a3f06; --accent-soft: #fff1e0;
+    --accent: #0f9670; --accent-dark: #0a6e52; --accent-soft: #e2f6ed;
     --blue: #0877c9; --green: #19a978; --red: #ee5c5c; --ink: #17324a; --muted: #64788a; --line: #cfe2ef;
     --shadow: 0 12px 30px rgba(20, 58, 90, 0.14);
   }
@@ -23,16 +23,16 @@
     margin: 0; color: var(--ink);
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
     background:
-      radial-gradient(circle at 8% 3%, rgba(255, 178, 71, 0.30) 0 80px, transparent 81px),
-      radial-gradient(circle at 94% 8%, rgba(201, 86, 12, 0.13) 0 120px, transparent 121px),
-      linear-gradient(180deg, #fffaf2 0%, #fdf0de 100%);
+      radial-gradient(circle at 8% 3%, rgba(120, 214, 170, 0.30) 0 80px, transparent 81px),
+      radial-gradient(circle at 94% 8%, rgba(15, 150, 112, 0.13) 0 120px, transparent 121px),
+      linear-gradient(180deg, #f5fcf8 0%, #e3f5eb 100%);
   }
   button, select, input { font: inherit; }
   button { -webkit-tap-highlight-color: transparent; }
   .page { width: calc(100% - 28px); margin: 0 auto; padding: 20px 0 34px; }
 
   /* ---- 帯 ---- */
-  .hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 16px; padding: 16px 22px; color: white; border-radius: 24px; background: linear-gradient(135deg, #b0450a 0%, #e2861b 100%); box-shadow: var(--shadow); overflow: hidden; position: relative; }
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 16px; padding: 16px 22px; color: white; border-radius: 24px; background: linear-gradient(135deg, #0b7f5e 0%, #2bb98a 100%); box-shadow: var(--shadow); overflow: hidden; position: relative; }
   .title-wrap { display: flex; align-items: center; gap: clamp(9px, 1.2vw, 15px); z-index: 1; min-width: 0; }
   .room-mark { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px 6px 10px; border-radius: 999px; color: var(--accent-dark); background: white; box-shadow: 0 4px 0 rgba(0,0,0,.12); font-size: .98rem; font-weight: 900; white-space: nowrap; }
   .room-mark svg { width: 21px; height: 21px; }
@@ -68,15 +68,15 @@
   #owner-sel { display: inline-flex; gap: 10px; }
   #tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
   #empty { padding: 44px 20px; text-align: center; }
-  .empty-bubble { display: inline-block; max-width: 420px; padding: 20px 24px; border-radius: 22px; background: rgba(255,241,224,.94); border: 2px dashed #e9b27c; color: var(--accent-dark); font-weight: 900; line-height: 1.7; }
+  .empty-bubble { display: inline-block; max-width: 420px; padding: 20px 24px; border-radius: 22px; background: rgba(226,246,237,.94); border: 2px dashed #8fd3b6; color: var(--accent-dark); font-weight: 900; line-height: 1.7; }
   /* 中身（値の行・グラフ）は、タイルの幅に合わせる。見出しが長くても、中身を押し広げない */
   .tile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 14px; cursor: pointer; transition: transform .14s ease; }
   .tile:hover { transform: translateY(-2px); border-color: var(--accent); }
-  .tile.picked { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,86,12,.2), var(--shadow); }
+  .tile.picked { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15,150,112,.2), var(--shadow); }
   .tile.stale { opacity: .62; }
   /* 作成者だけ: アメダスを端末として足すタイル（点線の枠） */
   .add-tile {
-    display: grid; place-items: center; gap: 4px; min-height: 150px; padding: 14px; border: 2px dashed #e9b27c; border-radius: 24px;
+    display: grid; place-items: center; gap: 4px; min-height: 150px; padding: 14px; border: 2px dashed #8fd3b6; border-radius: 24px;
     color: var(--accent-dark); background: rgba(255,255,255,.6); font: inherit; font-size: 1rem; font-weight: 900; cursor: pointer;
   }
   .add-tile:hover { border-color: var(--accent); background: white; }
@@ -169,7 +169,7 @@
   .table-wrap { position: relative; width: 100%; height: max(430px, calc(100vh - 404px)); min-height: 310px; overflow: auto; border: 2px solid #dcebf4; border-radius: 18px; background: white; }
   .data-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .data-table th, .data-table td { padding: 8px 14px; border-bottom: 1px solid #edf5f9; text-align: right; font-size: .88rem; white-space: nowrap; }
-  .data-table th { position: sticky; top: 0; z-index: 1; color: var(--accent-dark); background: var(--accent-soft); box-shadow: inset 0 -2px 0 #f0d5b6; font-size: .76rem; }
+  .data-table th { position: sticky; top: 0; z-index: 1; color: var(--accent-dark); background: var(--accent-soft); box-shadow: inset 0 -2px 0 #bfe6d3; font-size: .76rem; }
   .data-table th:first-child, .data-table td:first-child { width: 5em; color: var(--muted); }
   .data-table tbody tr:nth-child(even) { background: #f8fcfd; }
   .data-table td.value-cell { font-weight: 900; }
@@ -292,7 +292,7 @@
   #empty-back { display: inline-flex; align-items: center; margin-top: 16px; min-height: 44px; text-decoration: none; }
   #print-sheet { display: none; }
 
-  /* ---- 手元の記録をくらべる（?local=…）: アプリ本体（index.html）と同じ青にして、測定室（オレンジ）と区別する ---- */
+  /* ---- 手元の記録をくらべる（?local=…）: アプリ本体（index.html）と同じ青にして、測定室（緑）と区別する ---- */
   body.local {
     --accent: #0877c9; --accent-dark: #07599a; --accent-soft: #e8f7ff;
     background:
@@ -402,7 +402,7 @@
 </style>
 </head>
 <body>
-<!-- 手元の記録をくらべるとき（?local=…）は、絵が出る前に青の見た目にしておく（オレンジが一瞬見えないように） -->
+<!-- 手元の記録をくらべるとき（?local=…）は、絵が出る前に青の見た目にしておく（緑が一瞬見えないように） -->
 <script>if (new URLSearchParams(location.search).has('local')) document.body.classList.add('local');</script>
 <div class="page">
   <header class="hero" id="bar">
