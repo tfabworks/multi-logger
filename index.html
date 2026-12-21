@@ -2313,7 +2313,7 @@
         <div class="room-actions">
           <button id="roomView" class="room-btn room-btn--primary" type="button">別タブで測定室を表示</button>
           <button id="roomSendOn" class="room-btn" type="button" hidden>この記録も測定室に送る</button>
-          <button id="roomLeave" class="room-btn" type="button" hidden>退出する</button>
+          <button id="roomLeave" class="room-btn" type="button" hidden title="この記録を、測定室から外す（手元の記録は残る）">この記録を測定室から外す</button>
           <button id="roomClose" class="room-btn" type="button" hidden>終了する</button>
         </div>
         <div id="roomPub" class="room-pub">
@@ -7080,11 +7080,13 @@
         if (!storeReady) recSnapshot();
         if (recUnlock) { recUnlock(); recUnlock = null; }
         curRec = null;
+        st = null;   // 測定室への登録は、記録ごと。ほかの記録を開いても、この記録の分は測定室に残る
         applyRecRules();
         renderRoom();
       }
       async function openRecord(id) {
         leaveRecord();
+        await Promise.race([stJob, sleep(3000)]);   // 消す・元に戻す、で測定室に出入りしている通信を待つ（終わる前に開くと、登録が古いままになる）
         let rec = null, rows = [];
         try {
           rec = await recGet(id);
@@ -7117,6 +7119,7 @@
         extVersion += 1;
         applyExtMeta();
         curRec = rec;
+        stOpen();
         const keys = Array.isArray(rec.keys) ? rec.keys.filter(key => sensors[key]) : [];
         setRecKeys(keys);
         (Array.isArray(ui.hidden) ? ui.hidden : []).forEach(key => { if (activeKeys().includes(key)) hiddenKeys.add(key); });
@@ -7159,6 +7162,7 @@
         if (DEMO) rec.demo = true;
         await recPut(rec);
         if (storeReady) V2DB.metaPut("lastSet", { keys: [...keys], interval, view: rec.ui.view, photo: rec.ui.photoMode, rules: rec.rules, at: now }).catch(() => {});
+        if (st && !st.recId) { st.recId = rec.id; stSave(); }   // 「設定」のダイアログで測定室に参加した登録を、この記録のものにする
         return openRecord(rec.id);
       }
       // 記録のとちゅうで、センサーを足す（外すことはできない。画面から消すのは、左の一覧のチェックで）
@@ -7179,12 +7183,19 @@
       // センサーを切り替えたり記録を削除したりしたら、新しいセッションにしてサーバー側のこの端末の分を入れ替える。
       // サーバーが「どの連番まで受け取ったか」を返すので、Wi-Fi が切れていた間の記録もあとからまとめて送られる。
       const SHARE_API = String(PAGE_PARAMS.get("api") || "").replace(/\/+$/, "") || "https://logdb.699.jp";
-      const SHARE_KEY = "akadako-multi-v2:stream";
+      const SHARE_KEY = "akadako-multi-v2:stream";     // 前の作り（1 台に登録 1 つ）の置き場所。読むだけ（initRoom で、下の形に移す）
+      const STREAMS_KEY = "akadako-multi-v2:streams";   // 記録の ID → その記録の登録（下の st と同じ形）
+      const DEVNAME_KEY = "akadako-multi-v2:devname";   // この端末の名前（さいごに書いたもの。次の記録の欄に、始めから入れる）
       const SHARE_INTERVAL = 5000, SHARE_BATCH = 500;
       const latestValues = {};   // センサーごとの直近の測定値（測定室の「現在値」用）
       let clockOffset = 0;       // サーバー時刻 − この端末の時刻（ミリ秒）。送るデータの時刻をサーバー時刻にそろえる
-      // st: {api, streamId, token, name, sensorKey, room: {roomId, name, isOwner, code, ownerToken, roomPage, url, public, share} | null,
-      //      session, startedAt, lastAck, clockOffset, sentAt}
+      // 測定室への登録は、記録ごと（2026-12-21 から。前は 1 台に 1 つで、ほかの記録を送ると、前の記録が測定室から消えていた）。
+      // 記録を 1 つ送るたびに、サーバーに「端末」を 1 つ登録する。測定室には、記録ごとに別のタイルが並び、
+      // ほかの記録を開いても、新しい測定を始めても、前の記録の分は残る（消えるのは、記録を消したとき・測定室から外したとき）。
+      // st は「いま開いている記録の登録」。記録を開いていないとき（トップページ）は null。
+      // 「設定」のダイアログで測定室を選んで始めるときだけ、記録を作る前に登録する（recId が無い。createRecord で記録に結びつける）
+      // st: {api, streamId, token, name, recId, sensorKey, room: {roomId, name, isOwner, code, ownerToken, roomPage, url, public, share} | null,
+      //      session, startedAt, lastAck, clockOffset, sentAt, at, gone（記録を消したときに外した測定室。「元に戻す」で入り直す）}
       let st = null;
       let shareBusy = false, shareTimer = null, shareErr = "";
       const roomUi = {
@@ -7213,16 +7224,42 @@
           return { key, name: s.name, unit: s.unit, color: s.color, decimals: s.decimals === null ? 2 : s.decimals };
         });
       }
-      function stLoad() {
-        try {
-          const raw = localStorage.getItem(SHARE_KEY);
-          // 登録は API ごと。前の API（api の無い記録は https://logdb.s-link.education）での登録は使えないので捨てる
-          if (raw) { const v = JSON.parse(raw); if (v && v.streamId && v.token && v.api === SHARE_API) return v; }
-        } catch (error) { /* localStorage が使えない */ }
-        return null;
+      // 登録は API ごと。前の API（api の無い記録は https://logdb.s-link.education）での登録は使えない
+      function stValid(v) { return Boolean(v && v.streamId && v.token && v.api === SHARE_API); }
+      function stLoadOld() {
+        try { const v = JSON.parse(localStorage.getItem(SHARE_KEY) || "null"); return stValid(v) ? v : null; }
+        catch (error) { return null; /* localStorage が使えない */ }
       }
+      function stReadAll() {
+        try { const map = JSON.parse(localStorage.getItem(STREAMS_KEY) || "{}"); return map && typeof map === "object" && !Array.isArray(map) ? map : {}; }
+        catch (error) { return {}; }
+      }
+      function stWriteAll(map) {
+        try { localStorage.setItem(STREAMS_KEY, JSON.stringify(map)); } catch (error) { /* 覚えられなくても、開いている間は送れる */ }
+      }
+      function stOf(recId) { const v = stReadAll()[recId]; return stValid(v) ? v : null; }
+      // いまの記録の登録を覚える。ほかのタブが、ほかの記録の分を書いているかもしれないので、読んでから自分の分だけ直す。
+      // st が null のときは、いまの記録の登録を忘れる（登録が消えていた・資格が合わない）
       function stSave() {
-        try { if (st) localStorage.setItem(SHARE_KEY, JSON.stringify(st)); else localStorage.removeItem(SHARE_KEY); } catch (error) { /* 同上 */ }
+        const map = stReadAll();
+        if (st && st.recId) map[st.recId] = st;
+        else if (!st && curRec) delete map[curRec.id];
+        else return;
+        stWriteAll(map);
+      }
+      // 記録を開いたとき: その記録の登録に切りかえる（無ければ null ＝ この記録は、測定室に送っていない）
+      function stOpen() {
+        // 「設定」のダイアログで作ったばかりの登録（createRecord で、この記録に結びつけた）は、そのまま使う（localStorage に書けなくても、送れる）
+        if (!(st && curRec && st.recId === curRec.id)) st = curRec ? stOf(curRec.id) : null;
+        if (st) clockOffset = st.clockOffset || 0;
+        shareErr = "";
+      }
+      function devName() {
+        if (st && st.name) return st.name;
+        try { return localStorage.getItem(DEVNAME_KEY) || ""; } catch (error) { return ""; }
+      }
+      function devNameSet(name) {
+        try { if (name) localStorage.setItem(DEVNAME_KEY, name); } catch (error) { /* 覚えられなくても動く */ }
       }
       async function shareApi(method, path, body, token) {
         const headers = {};
@@ -7244,8 +7281,9 @@
         clockOffset = Math.round(serverNow - (t0 + t1) / 2);
         if (st) st.clockOffset = clockOffset;
       }
-      // 端末の登録。最初の 1 回だけ行い、以後はブラウザに残す
+      // 端末の登録。記録ごとに 1 回だけ行い、以後はブラウザに残す
       async function ensureStream(name) {
+        if (name) devNameSet(name);
         if (st && st.streamId) {
           if (name && name !== st.name) {
             await shareApi("PATCH", `/streams/${st.streamId}`, { name }, st.token);
@@ -7256,13 +7294,13 @@
         }
         const t0 = Date.now();
         const res = await shareApi("POST", "/streams", { name: name || "端末", sensors: shareSensors() });
-        st = { api: SHARE_API, streamId: res.streamId, token: res.token, name: name || "", sensorKey: shareKey(), room: null,
-          session: newSession(), startedAt: null, lastAck: 0, clockOffset: 0, sentAt: 0 };
+        st = { api: SHARE_API, streamId: res.streamId, token: res.token, name: name || "", recId: curRec ? curRec.id : undefined, sensorKey: shareKey(), room: null,
+          session: newSession(), startedAt: null, lastAck: 0, clockOffset: 0, sentAt: 0, at: Date.now() };
         measureClock(res.now, t0, Date.now());
         stSave();
         return st;
       }
-      // 端末の登録は、最後の送信から 1 週間で API 側から消える。消えていたら登録し直して、もう一度だけ試す
+      // 端末の登録は、最後の送信から 4 週間で API 側から消える。消えていたら登録し直して、もう一度だけ試す
       async function withStream(name, call) {
         try { await ensureStream(name); return await call(); }
         catch (error) {
@@ -7345,11 +7383,14 @@
       async function sharePush() {
         if (!isSending() || shareBusy || !curRec) return;   // 記録を開いていないとき（一覧・選ぶ画面）は送らない
         shareBusy = true;
+        let cur = null;
         try {
-          if (st.recId !== curRec.id) {   // 開いている記録が変わった → 新しいセッションで送り直す
+          if (!st.recId) {   // まだ記録に結びついていない登録（ふつうは createRecord で結びつく）
             st.recId = curRec.id;
             st.sensorKey = shareKey();
             shareOnCleared();
+          } else if (st.recId !== curRec.id) {   // ほかの記録の登録では送らない（前の記録を、上書きしない）
+            return;
           }
           if (st.sensorKey !== shareKey()) {   // 選んでいるセンサー（の組）が変わった → 新しいセッションでその記録を送り直す
             st.sensorKey = shareKey();
@@ -7359,13 +7400,20 @@
           const rows = shareRows();
           const lastValues = {};
           keys.forEach(key => { lastValues[key] = typeof latestValues[key] === "number" ? latestValues[key] : null; });
-          const res = await shareApi("POST", `/streams/${st.streamId}/push`,
-            { session: st.session, startedAt: st.startedAt, sensors: shareSensors(keys), lastValues, rows }, st.token);
-          st.lastAck = Math.max(st.lastAck || 0, res.ackSeq || 0);
-          st.sentAt = Date.now();
+          // ここから先は通信を待つ。待つあいだに、一覧へ戻る・ほかの記録を開く、で st が切りかわることがあるので、
+          // 送った記録の登録（cur）を持っておき、返事は cur にだけ書く（開いている記録の登録に、まぜない）
+          cur = st;
+          const res = await shareApi("POST", `/streams/${cur.streamId}/push`,
+            { session: cur.session, startedAt: cur.startedAt, sensors: shareSensors(keys), lastValues, rows }, cur.token);
+          cur.lastAck = Math.max(cur.lastAck || 0, res.ackSeq || 0);
+          cur.sentAt = Date.now();
+          if (st !== cur) {   // もう、この記録を開いていない。どこまで届いたかだけ、覚える
+            stPatch(cur.recId, { lastAck: cur.lastAck, sentAt: cur.sentAt, ...(res.roomEnd ? { room: null } : {}) });
+            return;
+          }
           if (res.roomEnd && st.room) {
             st.room = null;
-            showToast(res.roomEnd === "kicked" ? "退出させられました" : "測定室が終了しました");
+            showToast(res.roomEnd === "kicked" ? "測定室から外されました" : "測定室が終了しました");
           } else if (res.room && st.room && res.room.name) {
             roomPatchLocal(st.room.roomId, { name: res.room.name, public: Boolean(res.room.public) });
           }
@@ -7378,10 +7426,15 @@
             // 409: セッションがまだ合っていない / 429: 回数の上限。どちらも次の回に送る
             if (error.status !== 409 && error.status !== 429) console.warn("[測定室] メモを送れていません", error);
           }
+          if (st !== cur) return;
           if (rows.length >= SHARE_BATCH) setTimeout(sharePush, 50);   // まだ送っていない分が残っている
           if (!isSending()) shareLoop();
         } catch (error) {
-          if (error.status === 404 && error.code === "stream_not_found") { st = null; stSave(); shareLoop(); renderRoom(); showToast("登録が消えていました。もう一度やり直してください"); }
+          const lost = (error.status === 404 && error.code === "stream_not_found") || error.status === 403;   // 登録が消えていた・資格が合わない
+          if (cur && st !== cur) {   // もう開いていない記録の返事。開いている記録の登録には、さわらない
+            if (lost && cur.recId) { const map = stReadAll(); delete map[cur.recId]; stWriteAll(map); }
+          }
+          else if (error.status === 404 && error.code === "stream_not_found") { st = null; stSave(); shareLoop(); renderRoom(); showToast("登録が消えていました。もう一度やり直してください"); }
           else if (error.status === 403) { st = null; stSave(); shareLoop(); renderRoom(); }
           else if (error.status === 429) { /* 送信の回数の上限。たまっていた分をまとめて送っている途中で届く。次の周期で続きを送る */ }
           else { console.warn("[測定室] 送れていません", error); shareErr = "送れていません（また送ります）"; renderRoom(); }
@@ -7407,10 +7460,12 @@
       }
       async function syncMemos() {
         if (!isSending() || !st.session) return;
+        const cur = st;   // 通信を待つあいだに記録が切りかわったら、やめる（下の dataStore は、開いている記録のもの。前の記録のメモとして送らない）
         const base = shareKeys().slice(-1)[0];
         if (!base || isExt(base)) return;
         if (memoSent === null || memoSentFor !== st.session) {
-          const res = await shareApi("GET", `/streams/${st.streamId}/memos`, null, st.token);
+          const res = await shareApi("GET", `/streams/${cur.streamId}/memos`, null, cur.token);
+          if (st !== cur) return;
           memoSent = new Map();
           photoSent = new Set();
           if (res.session === st.session) {
@@ -7442,7 +7497,9 @@
             if (photos >= PHOTO_BATCH) continue;   // 写真は少しずつ。残りは次の回に
             const blob = await store.photoGet(photo);
             if (blob) {
-              await shareApi("POST", `/streams/${st.streamId}/photos/${photo}`, { session: st.session, data: await blobToBase64(blob) }, st.token);
+              if (st !== cur) return;
+              await shareApi("POST", `/streams/${cur.streamId}/photos/${photo}`, { session: cur.session, data: await blobToBase64(blob) }, cur.token);
+              if (st !== cur) return;
               photoSent.add(photo);
               photos += 1;
             } else {
@@ -7455,9 +7512,10 @@
           if (changes.length >= MEMO_BATCH) break;
           if (!want.has(seq)) changes.push({ seq, text: "", photo: null, sig: null });
         }
-        if (!changes.length) return;
-        await shareApi("POST", `/streams/${st.streamId}/memos`,
-          { session: st.session, memos: changes.map(({ seq, text, photo }) => ({ seq, text, photo })) }, st.token);
+        if (!changes.length || st !== cur) return;
+        await shareApi("POST", `/streams/${cur.streamId}/memos`,
+          { session: cur.session, memos: changes.map(({ seq, text, photo }) => ({ seq, text, photo })) }, cur.token);
+        if (st !== cur) return;
         changes.forEach(change => {
           if (change.sig === null) memoSent.delete(change.seq);
           else memoSent.set(change.seq, change.sig);
@@ -7518,7 +7576,7 @@
           const tPub = Boolean(t.public);
           roomUi.codeBox.hidden = !owner || !t.code;
           roomUi.codeText.textContent = fmtCode(t.code);
-          roomUi.leave.hidden = !member || owner;
+          roomUi.leave.hidden = !member;   // この記録を、測定室から外す（測定室を作った端末でも、送っている記録は外せる）
           roomUi.close.hidden = !owner;
           // 公開の切り替えと URL は作成者だけ。参加した端末には状態だけを見せる
           setIndicator(roomUi.pubState, tPub ? "on" : "off");
@@ -7566,7 +7624,7 @@
         pickUi.newBox.hidden = pickMode !== "new";
         pickUi.joinBox.hidden = pickMode !== "join";
         pickUi.devBox.hidden = !pickRoom;
-        if (document.activeElement !== pickUi.dev && !pickUi.dev.value) pickUi.dev.value = (st && st.name) || "";
+        if (document.activeElement !== pickUi.dev && !pickUi.dev.value) pickUi.dev.value = devName();
         pickUi.go.disabled = !pickRoom;
       }
       function resetRoomPick() {
@@ -7698,7 +7756,7 @@
         roomUi.dialog.addEventListener("click", event => { if (event.target === roomUi.dialog) closeRoomDialog(); });
         roomUi.shareMine.addEventListener("change", () => { roomUi.dev1Box.hidden = !roomUi.shareMine.checked; });
         roomUi.openBtn.addEventListener("click", () => {
-          roomUi.dev1.value = (st && st.name) || "";
+          roomUi.dev1.value = devName();
           roomUi.shareMine.checked = true;
           roomUi.dev1Box.hidden = false;
           roomUi.openForm.hidden = false;
@@ -7707,7 +7765,7 @@
           roomUi.name.focus();
         });
         roomUi.joinBtn.addEventListener("click", () => {
-          roomUi.dev2.value = (st && st.name) || "";
+          roomUi.dev2.value = devName();
           roomUi.code.value = "";
           roomUi.found.textContent = "";
           roomUi.joinGo.disabled = true;
@@ -7806,7 +7864,7 @@
             stSave();
             renderRoom();
             shareLoop();
-            showToast("退出しました");
+            showToast("この記録を、測定室から外しました");
           } catch (error) { roomError(error.message); }
           finally { roomUi.leave.disabled = false; }
         });
@@ -7843,27 +7901,31 @@
             }
           } finally { roomUi.close.disabled = false; }
         });
-        // 前回の状態を引き継ぐ（ページを開き直しても送り続ける）
-        st = stLoad();
-        // 前の作り（1 台に測定室 1 つ）で作った測定室を、作った測定室の一覧に引きつぐ。「データ共有なし」で作っていた分は、参加していないことにする
-        if (st && st.room && st.room.isOwner && st.room.ownerToken) {
-          if (!myRoomOf(st.room.roomId)) myRoomPut(st.room);
-          if (st.room.share === false) { st.room = null; stSave(); }
-        }
-        if (st) {
-          st.lastAck = st.lastAck || 0;
-          clockOffset = st.clockOffset || 0;
-          // 同じセンサーを送り続けるなら、番号がサーバーの受け取りずみと重ならないように続きから振る
-          if (st.sensorKey && sensors[st.sensorKey] && st.sensorKey === selectedSensor) {
-            seqCounters[st.sensorKey] = Math.max(seqCounters[st.sensorKey], st.lastAck);
-          }
-          if (isSending() || isWatching()) {
-            (async () => {
-              try { const t0 = Date.now(); const r = await shareApi("GET", "/time"); measureClock(r.now, t0, Date.now()); stSave(); } catch (error) { /* 次の送信で測り直す */ }
-              shareLoop();
-            })();
+        // 記録ごとの登録（STREAMS_KEY）を読む。記録を開いたとき（stOpen）に、その記録の分に切りかえる
+        const map = stReadAll();
+        let moved = true;
+        try { moved = localStorage.getItem(STREAMS_KEY) !== null; } catch (error) { /* localStorage が使えない */ }
+        if (!moved) {
+          // 前の作り（1 台に登録 1 つ）の登録を、さいごに送っていた記録のものとして引きつぐ（1 回だけ）
+          const old = stLoadOld();
+          if (old) {
+            // もっと前の作り（1 台に測定室 1 つ）で作った測定室を、作った測定室の一覧に引きつぐ。「データ共有なし」で作っていた分は、参加していないことにする
+            if (old.room && old.room.isOwner && old.room.ownerToken) {
+              if (!myRoomOf(old.room.roomId)) myRoomPut(old.room);
+              if (old.room.share === false) old.room = null;
+            }
+            devNameSet(old.name);
+            if (old.recId) map[old.recId] = old;
           }
         }
+        // 片づける: 消した記録の分（gone）と、4 週間送っていない分（サーバーからも消えている）
+        const now = Date.now();
+        Object.keys(map).forEach(id => {
+          const one = map[id];
+          if (!one || one.gone || now - Math.max(Number(one.sentAt) || 0, Number(one.at) || 0) > ROOM_KEEP_MS) delete map[id];
+        });
+        stWriteAll(map);
+        st = null;
         renderRoom();
       }
 
@@ -7989,10 +8051,63 @@
         for (const id of ids) {
           try { if (storeReady) await V2DB.deleteRec(id); else memRecs.delete(id); } catch (error) { console.warn("[保存] 消せませんでした", error); }
         }
+        stQueued(() => { const map = stReadAll(); ids.forEach(id => { delete map[id]; }); stWriteAll(map); });
       }
-      async function homeDelete() {
+      // ---- 記録を消したら、測定室からも外す ----
+      // 「元に戻す」で入り直せるように、外した測定室を覚えておく（gone）。「リモートで見る」の分は、終わらせる（戻せない）。
+      // 通信は、順に 1 つずつ（消してすぐ「元に戻す」を押しても、外す → 入り直す、の順になる）
+      let stJob = Promise.resolve();
+      function stQueued(job) { stJob = stJob.then(job).catch(error => console.warn("[測定室]", error)); return stJob; }
+      function stPatch(id, patch) { const map = stReadAll(); if (map[id]) { Object.assign(map[id], patch); stWriteAll(map); } }
+      function stDetach(ids) {
+        return stQueued(async () => {
+          let failed = 0;
+          for (const id of ids) {
+            const one = stOf(id);
+            if (!one || !one.room) continue;
+            try {
+              if (one.room.remote) await shareApi("DELETE", `/rooms/${one.room.roomId}`, null, one.room.ownerToken);
+              else await shareApi("POST", `/streams/${one.streamId}/leave`, {}, one.token);
+            } catch (error) {
+              if (error.status !== 404 && error.status !== 403) { failed += 1; console.warn("[測定室] 外せませんでした", error); continue; }   // 404・403: もう無い
+            }
+            stPatch(id, { room: null, gone: one.room.remote ? null : one.room });
+          }
+          if (failed) showToast("測定室からは、外せませんでした（通信できるときに、測定室のページで外せます）");
+        });
+      }
+      function stAttach(ids) {
+        return stQueued(async () => {
+          let failed = 0;
+          for (const id of ids) {
+            const one = stOf(id);
+            if (!one || !one.gone) continue;
+            try {
+              await shareApi("POST", `/streams/${one.streamId}/join`, { code: one.gone.code }, one.token);
+              stPatch(id, { room: one.gone, gone: null });
+            } catch (error) { failed += 1; console.warn("[測定室] 戻せませんでした", error); stPatch(id, { gone: null }); }
+          }
+          if (failed) showToast("記録は戻しましたが、測定室には戻せませんでした");
+        });
+      }
+      // 測定室に送っている記録を消すと、測定室からも消える。そのことを、消す前に知らせる文（送っていなければ、空）
+      function roomDeleteNote(ids) {
+        const names = [];
+        let remote = false;
+        ids.forEach(id => {
+          const one = (st && st.recId === id) ? st : stOf(id);
+          if (!one || !one.room) return;
+          if (one.room.remote) { remote = true; return; }
+          const name = `「${one.room.name || "測定室"}」`;
+          if (!names.includes(name)) names.push(name);
+        });
+        return (names.length ? `測定室${names.join("・")}に送っている記録です。消すと、測定室からも消えます。` : "") + (remote ? "「リモートで見る」でも、見られなくなります。" : "");
+      }
+      async function homeDelete(asked) {
         const ids = [...homeSel];
         if (!ids.length) return;
+        const note = asked === true ? "" : roomDeleteNote(ids);
+        if (note && !window.confirm(`${note}\n（すぐなら、一覧の「元に戻す」で、測定室にも戻せます）\n消しますか？`)) return;
         await finishUndo();   // 前に消した分は、もう戻せない
         const now = Date.now();
         for (const id of ids) {
@@ -8003,6 +8118,7 @@
         homeSel.clear();
         v2.homeUndoText.textContent = `${ids.length} つの記録を消しました`;
         v2.homeUndo.hidden = false;
+        stDetach(ids);   // 測定室からも外す（待たない。「元に戻す」で、入り直す）
         renderHome();   // 「元に戻す」は、時間では消さない（先生を呼んでいる間に消えないように）。次の操作（finishUndo）で片づける
       }
       // 消した記録を、ほんとうに消す（「元に戻す」を出したまま、ほかの操作に進んだとき）
@@ -8018,6 +8134,7 @@
           const rec = await recGet(id);
           if (rec) { delete rec.deletedAt; await recPut(rec); }
         }
+        stAttach(undoIds);
         undoIds = [];
         v2.homeUndo.hidden = true;
         renderHome();
@@ -8035,10 +8152,13 @@
         renderHome();
       }
       async function homeClearAll() {
-        if (!window.confirm("この端末にある記録を、写真も含めて、全部消します。元に戻せません。よろしいですか？")) return;
+        const inRoom = Object.values(stReadAll()).some(one => stValid(one) && one.room);
+        if (!window.confirm(`この端末にある記録を、写真も含めて、全部消します。${inRoom ? "測定室に送っている記録は、測定室からも消えます。" : ""}元に戻せません。よろしいですか？`)) return;
         try {
           undoIds = [];
           v2.homeUndo.hidden = true;
+          await stDetach(Object.keys(stReadAll()));   // 測定室に送っていた分も、外す
+          stWriteAll({});
           if (storeReady) { await V2DB.clearAll(); await V2DB.metaPut("last", null); } else memRecs.clear();
           homeSel.clear();
           showToast("この端末の記録を、全部消しました");
@@ -8066,7 +8186,7 @@
         } catch (error) { return []; }
       }
       // この端末で作った測定室（いくつでも持てる。6年1組・6年2組…）。作成者の資格（ownerToken）と一緒に覚える。
-      // st.room は「いま、この端末が送っている（参加している）測定室」で、1 つだけ
+      // st.room は「いま開いている記録を送っている測定室」（記録 1 つにつき 1 つ）
       const MYROOMS_KEY = "akadako-multi-v2:myrooms";
       function myRoomsLoad() {
         try {
@@ -8088,11 +8208,11 @@
       function myRoomDrop(roomId) { myRoomsSave(myRoomsLoad().filter(one => one.roomId !== roomId)); }
       // 作る。作った端末は、まだ送らない（送るのは、「設定」のダイアログで選んで「始める」を押したとき）
       async function createMyRoom(name) {
-        await closeRemote();
-        const res = await withStream((st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/rooms`, { name: name || "測定室", share: false }, st.token));
+        // 作るためだけの登録を使う（記録の登録で作ると、サーバーが、その記録を前の測定室から外す）。この登録では、何も送らない
+        const made = await shareApi("POST", "/streams", { name: "作成者", sensors: [] });
+        const res = await shareApi("POST", `/streams/${made.streamId}/rooms`, { name: name || "測定室", share: false }, made.token);
         // 古い API は作成した端末を必ず参加させるので、こちらから外す
-        if (res.share !== false) await shareApi("POST", `/streams/${st.streamId}/leave`, {}, st.token).catch(() => {});
-        if (st.room) { st.room = null; stSave(); shareLoop(); }   // サーバーは、作ったときに、前の測定室から外す
+        if (res.share !== false) await shareApi("POST", `/streams/${made.streamId}/leave`, {}, made.token).catch(() => {});
         const room = { roomId: res.roomId, name: res.name, code: res.code, ownerToken: res.ownerToken, public: Boolean(res.public) };
         myRoomPut(room);
         renderRoom();
@@ -8101,11 +8221,13 @@
       }
       // この端末を、測定室に参加させる（ここから、記録を送る）。自分で作った測定室にも、ID で参加する
       async function joinRoomForSend(code, name) {
+        if (!curRec) st = null;   // 「設定」のダイアログから: これから作る記録のための登録を、新しく作る（前の記録の登録は使わない）
         await closeRemote();
-        const res = await withStream(name || (st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/join`, { code }, st.token));
+        const res = await withStream(name || devName(), () => shareApi("POST", `/streams/${st.streamId}/join`, { code }, st.token));
         const mine = myRoomOf(res.roomId);
         st.room = { roomId: res.roomId, name: res.name, isOwner: Boolean(mine), code, ownerToken: mine ? mine.ownerToken : "", roomPage: res.roomPage, url: res.url, public: Boolean(res.public) };
         if (mine) myRoomPut({ ...mine, name: res.name, public: Boolean(res.public) });
+        delete st.gone;
         stSave();
         renderRoom();
         shareLoop();
@@ -8159,7 +8281,7 @@
         remoteError("");
         try {
           await closeRemote();   // 前の記録の分が残っていたら、終わらせる
-          const res = await withStream((st && st.name) || "", () => shareApi("POST", `/streams/${st.streamId}/rooms`, { name: recTitle(curRec), share: true }, st.token));
+          const res = await withStream(devName(), () => shareApi("POST", `/streams/${st.streamId}/rooms`, { name: recTitle(curRec), share: true }, st.token));
           st.room = { roomId: res.roomId, name: res.name, isOwner: true, code: res.code, ownerToken: res.ownerToken, roomPage: res.roomPage, url: res.url, public: false, remote: true, recId: curRec.id };
           stSave();
           const pub = await shareApi("PATCH", `/rooms/${res.roomId}`, { public: true }, res.ownerToken);
@@ -8190,10 +8312,13 @@
         // 上に、この端末で作った測定室（設定つき）。下に、参加したことのある測定室（見るだけ）
         const mine = myRoomsLoad(), mineIds = new Set(mine.map(one => one.roomId));
         const list = [
-          ...mine.map(one => ({ ...one, mine: true, url: st ? roomPageUrlOf(one) : roomPageBase(one.roomId) + `#owner=${encodeURIComponent(one.ownerToken)}` })),
+          ...mine.map(one => ({ ...one, mine: true, url: roomPageUrlOf(one) })),
           ...roomsLoad().filter(one => !mineIds.has(one.roomId))
         ];
-        const current = st && st.room ? st.room.roomId : null;
+        // 参加した測定室のリンクは、いま、その測定室に送っている記録の資格で作る（覚えた URL の資格は、その記録を消す・外すと使えなくなる）
+        const sending = new Map();
+        Object.values(stReadAll()).forEach(one => { if (stValid(one) && one.room && !one.room.remote) sending.set(one.room.roomId, one); });
+        list.forEach(one => { const by = sending.get(one.roomId); if (!one.mine && by) one.url = roomPageBase(one.roomId) + `#member=${encodeURIComponent(`${by.streamId}.${by.token}`)}`; });
         v2.homeRoomsEmpty.hidden = list.length > 0;
         v2.homeRooms.replaceChildren(...list.map(one => {
           const row = document.createElement("li");
@@ -8216,7 +8341,7 @@
           const title = document.createElement("span");
           title.className = "t";
           title.textContent = one.name || "測定室";
-          if (one.roomId === current) { const badge = document.createElement("span"); badge.className = "badge src"; badge.textContent = "参加中"; title.append(badge); }
+          if (sending.has(one.roomId)) { const badge = document.createElement("span"); badge.className = "badge src"; badge.textContent = "記録を送っています"; title.append(badge); }
           const sub = document.createElement("span");
           sub.className = "s";
           const until = new Date(one.at + ROOM_KEEP_MS);
@@ -8448,7 +8573,7 @@
         const list = [], seen = new Set();
         const add = room => { if (room && room.code && !seen.has(room.code)) { seen.add(room.code); list.push({ code: room.code, name: room.name || "測定室" }); } };
         myRoomsLoad().forEach(add);
-        if (!remoteRoom()) add(st && st.room);
+        add(roomsLoad().find(one => one.code));   // さいごに送った測定室
         add(setupRoom);
         return list;
       }
@@ -8458,7 +8583,7 @@
         startUi.roomOpenForm.hidden = setupRoomMode !== "new";
         startUi.roomJoinForm.hidden = setupRoomMode !== "join";
         startUi.devRow.hidden = !setupRoom;   // 送る端末は、名前が要る
-        if (document.activeElement !== startUi.dev) startUi.dev.value = (st && st.name) || "";
+        if (document.activeElement !== startUi.dev) startUi.dev.value = devName();
       }
       function pickSetupRoom() {
         const value = startUi.roomSel.value;
@@ -8521,7 +8646,7 @@
           setupRoom = { code, name: res.name };
           setupRoomMode = "";
           renderSetupRoom();
-          if (!(st && st.name)) showToast(`測定室「${res.name}」に送ります。この端末の名前を書いてください`);
+          if (!devName()) showToast(`測定室「${res.name}」に送ります。この端末の名前を書いてください`);
         } catch (error) {
           console.warn(error);
           showToast(`URL の測定室が見つかりませんでした（${error.message}）`);
@@ -8529,10 +8654,8 @@
       }
       // 測定室に出る、この端末の名前を変える
       async function saveSetupDev() {
-        const name = startUi.dev.value.trim();
-        if (!st || !name || name === st.name) return;
-        try { await ensureStream(name); }
-        catch (error) { showToast(`名前を変えられませんでした（${error.message}）`); }
+        // 覚えるだけ。サーバーには、「始める」で登録するときに送る
+        devNameSet(startUi.dev.value.trim());
       }
       async function startGo() {
         setupRoomError("");
@@ -8556,7 +8679,13 @@
           }
           // 測る画面に行くだけ。記録は、そこで「記録」を押したときに始まる
           await createRecord(startKeys, { interval: startUi.interval.value, view: startView(), photoMode: startUi.photoOn.checked ? startUi.photoMode.value : "off", noRoom: !setupRoom, rules: linkRules });
-        } finally { startUi.ok.disabled = false; }
+        } finally {
+          startUi.ok.disabled = false;
+          if (st && !st.recId && !curRec) {   // 記録を作れなかったときは、作った登録を、ほかの記録に使わない。測定室からも外す（空のタイルを残さない）
+            shareApi("POST", `/streams/${st.streamId}/leave`, {}, st.token).catch(() => {});
+            st = null;
+          }
+        }
       }
       // ---- 配布用設定コピー ----
       // 先生が、この「設定」のダイアログを開く URL を配る。児童が開くと、同じ設定（選んだもの・記録の周期・写真の記録）の「設定」のダイアログが開く。
@@ -8669,15 +8798,18 @@
         }
       }
       // 測る画面の「削除」: 今の記録をまるごと消して、一覧に戻る。間違えても、一覧に出る「元に戻す」で戻せる
-      async function deleteThisRecord() {
+      async function deleteThisRecord(asked) {
         if (!curRec) return;
         const id = curRec.id;
+        // 測定室に送っている記録は、消す前に確かめる（「記録を、残しますか？」で、もう知らせてあるときは、聞かない）
+        const note = asked === true ? "" : roomDeleteNote([id]);
+        if (note && !window.confirm(`${note}\n（すぐなら、一覧の「元に戻す」で、測定室にも戻せます）\n消しますか？`)) return;
         if (remoteOn()) await closeRemote();   // 消す記録を、外から見られるままにしない
         leaveRecord();
         homeSel.clear();
         homeSel.add(id);
         viewName = "home";   // homeDelete の中の renderHome の前に、読み取りを止める
-        await homeDelete();
+        await homeDelete(true);
         showView("home");
       }
       // ここまでの記録を、残すか消すかを聞く。答えは "keep"・"delete"・"back"（記録を続ける。canBack のときだけ。Esc も）
@@ -8687,7 +8819,7 @@
       function recCountNow() { return Math.max(0, ...activeKeys().filter(key => !isExt(key)).map(key => (dataStore[key] || []).length)); }
       function askKeep(canBack) {
         if (keepDone) return Promise.resolve("back");   // もう聞いている
-        keepUi.text.textContent = `${recCountNow().toLocaleString("ja-JP")}件の記録があります。消しても、すぐなら、一覧の「元に戻す」で戻せます。`;
+        keepUi.text.textContent = `${recCountNow().toLocaleString("ja-JP")}件の記録があります。${curRec ? roomDeleteNote([curRec.id]) : ""}消しても、すぐなら、一覧の「元に戻す」で戻せます。`;
         keepUi.back.hidden = !canBack;
         keepUi.back.textContent = isRecording ? "記録を続ける" : "もどる";
         return new Promise(resolve => {
@@ -8709,7 +8841,7 @@
         if (recordedHere && recCountNow()) {
           const answer = await askKeep(true);
           if (answer === "back") return;
-          if (answer === "delete") { await deleteThisRecord(); return; }
+          if (answer === "delete") { await deleteThisRecord(true); return; }
         }
         const asked = recordedHere && recCountNow() > 0;
         leaveRecord();
@@ -8777,7 +8909,7 @@
         v2.homeCompare.addEventListener("click", () => {
           if (homeSel.size) location.href = `room.html?local=${[...homeSel].map(encodeURIComponent).join(",")}`;
         });
-        v2.homeDelete.addEventListener("click", homeDelete);
+        v2.homeDelete.addEventListener("click", () => homeDelete());
         v2.homeUndoBtn.addEventListener("click", homeUndo);
         v2.homeDelPhotos.addEventListener("click", homeDeletePhotos);
         // 「この端末の記録を全部消す」: 1 回目は、ボタンの字が変わるだけ。3 秒のうちにもう一度押すと、確認が出る
@@ -9235,7 +9367,7 @@
       });
       els.downloadBtn.addEventListener("click", downloadCsv);
       els.copyBtn.addEventListener("click", copyTsv);
-      els.deleteBtn.addEventListener("click", deleteThisRecord);
+      els.deleteBtn.addEventListener("click", () => deleteThisRecord());
       window.addEventListener("resize", () => {
         updateTabsArrows();
         syncOverlayFit();   // 軸が 3 本の組は、幅がせまくなると重ねられない

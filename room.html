@@ -876,6 +876,7 @@
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function fmtTime(ms) { return new Date(ms).toLocaleTimeString('ja-JP', {hour12: false}); }
+  function fmtStart(ms) { var d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
   // 時刻の目もり。t0〜t1 のあいだの、切りのよい時刻と、そのラベル。from があれば、そこからの時間（0 秒、30 秒、1 分…）で数える
   var TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];   // 秒
   // fine: 0.1 秒の位まで
@@ -1092,7 +1093,7 @@
     drawMini(t.querySelector('.mini'), d);
     var foot = t.querySelector('.foot'); foot.textContent = '';
     foot.appendChild(el('span', '', '記録 ' + (d.rowCount || 0).toLocaleString('ja-JP') + ' 件' + (isAmedas(d) ? '・10 分ごと' : '') + (d.memoCount ? '・メモ ' + d.memoCount.toLocaleString('ja-JP') : '')));
-    foot.appendChild(el('span', '', d.startedAt ? '開始 ' + fmtTime(d.startedAt) : ''));
+    foot.appendChild(el('span', '', d.startedAt ? '開始 ' + fmtStart(d.startedAt) : ''));   // 日付も出す（同じ端末の、べつの日の記録が並ぶので）
   }
   function updateSelection() {
     var n = pickedIds().length;
