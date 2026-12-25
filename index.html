@@ -1118,9 +1118,9 @@
     #extDialog { max-height: calc(100vh - 24px); overflow: auto; }
 
     /* ===== カメラの映像と写真 ===== */
-    /* 左のカード: カメラの映像（いつも出す）と、その下の「写真の記録」 */
+    /* 左のカード: カメラの映像（カメラを使う記録のとき）と、その下の「写真の記録」（写真を撮る記録のとき） */
     .cam-panel { display: grid; gap: 7px; margin: 0 0 10px; }
-    .cam-panel[hidden], .cam-panel .interval-row[hidden], #memoCam[hidden] { display: none; }
+    .cam-panel[hidden], .cam-view[hidden], .interval-row[hidden], #memoCam[hidden] { display: none; }
     .cam-view {
       position: relative;
       width: 100%;
@@ -1172,8 +1172,12 @@
     }
     .cam-count[hidden] { display: none; }
     /* せまいカードでも見出しが折り返さないように、選ぶ欄のほうをちぢめる */
-    .cam-panel .interval-row { white-space: nowrap; }
-    .cam-panel .interval-row select { flex: 1 1 0; min-width: 0; max-width: 168px; text-overflow: ellipsis; }
+    .photo-limit { display: grid; gap: 3px; }
+    .photo-limit[hidden] { display: none; }
+    .photo-thin { display: flex; align-items: center; gap: 7px; min-height: 30px; color: var(--muted); font-size: .76rem; font-weight: 800; cursor: pointer; }
+    .photo-thin input { flex: none; width: 18px; height: 18px; accent-color: var(--blue); cursor: pointer; }
+    #photoRow { white-space: nowrap; }
+    #photoRow select { flex: 1 1 0; min-width: 0; max-width: 168px; text-overflow: ellipsis; }
     /* 写真をとった合図（白く光る） */
     .cam-view.is-shot::after { content: ""; position: absolute; inset: 0; background: white; animation: camFlash .45s ease-out forwards; pointer-events: none; }
     @keyframes camFlash { from { opacity: .85; } to { opacity: 0; } }
@@ -1935,9 +1939,9 @@
             <span id="camCount" class="cam-count" hidden></span>
             <div id="camNote" class="cam-note" hidden><span id="camNoteText"></span><button id="camRetry" type="button">もう一度試す</button></div>
           </div>
-          <!-- 写真の記録は、トップページの「測定へ」のあとの「設定」のダイアログで決める（ここには出さない。値は、この select に入れて使う） -->
-          <label class="interval-row" hidden>写真の記録
-            <select id="photoMode" title="記録している間、カメラの写真を記録のメモとして残します。「自動」は、値が大きく変わったときに撮ります">
+          <!-- 写真の記録は、「設定」のダイアログで決める。写真を撮る記録（写真が ON か、もう写真がある）では、ここにも出して、記録している間も周期を変えられる -->
+          <label id="photoRow" class="interval-row" hidden>写真の記録
+            <select id="photoMode" title="記録している間、カメラの写真を記録のメモとして残します。「自動」は、値が大きく変わったときに撮ります。記録している間も変えられます">
               <option value="off" selected>OFF</option>
               <option value="10000">10秒ごと</option>
               <option value="30000">30秒ごと</option>
@@ -1948,6 +1952,11 @@
               <option value="auto">自動（大きな変化）</option>
             </select>
           </label>
+          <!-- 写真の上限（PHOTO_MAX）になったときに、止めるか（チェックあり・初めの値）、減らして続けるか（チェックなし）。その下に、いつ止まるか（減らすときは、どうなるか） -->
+          <div id="photoLimit" class="photo-limit" hidden>
+            <label class="photo-thin"><input id="photoThin" type="checkbox" checked><span id="photoThinLabel">上限に達したら撮影停止</span></label>
+            <p id="photoLimitNote" class="oxygen-status"></p>
+          </div>
         </div>
         <div class="control-stack">
           <div class="view-toggle" role="group" aria-label="表示のしかた">
@@ -2683,7 +2692,7 @@
       // 画像そのもの（JPEG）は IndexedDB の photos に入れ、記録には写真の番号（item.photo）と小さな見本（item.thumb。data URL）だけを持たせる。
       // 測定室に参加している間は、メモの文と写真も測定室に送る（下の「メモ（文と写真）を測定室に送る」）
       const PHOTO_WIDTH = 640, THUMB_WIDTH = 120;
-      const PHOTO_MAX = 2000;   // 写真の上限（1 枚 50〜80KB として 150MB ほど）。こえたら自動の記録を OFF にする
+      const PHOTO_MAX = 1000;   // 写真の上限（1 枚 50〜80KB として 75MB ほど。2026-12-25 に 2,000 から下げた）。こえたら自動の記録を OFF にする
       const ICON_ZOOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
       const ICON_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
       let camPanelError = "";   // カメラを使えない理由（使えているときは空）
@@ -2716,7 +2725,8 @@
       }
       function syncCamUse() {
         const need = camNeeded();
-        els.camPanel.hidden = !need;
+        els.camView.hidden = !need;                              // 映像は、カメラを使っているときだけ
+        els.camPanel.hidden = !need && els.photoRow.hidden;      // 「写真の記録」の欄は、写真を OFF にしても残す
         els.memoCam.hidden = !need;   // メモの「写真を撮る」も、カメラを使う記録のときだけ
         if (need) startCamPanel();
         else { releaseCam(); els.camVideo.srcObject = null; }
@@ -2759,10 +2769,67 @@
         const count = countPhotos();
         els.camCount.textContent = `写真 ${count.toLocaleString("ja-JP")}枚`;
         els.camCount.hidden = !count;
+        renderPhotoLimit();
+      }
+      // ===== 写真の上限（PHOTO_MAX）になったとき =====
+      // 画面のチェック「上限（1,000枚）に達したら撮影停止」（初めは入っている）を外すと、photoThin が true。
+      // photoThin が false（初めの値）: 写真の記録を OFF にする。いつ止まるかを、いまの時刻から数えて出す。
+      // photoThin が true: 自動の写真を 1 枚おきに消し、撮る間隔を 2 倍（photoMul）にして続ける。記録の最初から最後まで、同じ間隔の写真が残る。
+      //   メモで自分で撮った写真（item.hand）は消さない。photoMul は、周期を選び直すと 1 に戻る
+      let photoThin = false, photoMul = 1;
+      function spanText(ms) {
+        const sec = Math.round(ms / 1000);
+        if (sec < 60) return `${sec}秒`;
+        if (sec < 3600) return sec % 60 ? `${Math.floor(sec / 60)}分${sec % 60}秒` : `${sec / 60}分`;
+        const min = Math.round(sec / 60);
+        return min % 60 ? `${Math.floor(min / 60)}時間${min % 60}分` : `${min / 60}時間`;
+      }
+      function renderPhotoLimit() {
+        if (!els.photoLimit) return;
+        els.photoLimit.hidden = els.photoRow.hidden;
+        if (els.photoRow.hidden) return;
+        const max = PHOTO_MAX.toLocaleString("ja-JP");
+        els.photoThinLabel.textContent = `上限（${max}枚）に達したら撮影停止`;
+        els.photoThin.checked = !photoThin;   // チェックあり（初めの値）＝ 止める。外すと、減らして続ける
+        const mode = els.photoMode.value, left = PHOTO_MAX - countPhotos();
+        const period = mode === "off" || mode === "auto" ? 0 : Number(mode) * photoMul;
+        const now = photoMul > 1 && mode !== "off" ? `いまは ${mode === "auto" ? `${spanText(AUTO_PHOTO_GAP * photoMul)}以上あけて` : `${spanText(period)}ごと`}。` : "";
+        let text = "";
+        if (photoThin) {
+          text = `${now}上限に達したら、自動の写真を 1 枚おきに消し、撮る間隔を 2 倍にして続けます`;
+        } else if (left <= 0) {
+          text = "写真が上限になっています";
+        } else if (mode !== "off") {
+          const main = activeKeys().find(key => !isExt(key));
+          const recLeft = main ? (RECORD_MAX - dataStore[main].length) * Number(els.intervalSelect.value) : Infinity;
+          if (period && left * period > recLeft) text = `${now}記録の終わり（${RECORD_MAX.toLocaleString("ja-JP")} 件）まで撮れます`;
+          else text = `${now}あと ${left.toLocaleString("ja-JP")} 枚${period ? `（${recDateText(Date.now() + left * period)} ごろ）` : ""}で止まります`;
+        }
+        els.photoLimitNote.textContent = text;
+        els.photoLimitNote.hidden = !text;
+      }
+      setInterval(() => { if (document.body.dataset.view === "measure") renderPhotoLimit(); }, 30000);   // 「○時ごろ」を、いまの時刻に合わせる
+      // 自動の写真を、古いほうから 1 枚おきに消す（1・3・5…枚目を残す）。消した枚数を返す
+      function thinPhotos() {
+        const list = [];
+        Object.keys(dataStore).forEach(key => dataStore[key].forEach(item => { if (item.photo && !item.hand) list.push({ key, item }); }));
+        list.sort((a, b) => a.item.time - b.item.time);
+        let count = 0;
+        list.forEach(({ key, item }, index) => {
+          if (index % 2 === 0) return;
+          store.photoDel(item.photo);
+          delete item.photo;
+          delete item.thumb;
+          store.put(key, item);
+          count += 1;
+        });
+        if (count) { renderPhotoCount(); resetTable(); refreshView(); }
+        return count;
       }
       // 記録に写真を付ける（前の写真があれば入れかえる）
-      function attachPhoto(key, item, shot) {
+      function attachPhoto(key, item, shot, hand) {
         if (item.photo) store.photoDel(item.photo);
+        if (hand) item.hand = "1"; else delete item.hand;   // メモで自分で撮った写真の印（上限で減らすときに、消さない）
         item.photo = `${key}-${item.seq}-${Date.now().toString(36)}`;
         item.thumb = shot.thumb;
         store.photoPut(item.photo, shot.blob);
@@ -2774,6 +2841,7 @@
         store.photoDel(item.photo);
         delete item.photo;
         delete item.thumb;
+        delete item.hand;
         store.put(key, item);
         afterPhotoChange(key, item);
       }
@@ -2933,15 +3001,24 @@
           const last = dataStore[k][dataStore[k].length - 1];
           if (last && last.time === time) values[k] = last.value;
         });
-        let due = now - lastPhotoAt >= (mode === "auto" ? AUTO_PHOTO_GAP : Number(mode) - 250);
+        let due = now - lastPhotoAt >= (mode === "auto" ? AUTO_PHOTO_GAP * photoMul : Number(mode) * photoMul - 250);
         if (due && mode === "auto" && lastPhotoAt) {
           due = Object.keys(values).some(k => photoRef[k] !== undefined && Math.abs(values[k] - photoRef[k]) >= (PHOTO_STEP[k] || Infinity));
         }
         if (!due) return;
         try {
+          if (countPhotos() >= PHOTO_MAX && photoThin && thinPhotos() && countPhotos() < PHOTO_MAX) {
+            photoMul *= 2;
+            store.touchUi();
+            renderPhotoLimit();
+            showToast(`写真が${PHOTO_MAX.toLocaleString("ja-JP")}枚になったので、1 枚おきに消して、撮る間隔を 2 倍にしました`);
+          }
           if (countPhotos() >= PHOTO_MAX) {
             els.photoMode.value = "off";
+            els.photoMode.dispatchEvent(new CustomEvent("restored"));
             store.touchUi();
+            syncCamUse();   // カメラも止める（「動き」・AI で使っていなければ）
+            renderPhotoLimit();
             showToast(`写真が${PHOTO_MAX.toLocaleString("ja-JP")}枚になったので、写真の記録を OFF にしました`);
             return;
           }
@@ -3497,6 +3574,11 @@
         camNoteText: document.getElementById("camNoteText"),
         camRetry: document.getElementById("camRetry"),
         photoMode: document.getElementById("photoMode"),
+        photoRow: document.getElementById("photoRow"),
+        photoLimit: document.getElementById("photoLimit"),
+        photoThin: document.getElementById("photoThin"),
+        photoThinLabel: document.getElementById("photoThinLabel"),
+        photoLimitNote: document.getElementById("photoLimitNote"),
         askBtn: document.getElementById("askBtn"),
         askDialog: document.getElementById("askDialog"),
         askInfo: document.getElementById("askInfo"),
@@ -3703,6 +3785,8 @@
         ["#tableViewBtn", "記録を数の表で見る。メモも書ける"],
         ["#recordBtn", () => isRecording ? "記録を止める。止めたあとも、グラフや表を見られます" : "記録を始める。もう一度押すと止まる"],
         ["#intervalSelect", "何秒ごとに 1 件記録するか（記録している間は、変えられない）"],
+        ["#photoMode", "どのくらいおきに写真を残すか（記録している間も、変えられる）"],
+        [".photo-thin", "チェックが入っていると、写真が上限になったときに、写真の記録が止まる。外すと、1 枚おきに消して、撮る間隔を 2 倍にして続ける"],
         ['.x-seg button[data-x="time"]', "記録した時刻で出す"],
         ['.x-seg button[data-x="elapsed"]', "記録の 1 件目からの時間で出す"],
         ["#layoutStack", "センサーごとに、グラフを分けて出す"],
@@ -6153,7 +6237,7 @@
         if (!memoEdit) return;
         setMemo(memoEdit.key, memoEdit.seq, els.memoInput.value);
         const item = findBySeq(memoEdit.key, memoEdit.seq);
-        if (item && memoEdit.shot) attachPhoto(memoEdit.key, item, memoEdit.shot);
+        if (item && memoEdit.shot) attachPhoto(memoEdit.key, item, memoEdit.shot, true);
         else if (item && memoEdit.shot === null) detachPhoto(memoEdit.key, item);
         closeMemoEditor();
       });
@@ -6912,7 +6996,7 @@
       function uiState() {
         return {
           overlay, view: viewMode, xMode,
-          interval: els.intervalSelect.value, photoMode: els.photoMode.value, aiPrompt: els.aiPrompt.value,
+          interval: els.intervalSelect.value, photoMode: els.photoMode.value, photoThin, photoMul, aiPrompt: els.aiPrompt.value,
           seq: { ...seqCounters }, fine: { ...fineTime }, hidden: [...hiddenKeys]
         };
       }
@@ -6952,7 +7036,7 @@
         const db = () => (storeReady ? V2DB.raw() : null);
         const toRow = (rec, key, item) => {
           const row = { rec, k: key, seq: item.seq, t: item.time.getTime(), v: item.value };
-          ["note", "memo", "photo", "thumb"].forEach(name => { if (item[name] !== undefined) row[name] = item[name]; });
+          ["note", "memo", "photo", "thumb", "hand"].forEach(name => { if (item[name] !== undefined) row[name] = item[name]; });
           return row;
         };
         function schedule() { if (db() && timer === null) timer = setTimeout(flush, 400); }
@@ -7103,7 +7187,7 @@
           if (!list || !Number.isFinite(row.t) || !Number.isFinite(row.v) || !Number.isInteger(row.seq)) return;
           if (isExt(row.k)) { extKept[row.k].set(row.seq, row.v); return; }   // 自分で測っていないデータは、作り直すときの控えにする
           const item = { time: new Date(row.t), value: row.v, seq: row.seq };
-          ["note", "memo", "photo", "thumb"].forEach(name => { if (typeof row[name] === "string") item[name] = row[name]; });
+          ["note", "memo", "photo", "thumb", "hand"].forEach(name => { if (typeof row[name] === "string") item[name] = row[name]; });
           list.push(item);
         });
         Object.keys(dataStore).forEach(key => {
@@ -7133,6 +7217,11 @@
         syncPhotoModes();   // 記録間隔を戻してから、写真の記録を戻す（選べる周期は記録間隔で決まる）
         els.photoMode.value = [...els.photoMode.options].some(option => option.value === ui.photoMode) ? ui.photoMode : "off";
         els.photoMode.dispatchEvent(new CustomEvent("restored"));
+        // 写真を撮る記録（写真が ON か、もう写真がある）では、「写真の記録」の周期を出す。開いている間は、OFF にしても出したまま（戻せるように）
+        els.photoRow.hidden = els.photoMode.value === "off" && !countPhotos();
+        photoThin = Boolean(ui.photoThin);
+        photoMul = [2, 4, 8, 16, 32, 64].includes(ui.photoMul) ? ui.photoMul : 1;
+        renderPhotoLimit();
         syncCamUse();
         applyRecRules();
         renderRoom(); shareLoop();   // この記録を測定室に送るか（noRoom）で、印と送信を合わせる
@@ -7318,6 +7407,7 @@
       function applyRecRules() {
         els.askBtn.classList.toggle("v2-off", recRule("noai"));
         if (!isRecording) els.intervalSelect.disabled = recRule("lock");
+        els.photoMode.disabled = els.photoThin.disabled = recRule("lock");   // 写真の周期は、記録している間も変えられる（決まり lock のときだけ、変えられない）
       }
       // 「リモートで見る」のために作った、この記録だけの測定室（st.room.remote）。ほかの記録は、ここには送らない
       function remoteRoom() { return st && st.room && st.room.remote ? st.room : null; }
@@ -9294,7 +9384,10 @@
         const turnedOn = photoModeWas === "off" && els.photoMode.value !== "off";
         photoModeWas = els.photoMode.value;
         lastPhotoAt = 0;   // 選び直したら、次の記録から数え直す
+        photoMul = 1;      // 上限で 2 倍にした間隔も、選んだ周期に戻す
         store.touchUi();
+        renderPhotoLimit();
+        syncCamUse();   // OFF にしたらカメラを止め、ON にしたら始める
         if (turnedOn) {
           if (typeof els.camWarnDialog.showModal === "function") els.camWarnDialog.showModal();
           else els.camWarnDialog.setAttribute("open", "");
@@ -9302,6 +9395,7 @@
           showToast(`カメラを使えないので、写真は記録されません（${camPanelError}）`);
         }
       });
+      els.photoThin.addEventListener("change", () => { photoThin = !els.photoThin.checked; store.touchUi(); renderPhotoLimit(); });
       els.photoMode.addEventListener("restored", () => { photoModeWas = els.photoMode.value; });   // 開き直して戻したときは、注意を出さない
       const closeCamWarn = keep => {
         if (typeof els.camWarnDialog.close === "function") els.camWarnDialog.close();
@@ -9310,6 +9404,8 @@
           els.photoMode.value = "off";
           photoModeWas = "off";
           store.touchUi();
+          syncCamUse();
+          renderPhotoLimit();
         } else if (camPanelError) {
           showToast(`カメラを使えないので、写真は記録されません（${camPanelError}）`);
         }
