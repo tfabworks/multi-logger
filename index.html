@@ -1952,9 +1952,9 @@
               <option value="auto">自動（大きな変化）</option>
             </select>
           </label>
-          <!-- 写真の上限（PHOTO_MAX）になったときに、止めるか（チェックあり・初めの値）、減らして続けるか（チェックなし）。その下に、いつ止まるか（減らすときは、どうなるか） -->
+          <!-- 写真の上限（PHOTO_MAX）になったときに、止めるか（チェックあり）、減らして続けるか（チェックなし・初めの値。2026-12-29 から）。その下に、いつ止まるか（減らすときは、どうなるか） -->
           <div id="photoLimit" class="photo-limit" hidden>
-            <label class="photo-thin"><input id="photoThin" type="checkbox" checked><span id="photoThinLabel">上限に達したら撮影停止</span></label>
+            <label class="photo-thin"><input id="photoThin" type="checkbox"><span id="photoThinLabel">上限に達したら撮影停止</span></label>
             <p id="photoLimitNote" class="oxygen-status"></p>
           </div>
         </div>
@@ -2772,11 +2772,11 @@
         renderPhotoLimit();
       }
       // ===== 写真の上限（PHOTO_MAX）になったとき =====
-      // 画面のチェック「上限（1,000枚）に達したら撮影停止」（初めは入っている）を外すと、photoThin が true。
-      // photoThin が false（初めの値）: 写真の記録を OFF にする。いつ止まるかを、いまの時刻から数えて出す。
-      // photoThin が true: 自動の写真を 1 枚おきに消し、撮る間隔を 2 倍（photoMul）にして続ける。記録の最初から最後まで、同じ間隔の写真が残る。
+      // 画面のチェック「上限（1,000枚）に達したら撮影停止」（初めは入っていない。2026-12-29 から）が外れていると、photoThin が true。
+      // photoThin が false（チェックを入れたとき）: 写真の記録を OFF にする。いつ止まるかを、いまの時刻から数えて出す。
+      // photoThin が true（初めの値）: 自動の写真を 1 枚おきに消し、撮る間隔を 2 倍（photoMul）にして続ける。記録の最初から最後まで、同じ間隔の写真が残る。
       //   メモで自分で撮った写真（item.hand）は消さない。photoMul は、周期を選び直すと 1 に戻る
-      let photoThin = false, photoMul = 1;
+      let photoThin = true, photoMul = 1;
       function spanText(ms) {
         const sec = Math.round(ms / 1000);
         if (sec < 60) return `${sec}秒`;
@@ -2790,7 +2790,7 @@
         if (els.photoRow.hidden) return;
         const max = PHOTO_MAX.toLocaleString("ja-JP");
         els.photoThinLabel.textContent = `上限（${max}枚）に達したら撮影停止`;
-        els.photoThin.checked = !photoThin;   // チェックあり（初めの値）＝ 止める。外すと、減らして続ける
+        els.photoThin.checked = !photoThin;   // チェックなし（初めの値）＝ 減らして続ける。入れると、止める
         const mode = els.photoMode.value, left = PHOTO_MAX - countPhotos();
         const period = mode === "off" || mode === "auto" ? 0 : Number(mode) * photoMul;
         const now = photoMul > 1 && mode !== "off" ? `いまは ${mode === "auto" ? `${spanText(AUTO_PHOTO_GAP * photoMul)}以上あけて` : `${spanText(period)}ごと`}。` : "";
@@ -3786,7 +3786,7 @@
         ["#recordBtn", () => isRecording ? "記録を止める。止めたあとも、グラフや表を見られます" : "記録を始める。もう一度押すと止まる"],
         ["#intervalSelect", "何秒ごとに 1 件記録するか（記録している間は、変えられない）"],
         ["#photoMode", "どのくらいおきに写真を残すか（記録している間も、変えられる）"],
-        [".photo-thin", "チェックが入っていると、写真が上限になったときに、写真の記録が止まる。外すと、1 枚おきに消して、撮る間隔を 2 倍にして続ける"],
+        [".photo-thin", "写真が上限になったら、1 枚おきに消して、撮る間隔を 2 倍にして続ける。チェックを入れると、上限で写真の記録が止まる"],
         ['.x-seg button[data-x="time"]', "記録した時刻で出す"],
         ['.x-seg button[data-x="elapsed"]', "記録の 1 件目からの時間で出す"],
         ["#layoutStack", "センサーごとに、グラフを分けて出す"],
@@ -7219,7 +7219,7 @@
         els.photoMode.dispatchEvent(new CustomEvent("restored"));
         // 写真を撮る記録（写真が ON か、もう写真がある）では、「写真の記録」の周期を出す。開いている間は、OFF にしても出したまま（戻せるように）
         els.photoRow.hidden = els.photoMode.value === "off" && !countPhotos();
-        photoThin = Boolean(ui.photoThin);
+        photoThin = ui.photoThin !== false;   // 決めていない記録（新しい記録と、チェックができる前の記録）は、減らして続ける。false が残っている記録は、止めるまま
         photoMul = [2, 4, 8, 16, 32, 64].includes(ui.photoMul) ? ui.photoMul : 1;
         renderPhotoLimit();
         syncCamUse();
